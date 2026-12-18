@@ -16,7 +16,8 @@
 # way, so its MIFARE reads go through the PN532 directly.
 #
 # Nothing here imports Klipper. vo_usb_tag_reader runs it on a thread of its
-# own; each call blocks on a USB transfer of at most TIMEOUT_MS.
+# own; each call blocks on a USB transfer of at most TIMEOUT_MS, and one
+# exchange gives up on a reply after REPLY_WINDOW.
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
 import contextlib
@@ -25,17 +26,23 @@ import errno
 import fcntl
 import os
 import struct
+import time
 
 SYSFS_DEVICES = "/sys/bus/usb/devices"
 TIMEOUT_MS = 1000
+# One exchange waits this long past its write for the reply it wants, so a thread stopping inside the exchange is
+# free within roughly two TIMEOUT_MS, inside vo_usb_tag_reader's STOP_WAIT join.
+REPLY_WINDOW = TIMEOUT_MS / 1000
 
 
 class UsbError(IOError):
-    """A USB transfer or the device failed; GONE when the device was unplugged."""
+    """A USB transfer or the device failed; GONE when the device was unplugged, TIMED_OUT when an answer ran out
+    of time."""
 
-    def __init__(self, message, gone=False):
+    def __init__(self, message, gone=False, timed_out=False):
         IOError.__init__(self, message)
         self.gone = gone
+        self.timed_out = timed_out
 
 
 # usbfs ioctls, encoded as on ARM and x86 (direction << 30 | size << 16 | 'U' << 8 | number).
@@ -209,7 +216,8 @@ class UsbHandle:
             if exc.errno == errno.EPIPE:
                 with contextlib.suppress(OSError):
                     fcntl.ioctl(self.fd, USBDEVFS_CLEAR_HALT, struct.pack("I", endpoint))
-            raise UsbError("endpoint 0x%02x: %s" % (endpoint, exc.strerror), exc.errno in GONE_ERRNOS)
+            raise UsbError("endpoint 0x%02x: %s" % (endpoint, exc.strerror), exc.errno in GONE_ERRNOS,
+                           exc.errno == errno.ETIMEDOUT)
 
 
 # --------------------------------------------------------------------- CCID
@@ -217,6 +225,7 @@ PC_TO_RDR_ICC_POWER_ON, PC_TO_RDR_ICC_POWER_OFF = 0x62, 0x63
 PC_TO_RDR_GET_SLOT_STATUS, PC_TO_RDR_ESCAPE, PC_TO_RDR_XFR_BLOCK = 0x65, 0x6B, 0x6F
 ICC_ABSENT = 2
 REMOVAL_MISSES = 2  # slot polls with no card before a card counts as taken away
+HANDSHAKE_RETRIES = 3  # slot status rounds an open tries, jumping the bSeq past numbers the reader ignored
 PCSC_RID = b"\xa0\x00\x00\x03\x06"
 # PC/SC Part 3 card names: the SAK a card of that type answers with.
 PCSC_CARD_SAK = {0x0001: 0x08, 0x0002: 0x18, 0x0003: 0x00, 0x0026: 0x09, 0x0036: 0x08, 0x0037: 0x18,
@@ -244,10 +253,17 @@ def classify_atr(atr):
 class CcidSlot:
     """One CCID slot on a claimed interface."""
 
-    # bSeq continues across opens: the reader answers every new sequence number but ignores a repeat of the
-    # last one it was sent, so a sequence that restarts at each open times out on the second open, and on
-    # every open after that. One counter shared by every slot keeps each new frame's number new.
-    _seq = 0
+    # The reader answers a bSeq it has not been sent and ignores one it has, and it holds that against the number
+    # for a long while: its tracker survives usbfs closes, so a driver that starts the count over at an open, or
+    # at every process, times out on frames the reader has seen before. The count is shared by every slot and
+    # open and never restarts; a fresh process begins it at a random number, and open() jumps it to another block
+    # of sixty-four numbers when a frame goes unanswered.
+    _seq = os.urandom(1)[0]
+
+    @classmethod
+    def jump_seq(cls):
+        """Move the count to another block of sixty-four numbers, past one the reader did not answer."""
+        cls._seq = ((cls._seq + 64) & 0xC0) | (os.urandom(1)[0] & 0x3F)
 
     def __init__(self, handle, interface, slot):
         self.handle, self.slot, self.seq = handle, slot, 0
@@ -268,8 +284,12 @@ class CcidSlot:
         self.seq = CcidSlot._seq
         self.handle.bulk_write(self.out_ep, struct.pack("<BIBB", kind, len(data), self.slot, self.seq)
                                + b"\0\0\0" + bytes(data))
+        deadline = time.monotonic() + REPLY_WINDOW
         for _ in range(64):
-            reply = self.handle.bulk_read(self.in_ep, self.read_size)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break  # a thread stopping inside the exchange must stay inside _stop's join
+            reply = self.handle.bulk_read(self.in_ep, self.read_size, int(remaining * 1000))
             if len(reply) < 10:
                 raise UsbError("short CCID reply")
             if reply[6] != self.seq or reply[7] >> 6 == 2:
@@ -410,8 +430,15 @@ class CcidReader:
                     self.slots.append(CcidSlot(self.handle, interface, slot))
             if not self.slots:
                 raise UsbError("no CCID interface")
-            for slot in self.slots:
-                slot.card_absent()  # a slot status answer shows the reader is ours to use
+            for attempt in range(HANDSHAKE_RETRIES):
+                try:
+                    for slot in self.slots:
+                        slot.card_absent()  # a slot status answer shows the reader is ours to use
+                    break
+                except UsbError as exc:
+                    if not exc.timed_out or attempt == HANDSHAKE_RETRIES - 1:
+                        raise
+                    CcidSlot.jump_seq()  # the reader ignored that sequence; send one it hasn't seen
         except UsbError:
             self.close()
             raise
