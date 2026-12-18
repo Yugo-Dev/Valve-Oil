@@ -1,0 +1,96 @@
+{
+ "format": "vo-chopper-tuning-verify",
+ "version": 1,
+ "session": "20261218-160000",
+ "finished": "2026-12-18T16:05:31Z",
+ "summary": [
+  "stepper_x: lower with the saved settings (verdict lower)"
+ ],
+ "warnings": [],
+ "meta": {
+  "software": "v0.14.0-valve-oil-26.12.18.1",
+  "kinematics": "corexy",
+  "printer": "plus5"
+ },
+ "rest": {
+  "median": 40.6,
+  "p95": 86.1
+ },
+ "motors": {
+  "stepper_x": {
+   "registers": {
+    "tbl": 1,
+    "toff": 5,
+    "hstrt": 3,
+    "hend": 3,
+    "tpfd": 4
+   },
+   "previous": {
+    "tbl": 2,
+    "toff": 3,
+    "hstrt": 5,
+    "hend": 2,
+    "tpfd": 4
+   },
+   "verdict": "lower",
+   "points": [
+    {
+     "speed": 64.0,
+     "dir": 1,
+     "previous": 617.4,
+     "registers": 463.6,
+     "change_pct": -24.9,
+     "rounds": [
+      -23.2,
+      -30.8,
+      -18.4,
+      -27.4
+     ],
+     "trend": "lower"
+    },
+    {
+     "speed": 64.0,
+     "dir": -1,
+     "previous": 596.7,
+     "registers": 415.9,
+     "change_pct": -30.3,
+     "rounds": [
+      -32.6,
+      -28.9,
+      -33.7,
+      -25.9
+     ],
+     "trend": "lower"
+    },
+    {
+     "speed": 104.0,
+     "dir": 1,
+     "previous": 647.6,
+     "registers": 580.9,
+     "change_pct": -10.3,
+     "rounds": [
+      -10.7,
+      -10.0,
+      -11.4,
+      -9.1
+     ],
+     "trend": "lower"
+    },
+    {
+     "speed": 104.0,
+     "dir": -1,
+     "previous": 633.2,
+     "registers": 555.3,
+     "change_pct": -12.3,
+     "rounds": [
+      -12.4,
+      -11.3,
+      -10.5,
+      -14.9
+     ],
+     "trend": "lower"
+    }
+   ]
+  }
+ }
+}

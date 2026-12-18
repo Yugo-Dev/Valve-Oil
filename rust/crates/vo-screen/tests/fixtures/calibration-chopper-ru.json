@@ -1,0 +1,23 @@
+{
+  "now": 1796900000,
+  "vo_screen": {"language": "ru"},
+  "view": {"tab": "settings", "pane": "calibration", "calibration": {"phase": "ready"}},
+  "objects": ["webhooks", "print_stats", "extruder", "heater_bed", "idle_timeout", "configfile", "vo_macro_status", "vo_printer_warnings", "vo_chopper_tuning", "vo_phase_correction", "z_tilt"],
+  "status": {
+    "webhooks": {"state": "ready"},
+    "print_stats": {"state": "standby"},
+    "extruder": {"temperature": 24, "target": 0},
+    "heater_bed": {"temperature": 23, "target": 0},
+    "idle_timeout": {"state": "Ready"},
+    "configfile": {"save_config_pending": false},
+    "vo_macro_status": {"input_shaper": {"saved": true}},
+    "vo_printer_warnings": {"warnings": []},
+    "vo_chopper_tuning": {"supported": true, "phase": null, "stage": null, "motor": null, "progress": null, "motors": {
+      "stepper_x": {"state": "stock", "registers": {"tbl": 2, "toff": 3, "hstrt": 5, "hend": 2, "tpfd": 4}},
+      "stepper_y": {"state": "stock", "registers": {"tbl": 2, "toff": 3, "hstrt": 5, "hend": 2, "tpfd": 4}}
+    }},
+    "vo_phase_correction": {"supported": true, "active": false, "phase": null, "motors": {"stepper_x": {"why": "not calibrated"}, "stepper_y": {"why": "not calibrated"}}}
+  },
+  "commands": ["AXES_SHAPER_CALIBRATION", "SAVE_CONFIG", "BED_MESH_CALIBRATE", "VO_CHOPPER_TUNING_CALIBRATE", "VO_PHASE_CORRECTION_CALIBRATE"],
+  "identity": {"name": "", "model": "QIDI Plus 5", "color": null, "icon": null}
+}

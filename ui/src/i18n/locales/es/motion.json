@@ -134,6 +134,7 @@
     "belts": "Aún no hay comparación de correas. Ejecútala para comparar cómo responden las dos correas.",
     "vibrations": "Aún no hay perfil de vibraciones. Ejecútalo después del input shaper para encontrar las velocidades más suaves.",
     "axes_map": "Aún no hay mapa de ejes. Ejecútalo después de cambiar la placa del cabezal o el acelerómetro.",
-    "phase": "Calibra para medir la ondulación de cada motor y activar la corrección. Su informe aparece aquí."
+    "phase": "Calibra para medir la ondulación de cada motor y activar la corrección. Su informe aparece aquí.",
+    "chopper": "Ajusta para encontrar los ajustes del chopper más silenciosos de cada motor a su velocidad de resonancia. Su informe aparece aquí."
   }
 }

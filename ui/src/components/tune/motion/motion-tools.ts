@@ -6,8 +6,11 @@ export type MotionTool = 'live' | Exclude<ShakeTuneTool, 'static_freq'>
 /** The rail's tools, in order. Shake in Live holds one frequency, so the excitation tool isn't listed. */
 export const MOTION_TOOLS: readonly MotionTool[] = ['live', 'input_shaper', 'belts', 'vibrations', 'axes_map']
 
-/** What the rail can pick: a Shake&Tune tool, Live, or phase correction on a printer that has it. */
-export type MotionPick = MotionTool | 'phase'
+/** What the rail can pick: a Shake&Tune tool, Live, or chopper tuning and phase correction on a printer that has them. */
+export type MotionPick = MotionTool | 'chopper' | 'phase'
+
+/** The motor tools after Shake&Tune's, in order: chopper tuning comes before phase correction, which is measured on its registers. */
+export const motorTools = (has: { chopper: boolean; phase: boolean }): ('chopper' | 'phase')[] => (['chopper', 'phase'] as const).filter((id) => has[id])
 
 export const isMotionTool = (v: unknown): v is MotionTool => typeof v === 'string' && (MOTION_TOOLS as readonly string[]).includes(v)
 

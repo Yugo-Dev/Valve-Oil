@@ -105,7 +105,7 @@ CHECKS = (
           paths=("rust/", "installer/system/vo_services/", "installer/system/klipper_tree/vo_klippy.so",
                  "installer/tests/interface/", "scripts/build_vo_services.py",
                  "scripts/check_vo_services.py", "scripts/rust_licenses.py", "scripts/shaketune_reference.py",
-                 "scripts/phase_correction_*.py",
+                 "scripts/phase_correction_*.py", "scripts/chopper_tuning_*.py",
                  # The Klipper code the library tests cross-check vo_klippy.so against (LIBRARY_TESTS there).
                  "klipper/klippy/vo_klippy.py", "klipper/klippy/toolhead.py", "klipper/klippy/extras/bulk_sensor.py",
                  "klipper/klippy/extras/lis2dw.py", "klipper/klippy/extras/resonance_tester.py",

@@ -389,6 +389,8 @@ NOT_RUN = {
                   "doesn't model",
     "phase correction": "vo_phase_correction calibrates from the closed-loop drivers' encoder replies, which the "
                         "harness doesn't model",
+    "chopper tuning": "vo_chopper_tuning measures through the accelerometer and writes the X/Y drivers' chopper registers, "
+                      "which the harness has no stand-ins for",
 }
 
 

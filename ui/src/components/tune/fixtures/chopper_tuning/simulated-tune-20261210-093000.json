@@ -1,0 +1,972 @@
+{
+ "format": "vo-chopper-tuning-tune",
+ "version": 1,
+ "session": "20261210-093000",
+ "finished": "2026-12-10T10:01:44Z",
+ "summary": [
+  "stepper_x: no clear resonance (loudest 140 mm/s), kept its settings",
+  "stepper_y: tuned at 72 mm/s, TBL 1 TOFF 6 HSTRT 2 HEND 4 TPFD 3, 1.16x lower, saved"
+ ],
+ "warnings": [
+  "stepper_x: no resonance peak, so its settings weren't tuned."
+ ],
+ "meta": {
+  "software": "v0.14.0-valve-oil-26.12.18.1",
+  "kinematics": "corexy",
+  "printer": "plus5"
+ },
+ "rest": {
+  "median": 39.8,
+  "p95": 84.5
+ },
+ "motors": {
+  "stepper_x": {
+   "driver": "tmc2240",
+   "fingerprint": {
+    "driver": "tmc2240",
+    "run_current": 1.07,
+    "microsteps": 32,
+    "interpolate": true,
+    "slope_control": 2,
+    "chm": 0,
+    "rotation_distance": 39.0
+   },
+   "before": {
+    "tbl": 2,
+    "toff": 3,
+    "hstrt": 5,
+    "hend": 2,
+    "tpfd": 4
+   },
+   "after": {
+    "tbl": 2,
+    "toff": 3,
+    "hstrt": 5,
+    "hend": 2,
+    "tpfd": 4
+   },
+   "outcome": "no_peak",
+   "why": "No clear resonance between 20 and 140 mm/s. The loudest speed was 140 mm/s.",
+   "scan": {
+    "speeds": [
+     20.0,
+     24.0,
+     28.0,
+     32.0,
+     36.0,
+     40.0,
+     44.0,
+     48.0,
+     52.0,
+     56.0,
+     60.0,
+     64.0,
+     68.0,
+     72.0,
+     76.0,
+     80.0,
+     84.0,
+     88.0,
+     92.0,
+     96.0,
+     100.0,
+     104.0,
+     108.0,
+     112.0,
+     116.0,
+     120.0,
+     124.0,
+     128.0,
+     132.0,
+     136.0,
+     140.0
+    ],
+    "magnitude": [
+     262.5,
+     283.4,
+     293.6,
+     279.7,
+     273.4,
+     291.2,
+     300.8,
+     311.5,
+     286.9,
+     289.0,
+     316.7,
+     317.1,
+     333.7,
+     330.1,
+     319.5,
+     320.4,
+     360.8,
+     326.6,
+     323.1,
+     321.5,
+     341.3,
+     345.2,
+     341.6,
+     348.7,
+     356.7,
+     365.9,
+     375.0,
+     365.4,
+     339.4,
+     379.2,
+     350.9
+    ],
+    "smoothed": [
+     272.9,
+     279.8,
+     285.6,
+     282.2,
+     281.4,
+     288.5,
+     301.2,
+     299.7,
+     295.8,
+     297.5,
+     307.6,
+     322.5,
+     327.0,
+     327.8,
+     323.3,
+     333.6,
+     335.9,
+     336.8,
+     323.7,
+     328.6,
+     336.0,
+     342.7,
+     345.2,
+     349.0,
+     357.1,
+     365.9,
+     368.8,
+     359.9,
+     361.3,
+     356.5,
+     365.0
+    ],
+    "peak": null,
+    "checkpoints": [],
+    "loudest": 136.0,
+    "extended": false,
+    "skipped": [
+     {
+      "speed": 144.0,
+      "reason": "no room"
+     }
+    ]
+   },
+   "candidates": [],
+   "validation": [],
+   "final": null,
+   "verify": null
+  },
+  "stepper_y": {
+   "driver": "tmc2240",
+   "fingerprint": {
+    "driver": "tmc2240",
+    "run_current": 1.07,
+    "microsteps": 32,
+    "interpolate": true,
+    "slope_control": 2,
+    "chm": 0,
+    "rotation_distance": 39.0
+   },
+   "before": {
+    "tbl": 2,
+    "toff": 3,
+    "hstrt": 5,
+    "hend": 2,
+    "tpfd": 4
+   },
+   "after": {
+    "tbl": 1,
+    "toff": 6,
+    "hstrt": 2,
+    "hend": 4,
+    "tpfd": 3
+   },
+   "outcome": "saved",
+   "why": null,
+   "scan": {
+    "speeds": [
+     20.0,
+     24.0,
+     28.0,
+     32.0,
+     36.0,
+     40.0,
+     44.0,
+     48.0,
+     52.0,
+     56.0,
+     60.0,
+     64.0,
+     68.0,
+     72.0,
+     76.0,
+     80.0,
+     84.0,
+     88.0,
+     92.0,
+     96.0,
+     100.0,
+     104.0,
+     108.0,
+     112.0,
+     116.0,
+     120.0,
+     124.0,
+     128.0,
+     132.0,
+     136.0,
+     140.0
+    ],
+    "magnitude": [
+     278.1,
+     263.5,
+     280.0,
+     271.3,
+     282.4,
+     317.0,
+     279.5,
+     289.4,
+     265.3,
+     278.8,
+     308.1,
+     381.5,
+     562.3,
+     662.7,
+     531.8,
+     391.6,
+     290.4,
+     303.2,
+     274.4,
+     287.7,
+     280.0,
+     290.7,
+     273.3,
+     291.2,
+     278.6,
+     294.1,
+     287.0,
+     281.6,
+     271.3,
+     288.6,
+     285.2
+    ],
+    "smoothed": [
+     270.8,
+     273.9,
+     271.6,
+     277.9,
+     290.2,
+     293.0,
+     295.3,
+     278.1,
+     277.8,
+     284.1,
+     322.8,
+     417.3,
+     535.5,
+     585.6,
+     528.7,
+     404.6,
+     328.4,
+     289.3,
+     288.4,
+     280.7,
+     286.1,
+     281.3,
+     285.1,
+     281.0,
+     288.0,
+     286.6,
+     287.6,
+     280.0,
+     280.5,
+     281.7,
+     286.9
+    ],
+    "peak": 72.0,
+    "checkpoints": [],
+    "loudest": 72.0,
+    "extended": false,
+    "skipped": [
+     {
+      "speed": 144.0,
+      "reason": "no room"
+     }
+    ]
+   },
+   "candidates": [
+    {
+     "registers": {
+      "tbl": 2,
+      "toff": 3,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 770.7,
+     "heard": 770.7,
+     "score": 770.7,
+     "clicks": 0,
+     "chop_khz": 34.7,
+     "audible": false,
+     "start": 0
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 3,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 720.8,
+     "heard": 720.8,
+     "score": 720.8,
+     "clicks": 0,
+     "chop_khz": 36.3,
+     "audible": false,
+     "start": 0
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 706.4,
+     "heard": 706.4,
+     "score": 706.4,
+     "clicks": 0,
+     "chop_khz": 30.6,
+     "audible": false,
+     "start": 0
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 5,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 697.4,
+     "heard": 871.8,
+     "score": 871.8,
+     "clicks": 0,
+     "chop_khz": 26.5,
+     "audible": true,
+     "start": 0
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 688.2,
+     "heard": 860.3,
+     "score": 860.3,
+     "clicks": 0,
+     "chop_khz": 23.3,
+     "audible": true,
+     "start": 0
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 4,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 677.2,
+     "heard": 846.5,
+     "score": 846.5,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 0
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 3,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 689.2,
+     "heard": 861.5,
+     "score": 861.5,
+     "clicks": 0,
+     "chop_khz": 24.0,
+     "audible": true,
+     "start": 0
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 4,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 697.0,
+     "heard": 697.0,
+     "score": 697.0,
+     "clicks": 0,
+     "chop_khz": 31.2,
+     "audible": false,
+     "start": 1
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 5,
+      "hstrt": 4,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 677.1,
+     "heard": 846.4,
+     "score": 846.4,
+     "clicks": 0,
+     "chop_khz": 26.9,
+     "audible": true,
+     "start": 1
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 4,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 693.1,
+     "heard": 866.4,
+     "score": 866.4,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 1
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 3,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 666.6,
+     "heard": 833.2,
+     "score": 833.2,
+     "clicks": 0,
+     "chop_khz": 24.0,
+     "audible": true,
+     "start": 1
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 709.3,
+     "heard": 886.7,
+     "score": 886.7,
+     "clicks": 0,
+     "chop_khz": 24.4,
+     "audible": true,
+     "start": 1
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 3,
+      "tpfd": 4
+     },
+     "mean": 689.1,
+     "heard": 861.4,
+     "score": 861.4,
+     "clicks": 0,
+     "chop_khz": 24.0,
+     "audible": true,
+     "start": 1
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 4
+     },
+     "mean": 667.1,
+     "heard": 833.8,
+     "score": 833.8,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 1
+    },
+    {
+     "registers": {
+      "tbl": 2,
+      "toff": 5,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 4
+     },
+     "mean": 697.0,
+     "heard": 871.2,
+     "score": 871.2,
+     "clicks": 0,
+     "chop_khz": 26.0,
+     "audible": true,
+     "start": 2
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 5,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 4
+     },
+     "mean": 684.8,
+     "heard": 856.0,
+     "score": 856.0,
+     "clicks": 0,
+     "chop_khz": 26.9,
+     "audible": true,
+     "start": 2
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 4
+     },
+     "mean": 681.1,
+     "heard": 851.3,
+     "score": 851.3,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 2
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 690.4,
+     "heard": 862.9,
+     "score": 862.9,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 2
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 5,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 666.8,
+     "heard": 833.5,
+     "score": 833.5,
+     "clicks": 0,
+     "chop_khz": 26.9,
+     "audible": true,
+     "start": 2
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 677.4,
+     "heard": 846.7,
+     "score": 846.7,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 2
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 3,
+      "tpfd": 3
+     },
+     "mean": 685.7,
+     "heard": 857.1,
+     "score": 857.1,
+     "clicks": 0,
+     "chop_khz": 24.0,
+     "audible": true,
+     "start": 2
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 3,
+      "hend": 3,
+      "tpfd": 2
+     },
+     "mean": 669.6,
+     "heard": 837.0,
+     "score": 837.0,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 3
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 3,
+      "tpfd": 2
+     },
+     "mean": 686.9,
+     "heard": 858.6,
+     "score": 858.6,
+     "clicks": 0,
+     "chop_khz": 24.0,
+     "audible": true,
+     "start": 3
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 2
+     },
+     "mean": 678.4,
+     "heard": 848.0,
+     "score": 848.0,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 3
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 693.7,
+     "heard": 867.1,
+     "score": 867.1,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 3
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 3,
+      "tpfd": 3
+     },
+     "mean": 676.6,
+     "heard": 845.8,
+     "score": 845.8,
+     "clicks": 0,
+     "chop_khz": 24.0,
+     "audible": true,
+     "start": 3
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 662.1,
+     "heard": 662.1,
+     "score": 662.1,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": false,
+     "start": 3
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 688.3,
+     "heard": 860.4,
+     "score": 860.4,
+     "clicks": 0,
+     "chop_khz": 23.7,
+     "audible": true,
+     "start": 3
+    },
+    {
+     "registers": {
+      "tbl": 1,
+      "toff": 7,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 711.5,
+     "heard": 889.4,
+     "score": 889.4,
+     "clicks": 0,
+     "chop_khz": 21.1,
+     "audible": true,
+     "start": 3
+    }
+   ],
+   "validation": [
+    {
+     "round": 1,
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 670.1,
+     "score": 670.1
+    },
+    {
+     "round": 1,
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 4,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 680.2,
+     "score": 680.2
+    },
+    {
+     "round": 1,
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 704.0,
+     "score": 704.0
+    },
+    {
+     "round": 2,
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 670.0,
+     "score": 670.0
+    },
+    {
+     "round": 2,
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 4,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 696.0,
+     "score": 696.0
+    },
+    {
+     "round": 2,
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 701.2,
+     "score": 701.2
+    },
+    {
+     "round": 3,
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 664.4,
+     "score": 664.4
+    },
+    {
+     "round": 3,
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 4,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 714.7,
+     "score": 714.7
+    },
+    {
+     "round": 3,
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 718.1,
+     "score": 718.1
+    },
+    {
+     "round": 4,
+     "registers": {
+      "tbl": 1,
+      "toff": 6,
+      "hstrt": 2,
+      "hend": 4,
+      "tpfd": 3
+     },
+     "mean": 647.5,
+     "score": 647.5
+    },
+    {
+     "round": 4,
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 4,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 691.1,
+     "score": 691.1
+    },
+    {
+     "round": 4,
+     "registers": {
+      "tbl": 1,
+      "toff": 4,
+      "hstrt": 5,
+      "hend": 2,
+      "tpfd": 4
+     },
+     "mean": 737.4,
+     "score": 737.4
+    }
+   ],
+   "final": {
+    "rounds": [
+     {
+      "round": 1,
+      "current": {
+       "fwd": 771.9,
+       "rev": 805.7
+      },
+      "tuned": {
+       "fwd": 659.5,
+       "rev": 710.9
+      }
+     },
+     {
+      "round": 2,
+      "current": {
+       "fwd": 784.1,
+       "rev": 807.1
+      },
+      "tuned": {
+       "fwd": 644.5,
+       "rev": 708.3
+      }
+     },
+     {
+      "round": 3,
+      "current": {
+       "fwd": 785.6,
+       "rev": 818.3
+      },
+      "tuned": {
+       "fwd": 705.3,
+       "rev": 651.9
+      }
+     },
+     {
+      "round": 4,
+      "current": {
+       "fwd": 751.1,
+       "rev": 770.8
+      },
+      "tuned": {
+       "fwd": 652.7,
+       "rev": 682.8
+      }
+     }
+    ],
+    "lower": {
+     "fwd": 4,
+     "rev": 4
+    },
+    "ratio": 1.16
+   },
+   "verify": null
+  }
+ }
+}
