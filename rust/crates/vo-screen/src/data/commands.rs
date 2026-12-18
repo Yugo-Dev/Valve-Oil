@@ -441,6 +441,7 @@ mod tests {
         for language in [
             crate::data::i18n::Language::Hungarian,
             crate::data::i18n::Language::Russian,
+            crate::data::i18n::Language::Chinese,
             crate::data::i18n::Language::English,
         ] {
             let call = screen_language(language);

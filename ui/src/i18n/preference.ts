@@ -4,6 +4,7 @@ export const LANGUAGES = [
   { code: 'es', name: 'Español' },
   { code: 'hu', name: 'Magyar' },
   { code: 'ru', name: 'Русский' },
+  { code: 'zh', name: '简体中文' },
 ] as const
 export type Lang = (typeof LANGUAGES)[number]['code']
 /** A language picked in Settings, or `auto` to follow the browser. */
@@ -21,11 +22,16 @@ export function savedChoice(): LangChoice {
   }
 }
 
+/** Traditional Chinese, by its script or by a region that writes it, which the UI's Simplified Chinese doesn't serve. */
+const isTraditionalChinese = (subtags: string[]) =>
+  !subtags.includes('hans') && subtags.some((s) => s === 'hant' || s === 'tw' || s === 'hk' || s === 'mo')
+
 /** The first of the browser's languages that the UI has, else English. */
 export function browserLanguage(): Lang {
   const list = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]
   for (const tag of list) {
-    const primary = tag?.toLowerCase().split('-')[0]
+    const [primary, ...rest] = tag?.toLowerCase().split('-') ?? []
+    if (primary === 'zh' && isTraditionalChinese(rest)) continue
     if (isLang(primary)) return primary
   }
   return 'en'

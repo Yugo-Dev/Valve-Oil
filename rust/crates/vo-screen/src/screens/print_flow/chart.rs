@@ -190,6 +190,7 @@ pub fn keypad_state(s: &State, heater: &str, entry: &str) -> (String, String, bo
         crate::data::i18n::Language::Hungarian => format!("{name} célértéke"),
         crate::data::i18n::Language::English => format!("{name} target"),
         crate::data::i18n::Language::Russian => format!("Цель: {name}"),
+        crate::data::i18n::Language::Chinese => format!("{name} 目标"),
     };
     let span = if range.locked || range.max <= 0.0 {
         crate::data::i18n::text(s.language(), "Off only").to_string()
@@ -203,6 +204,9 @@ pub fn keypad_state(s: &State, heater: &str, entry: &str) -> (String, String, bo
             }
             crate::data::i18n::Language::Russian => {
                 format!("{:.0}–{:.0} °C", range.min.max(0.0).ceil(), range.max.floor())
+            }
+            crate::data::i18n::Language::Chinese => {
+                format!("{:.0} 至 {:.0} °C", range.min.max(0.0).ceil(), range.max.floor())
             }
         }
     };

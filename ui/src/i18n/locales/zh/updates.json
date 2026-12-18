@@ -1,0 +1,266 @@
+{
+  "title": "更新",
+  "unavailable": "此打印机上无法获取 Valve Oil 的更新状态。",
+  "loading": "正在加载 Valve Oil 的状态…",
+  "reconnecting": "正在等待打印机响应。更新时它会重启服务，因此这是正常现象。此页面会自动重新连接。",
+  "reconnecting_long_other": "打印机已有 {{count}} 分钟没有响应。请不要关机。查看其屏幕了解正在进行的操作。",
+  "dont_power_off": "更新完成前请不要关闭打印机电源。",
+  "card": {
+    "source_changed": "下一次检查会查找开发版本，或点“立即更新”安装最新版本。",
+    "experimental": "接收实验性更新",
+    "leaving_dev": "此开发版本的安装会保留，直到有至少同样新的稳定版发布。",
+    "experimental_error": "无法更改实验性更新：{{error}}",
+    "installed_build": "已安装版本：{{build}}",
+    "available_build": "可用版本：{{build}}",
+    "updating": "正在更新",
+    "waiting": "等待安装",
+    "up_to_date": "已是最新",
+    "release": "Valve Oil 版本",
+    "dev_build": "开发版本",
+    "dev_build_commit": "开发版本 {{commit}}",
+    "qidi_firmware": "QIDI 固件",
+    "target_firmware": "此 Valve Oil 版本会将其更新到 {{version}}",
+    "auto": "自动更新",
+    "auto_error": "无法更改自动更新：{{error}}",
+    "nothing_waiting": "没有等待中的项目。",
+    "update_now": "立即更新",
+    "continue": "继续更新",
+    "update_now_blocked": "无法开始立即更新。{{reasons}}",
+    "update_now_error": "无法启动更新：{{error}}",
+    "check_failed": "上次更新检查失败。",
+    "check_failed_message": "上次更新检查失败：{{message}}",
+    "report": "报告问题",
+    "open_issue": "提交问题",
+    "support_error": "无法下载支持包：{{error}}",
+    "last_checked": "上次检查更新：{{time}}",
+    "checking": "正在检查…",
+    "check_now": "立即检查",
+    "checking_now": "正在检查更新…",
+    "never_checked": "尚未检查更新",
+    "check_now_failed": "更新检查未完成。",
+    "check_now_failed_message": "更新检查未完成：{{message}}",
+    "check_now_blocked": "无法开始检查。{{reasons}}",
+    "check_now_error": "无法启动检查：{{error}}"
+  },
+  "window": {
+    "title": "更新窗口",
+    "timezone": {
+      "printer": "使用打印机时区，{{timezone}}。",
+      "this_browser": "时间使用 {{timezone}}（此浏览器的时区）。"
+    },
+    "change_timezone": "更改",
+    "any_time": "任意时间",
+    "set_hours": "设置时段",
+    "start_hour": "开始小时",
+    "to": "至",
+    "end_hour": "结束小时",
+    "invalid": "请选择不同的开始和结束小时。",
+    "error": "无法更改更新窗口：{{error}}"
+  },
+  "waiting": {
+    "reinstall": "需要重新安装 Valve Oil（打印机上的文件缺失或被更改）",
+    "release_new": "有新的 Valve Oil 版本",
+    "release_current": "Valve Oil {{version}}（此打印机为 {{current}}）",
+    "firmware": "QIDI 固件 {{version}}",
+    "firmware_current": "QIDI 固件 {{version}}（此打印机为 {{current}}）",
+    "firmware_new": "有 QIDI 固件更新",
+    "board": "{{name}} 的新固件",
+    "board_unnamed": "有板卡的新固件"
+  },
+  "notice": {
+    "auto_off": "有更新正在等待。自动更新已关闭，请使用立即更新或运行 Valve Oil 安装程序来安装。",
+    "auto_off_reinstall": "需要重新安装 Valve Oil。自动更新已关闭，请使用立即更新或运行 Valve Oil 安装程序来安装。",
+    "blocked": "自动更新已开启，但更新尚未安装：{{reasons}}。",
+    "blocked_reinstall": "自动更新已开启，但 Valve Oil 尚未重新安装：{{reasons}}。",
+    "window": "自动更新已开启，更新将在更新窗口 {{window}} 内、打印机空闲时安装。",
+    "window_reinstall": "自动更新已开启，Valve Oil 将在更新窗口 {{window}} 内、打印机空闲时重新安装。",
+    "next_check": "自动更新已开启，更新将在下一次更新检查时、打印机空闲时安装。",
+    "next_check_at": "自动更新已开启，更新将在下一次更新检查时（约 {{time}}）、打印机空闲时安装。",
+    "next_check_reinstall": "自动更新已开启，Valve Oil 将在下一次更新检查时、打印机空闲时重新安装。",
+    "next_check_reinstall_at": "自动更新已开启，Valve Oil 将在下一次更新检查时（约 {{time}}）、打印机空闲时重新安装。",
+    "firmware_busy": "安装期间无法使用打印机。"
+  },
+  "confirm": {
+    "continue": "继续已停止的 QIDI 固件更新吗？更新完成前无法使用打印机，这可能需要一段时间，此页面会在一段时间内与打印机失去联系。更新完成前请不要关闭打印机。",
+    "finish": "完成已停止的更新吗？完成前无法使用打印机，这可能需要一段时间，此页面会在一段时间内与打印机失去联系。更新完成前请不要关闭打印机。",
+    "firmware": "立即安装所有等待中的更新，包括 QIDI 固件和板卡固件吗？更新完成前无法使用打印机，这可能需要一段时间，此页面会在一段时间内与打印机失去联系。更新完成前请不要关闭打印机。",
+    "reinstall": "立即重新安装 Valve Oil {{version}} 吗？打印机上的文件缺失或被更改。安装期间 Klipper 会重启，因此打印机有几分钟无法使用。",
+    "install_version": "立即安装 Valve Oil {{version}} 吗？安装期间 Klipper 会重启，因此打印机有几分钟无法使用。",
+    "install_latest": "立即安装最新的 Valve Oil 版本吗？安装期间 Klipper 会重启，因此打印机有几分钟无法使用。"
+  },
+  "blocked": {
+    "none": "现在不可用。",
+    "other": "现在不可用：{{message}}。",
+    "code": {
+      "run_in_progress": "正在运行的更新完成后可用。",
+      "installer_busy": "Valve Oil 正在检查更新或安装。完成后可用。",
+      "check_running": "Valve Oil 正在检查更新。检查完成后可用。",
+      "printing": "打印正在进行或已暂停。打印完成后可用。",
+      "heaters_on": "加热器已开启。所有加热器关闭后可用。",
+      "printer_state_unknown": "Klipper 尚未说明打印机是否空闲。就绪后可用。",
+      "installer_missing": "打印机上缺少 Valve Oil 安装程序。请重新安装 Valve Oil 以使用立即更新。"
+    }
+  },
+  "progress": {
+    "running": {
+      "update_now": "正在更新…",
+      "automatic": "自动更新正在运行…",
+      "install": "Valve Oil 安装程序正在运行…",
+      "other": "正在更新…"
+    },
+    "result": {
+      "succeeded": {
+        "update_now": "更新已完成",
+        "automatic": "自动更新已完成",
+        "install": "Valve Oil 安装程序已完成",
+        "other": "更新已完成"
+      },
+      "failed": {
+        "update_now": "更新失败",
+        "automatic": "自动更新失败",
+        "install": "Valve Oil 安装程序失败",
+        "other": "更新失败"
+      },
+      "interrupted": {
+        "update_now": "更新在完成前已停止",
+        "automatic": "自动更新在完成前已停止",
+        "install": "Valve Oil 安装程序在完成前已停止",
+        "other": "更新在完成前已停止"
+      }
+    },
+    "starting": "正在启动更新…",
+    "resumed": "从上次尝试停止的位置继续。",
+    "firmware_failed": "QIDI 固件更新未完成",
+    "stopped_at": "停止于：{{step}}。",
+    "finish_hint": "请使用立即更新或运行 Valve Oil 安装程序来完成。",
+    "continue_hint": "请使用立即更新或运行 Valve Oil 安装程序来继续。",
+    "show_log": "显示日志",
+    "hide_log": "隐藏日志"
+  },
+  "boards": {
+    "title": "板卡",
+    "mainboard": "主板",
+    "closed_loop": "闭环驱动",
+    "firmware": "固件 {{version}}",
+    "firmware_unread": "未读取固件",
+    "build": {
+      "qidi": "QIDI 的构建",
+      "stock": "QIDI 的构建",
+      "superseded": "较早的 Valve Oil 构建"
+    },
+    "badge": {
+      "current": "已是最新",
+      "needs_image": "有更新等待",
+      "after_firmware": "等待 QIDI 固件",
+      "unrecognized_firmware": "固件未识别",
+      "unrecognized_bootloader": "暂不支持",
+      "held": "保持 QIDI 固件",
+      "touchscreen": "请从触摸屏更新",
+      "unknown": "未检查"
+    },
+    "note": {
+      "unrecognized_bootloader": "Valve Oil 尚不识别此板卡的引导程序，因此不会更新此板卡或打印机的 QIDI 固件。请提交支持问题，以便后续版本支持它。",
+      "unrecognized_bootloader_box": "Valve Oil 尚不识别此 Box 的引导程序，因此会保持此 Box 不变，并继续更新打印机的其余部分。请提交支持问题，以便后续版本支持它。",
+      "unrecognized_firmware": "此板卡运行的固件不受 Valve Oil 识别，因此 Valve Oil 会保持其不变。请提交支持问题，以便后续版本支持它。",
+      "unknown": "Valve Oil 尚未能读取此板卡的固件。",
+      "held_box": "此 Box 已恢复到 QIDI 固件。Valve Oil 会保持此状态，直到你安装下一个 Valve Oil 版本。",
+      "held_closed_loop": "Valve Oil 让闭环电机驱动保持在其固件上。请从触摸屏的固件页面更新它们。",
+      "held": "Valve Oil 会保持此板卡的固件不变。",
+      "after_firmware": "Valve Oil 会在同一次更新中，安装 QIDI 固件更新后立即更新此板卡。",
+      "after_firmware_version": "Valve Oil 会在同一次更新中，安装 QIDI 固件 {{version}} 后立即更新此板卡。"
+    },
+    "support": {
+      "title": "为 {{name}} 提交支持问题",
+      "step_open": "提交问题。表单中已填入此打印机、其 QIDI 固件以及 {{name}} 的报告。",
+      "step_origin": "说明 {{name}} 的固件来源：随打印机附带、你单独购买，或 QIDI 作为替换件寄来。",
+      "step_report": "如果表单中的报告因过长而未包含在链接中，请下载报告并附上。",
+      "open": "提交支持问题",
+      "download": "下载报告"
+    },
+    "report": "报告此板卡"
+  },
+  "install": {
+    "origin": {
+      "ssh": "通过 SSH 启动",
+      "usb": "从 USB 驱动器启动",
+      "automatic": "由自动更新启动",
+      "firmware_update": "在 QIDI 固件更新后继续"
+    },
+    "origin_short": {
+      "ssh": "通过 SSH",
+      "usb": "从 USB 驱动器",
+      "automatic": "由自动更新",
+      "firmware_update": "在 QIDI 固件更新后"
+    },
+    "installer": "Valve Oil 安装程序",
+    "updating_title": "正在将 Valve Oil 从 {{from}} 更新到 {{to}}",
+    "reinstalling_title": "正在重新安装 Valve Oil",
+    "reinstalling_version_title": "正在重新安装 Valve Oil {{version}}",
+    "installing_title": "正在安装 Valve Oil",
+    "installing_version_title": "正在安装 Valve Oil {{version}}",
+    "step": "第 {{n}} 步，共 {{total}} 步",
+    "step_named": "第 {{n}} 步，共 {{total}} 步：{{step}}",
+    "checking": "正在检查打印机",
+    "interrupted_title": "安装在完成前已停止",
+    "failed_title": "安装未完成",
+    "ran": "运行于 {{time}}",
+    "dont_turn_off": "请不要关闭打印机。安装期间 Klipper 和 Moonraker 会重启，因此此页面可能短暂失去联系。",
+    "interrupted_body": "安装程序在中途停止运行，例如其 SSH 会话关闭。请重新运行安装程序以完成。",
+    "failed_body": "其日志说明了出了什么问题以及打印机被留在什么状态。",
+    "view_log": "查看日志"
+  },
+  "logs": {
+    "title": "安装程序日志",
+    "none": "暂无安装程序日志。每次安装、更新、卸载和恢复备份都会在此保存一份日志。",
+    "running": "正在运行",
+    "kept": "安装程序保留最近十份日志。报告问题时请附上出问题的那份。",
+    "kind": {
+      "install": "安装",
+      "usb": "USB 安装",
+      "uninstall": "卸载",
+      "restore_backup": "恢复备份"
+    },
+    "last_succeeded": "上次安装：{{version}}{{how}}{{at}}。",
+    "last_handed_off": "上次安装{{how}}{{at}}已在 QIDI 固件更新中继续。",
+    "last_stopped": "上次安装{{how}}{{at}}已停止。",
+    "last_stopped_at": "上次安装{{how}}{{at}}停止于 {{step}}。"
+  },
+  "status": {
+    "run_in_progress": "另一个更新仍在运行",
+    "printing": "打印正在进行或已暂停",
+    "invalid_response": "响应无效",
+    "not_connected": "未连接到此打印机"
+  },
+  "uninstall": {
+    "title": "卸载 Valve Oil",
+    "button": "卸载",
+    "confirm": "要卸载 Valve Oil 吗？它会恢复 Valve Oil 在 QIDI 文件中所做的全部更改：QIDI 的 Fluidd、Klipper 和 Moonraker 文件，以及 QIDI 的触摸屏应用（该应用会再次提供 QIDI 固件更新）。它会移除 Valve Oil UI（包括此页面）并关闭自动更新。它还会将 QIDI 固件恢复到工具头板（THR）、主板以及运行 Valve Oil 固件的 USB Box 上。QIDI 固件版本保持不变。卸载期间 Klipper 和 Moonraker 会重启数次，因此打印机最多有十分钟无法使用。请保持通电直到完成。",
+    "undo_optimizations": "同时撤销 OS 优化",
+    "undo_optimizations_sub": "恢复 QIDI 对 swap、CPU、存储、软件源以及 Valve Oil 关闭的服务的设置。如果这需要重启，打印机会在卸载完成后重启。",
+    "running_title": "正在卸载 Valve Oil",
+    "running_body": "请不要关闭打印机。卸载期间 Klipper 和 Moonraker 会重启，因此此页面可能短暂失去联系。",
+    "done_title": "Valve Oil 已卸载",
+    "done_body": "Valve Oil UI 已从打印机上移除，因此此页面到此为止。卸载会自行完成，如果撤销 OS 优化需要重启，打印机会随后重启。Fluidd 位于打印机的地址，其日志中包含卸载日志。",
+    "open_fluidd": "打开 Fluidd",
+    "failed_title": "卸载未完成",
+    "failed_body": "卸载日志位于更新页面的“安装程序日志”下，其中说明了出了什么问题以及打印机被留在什么状态。",
+    "error": "无法启动卸载：{{error}}",
+    "blocked_now": "无法开始卸载。{{reasons}}",
+    "blocked": {
+      "firmware_update_pending": "QIDI 固件更新尚未完成。请先使用立即更新完成它。",
+      "installer_missing": "打印机上缺少 Valve Oil 安装程序。请改用 SSH 卸载。"
+    }
+  },
+  "report": {
+    "title": "报告问题",
+    "needed": "问题报告需要支持包。没有它，大多数问题都无法排查。",
+    "downloading": "正在下载支持包…",
+    "download_step": "这将下载支持包，一个包含打印机日志的 zip 文件。你需要将其附加到问题中。",
+    "download": "下载支持包",
+    "saved": "已将 {{name}} 保存到此浏览器的下载文件夹。",
+    "open_step": "在 GitHub 上提交问题。打印机及其详情已预先填好。",
+    "attach": "在提交问题前，将 zip 拖入 <b>日志和文件</b>。",
+    "reminder": "如果未附加，报告会收到自动提醒，直到附加为止。",
+    "open": "在 GitHub 上提交问题"
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "details": "详情",
+  "nav": {
+    "home": "首页",
+    "files": "文件",
+    "control": "控制",
+    "console": "控制台",
+    "tune": "调校",
+    "history": "历史记录",
+    "system": "系统",
+    "settings": "设置",
+    "updates": "更新",
+    "more": "更多",
+    "open_fluidd": "打开 Fluidd",
+    "updating": "正在更新"
+  },
+  "conn": {
+    "connecting": "正在连接打印机…",
+    "unreachable": "无法连接打印机",
+    "trying": "正在重试 {{url}}。"
+  },
+  "update_banner": {
+    "updating": "Valve Oil 正在更新打印机。"
+  },
+  "tab_title": {
+    "printing": "{{pct}}% · {{title}}",
+    "paused": "已暂停 · {{pct}}% · {{title}}"
+  },
+  "status": {
+    "offline": "离线",
+    "klipper_startup": "Klipper 正在启动",
+    "klipper_error": "Klipper 错误",
+    "klipper_shutdown": "Klipper 已停机",
+    "klipper_disconnected": "Klipper 已断开连接",
+    "klipper_unknown": "Klipper 状态未知",
+    "klipper_state": "Klipper {{state}}",
+    "printing": "正在打印 · {{pct}}%",
+    "resuming": "正在继续",
+    "box_busy": "Box 忙",
+    "busy": "忙碌"
+  },
+  "heaters": {
+    "nozzle": "喷嘴",
+    "bed": "热床",
+    "chamber": "腔室",
+    "box": "Box {{n}}",
+    "part_fan": "模型风扇",
+    "aux_fan": "辅助风扇",
+    "chamber_exhaust": "腔室排风扇"
+  },
+  "save_config": {
+    "waits": "保存配置会重启 Klipper，因此会等到打印结束后再进行。",
+    "confirm_title": "保存配置并重启 Klipper？",
+    "confirm_body": "SAVE_CONFIG 会将 Klipper 的待应用更改写入 printer.cfg 并重启 Klipper。",
+    "changed": "已更改：{{sections}}",
+    "button": "保存配置"
+  },
+  "topbar": {
+    "switch_theme": "切换主题",
+    "estop": "急停",
+    "estop_short": "停止",
+    "estop_title": "急停：立即停止打印机。之后必须重启 Klipper。",
+    "estop_confirm_title": "急停？",
+    "estop_confirm_body": "Klipper 会立即停止打印机，之后必须重启。",
+    "ssh_console": "SSH 控制台",
+    "printer_screen": "打印机屏幕"
+  },
+  "warnings": {
+    "calibrate": "校准打印机",
+    "support_issue": "提交支持问题"
+  },
+  "klippy": {
+    "starting": "Klipper 正在启动…",
+    "stopped": "Klipper 已停止",
+    "error": "Klipper 报告了错误",
+    "not_running": "Klipper 未运行",
+    "firmware_restart": "固件重启",
+    "restart": "重启 Klipper",
+    "edit_config": "编辑配置",
+    "logs": "日志",
+    "message_all": "显示全部",
+    "message_less": "收起"
+  },
+  "notifications": {
+    "title": "通知",
+    "title_count": "通知，{{n}} 条",
+    "clear_all": "全部清除",
+    "none": "没有通知",
+    "klipper_warnings": "Klipper 警告",
+    "moonraker_warnings": "Moonraker 警告",
+    "announcements": "公告",
+    "more_info": "更多信息",
+    "snooze": "稍后提醒",
+    "snooze_hour": "1 小时后",
+    "snooze_day": "1 天后",
+    "snooze_week": "7 天后"
+  },
+  "units": {
+    "g": "{{n}} g",
+    "gb": "{{n}} GB"
+  },
+  "health": {
+    "title": "打印机健康",
+    "timers": "定时器",
+    "host_cpu": "主机 CPU",
+    "memory": "内存",
+    "host_temp": "主机温度",
+    "free_space": "可用空间",
+    "up_for": "运行时长",
+    "mcu_load": "MCU 负载",
+    "mcu_load_hint": "每个微控制器的忙碌程度",
+    "mainboard": "主板",
+    "warn": "打印机健康：有读数偏高",
+    "bad": "打印机健康：有读数过高"
+  },
+  "temps": {
+    "off": "关闭"
+  },
+  "chart": {
+    "title": "温度",
+    "show": "显示 {{name}}",
+    "hide": "隐藏 {{name}}",
+    "now": "现在",
+    "minutes_back": "−{{m}} 分钟",
+    "seconds_ago": "{{s}} 秒前",
+    "aria": "温度历史"
+  },
+  "mini_console": {
+    "title": "控制台",
+    "open": "打开控制台"
+  },
+  "file": {
+    "new": "新建",
+    "printed": "已打印",
+    "printed_times": "已打印 {{n}} 次",
+    "cancelled": "已取消",
+    "failed": "失败",
+    "more_for": "更多 {{name}}"
+  },
+  "print": {
+    "started": "正在打印 {{name}}",
+    "hold_delete": "长按删除",
+    "start": "开始打印",
+    "layers": "{{n}} mm 层",
+    "modified": "修改于 {{ago}}",
+    "busy": "有打印任务正在运行。请在其结束后再开始此打印。",
+    "box_off": "QIDI Box 已关闭。请在 Box 卡片中将其开启。",
+    "choose_slots": "为文件中的每种耗材选择 Box 槽位，或将所有耗材设为外部料盘。仅列出已加载相同耗材类型的槽位；槽位按最接近的颜色匹配。",
+    "unnamed": "此文件未说明使用哪些耗材，因此列出了其切片项目中的所有耗材。未指定槽位的耗材将保留上一次映射的槽位。",
+    "external_spool": "外部料盘",
+    "none_of_type": "Box 中未加载 {{type}} 耗材。",
+    "none_matching": "Box 中未加载匹配的耗材。",
+    "map_all": "为每种耗材选择 Box 槽位或外部料盘。",
+    "no_toolhead_filament": "工具头处未检测到耗材。请在打印前加载外部料盘。",
+    "no_slots": "没有 Box 槽位已加载耗材。",
+    "options_sub": "仅用于本次打印。之后的打印以及从切片软件启动的打印使用打印机设置。",
+    "mesh": "热床网格",
+    "mesh_fresh": "测量打印区域",
+    "mesh_load": "加载 {{name}}",
+    "mesh_missing": "加载 {{name}}（未保存）",
+    "polar_cooler": "Polar 冷却器",
+    "drying": "耗材正在热床上烘干。请停止烘干以进行打印。"
+  },
+  "upload": {
+    "progress": "正在上传 {{pct}}%",
+    "drop": "拖放 G-code 或 .gcode.3mf",
+    "click": "或点击上传",
+    "uploading_other": "正在上传 {{count}} 个文件",
+    "title": "上传",
+    "cancelled": "已取消",
+    "failed": "失败",
+    "cancel_named": "取消 {{name}}"
+  },
+  "moonraker": {
+    "connection_closed": "连接已关闭",
+    "not_connected": "未连接到 Moonraker",
+    "timed_out": "{{method}} 超时",
+    "misread": "未发送：Klipper 会误读 {{command}} 中的数字"
+  },
+  "probe_offset": {
+    "title": "你的探针 Z 偏移已重置",
+    "changed_closer": "Valve Oil 已将探针的 Z 偏移恢复为 QIDI 的 {{to}} mm。原为 {{from}} mm，因此现在打印结果比之前更靠近热床 {{shift}} mm。",
+    "changed_farther": "Valve Oil 已将探针的 Z 偏移恢复为 QIDI 的 {{to}} mm。原为 {{from}} mm，因此现在打印结果比之前更远离热床 {{shift}} mm。",
+    "from_now_on": "从现在起，请仅使用打印 Z 偏移设置 Z 偏移，打印机会在打印之间保存它。",
+    "adjust": "要像之前一样打印，请将其调整 {{adjust}} mm。",
+    "prints_wait": "在你确认之前，打印不会开始。",
+    "understand": "我明白了"
+  },
+  "load_failed": {
+    "title": "无法显示此页面",
+    "detail": "Valve Oil UI 可能在此标签页打开后已更新。请刷新页面以继续。",
+    "reload": "刷新"
+  }
+}

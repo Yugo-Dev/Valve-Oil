@@ -98,6 +98,7 @@ pub fn target_error(value: f64, range: TargetRange, language: super::i18n::Langu
                 format!("Adj meg 0-t vagy legalább {} °C-ot.", gcode::number(range.min))
             }
             super::i18n::Language::English => format!("Enter 0 or at least {} °C.", gcode::number(range.min)),
+            super::i18n::Language::Chinese => format!("请输入 0 或至少 {} °C。", gcode::number(range.min)),
             super::i18n::Language::Russian => format!("Введите 0 или не менее {} °C.", gcode::number(range.min)),
         });
     }
@@ -107,6 +108,7 @@ pub fn target_error(value: f64, range: TargetRange, language: super::i18n::Langu
                 format!("Adj meg 0-t vagy legfeljebb {} °C-ot.", gcode::number(range.max))
             }
             super::i18n::Language::English => format!("Enter 0 or at most {} °C.", gcode::number(range.max)),
+            super::i18n::Language::Chinese => format!("请输入 0 或不超过 {} °C。", gcode::number(range.max)),
             super::i18n::Language::Russian => format!("Введите 0 или не более {} °C.", gcode::number(range.max)),
         });
     }
@@ -222,6 +224,14 @@ mod tests {
             target_error(50.0, TargetRange { locked: true, ..range }, crate::data::i18n::Language::English).is_some()
         );
         assert!(target_ok(50.0, range) && !target_ok(30.0, range));
+        assert_eq!(
+            target_error(30.0, range, crate::data::i18n::Language::Chinese).as_deref(),
+            Some("请输入 0 或至少 40 °C。")
+        );
+        assert_eq!(
+            target_error(70.0, range, crate::data::i18n::Language::Chinese).as_deref(),
+            Some("请输入 0 或不超过 65 °C。")
+        );
     }
 
     #[test]

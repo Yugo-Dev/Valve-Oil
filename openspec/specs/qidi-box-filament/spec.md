@@ -655,11 +655,13 @@ Valve Oil's slicer filament change, every cut, by hand, in a filament change, or
 - **AND** from behind the bed outside the chute's window the toolhead first leaves straight forward at the printer's top speed, and inside the window it moves straight to the chute position at 58 mm/s
 
 ### Requirement: The Q2's Box feeds what the print takes
-On the Q2 and Q2C, whose Box feeds faster when its buffer runs low only while QIDI's `BUFFER_MONITORING` is on, Valve Oil SHALL have it on whenever a print with Use QIDI Box on extrudes from a Box slot, and off while QIDI's Box loads. No other printer, and no print with Use QIDI Box off, SHALL send `BUFFER_MONITORING`.
+On the Q2 and Q2C, whose Box feeds faster when its buffer runs low only while QIDI's `BUFFER_MONITORING` is on, Valve Oil SHALL have it on whenever a print with Use QIDI Box on extrudes from a Box slot, and off while QIDI's Box loads. The loaded slot's motor SHALL follow the extruder whenever such a print extrudes. No other printer, and no print with Use QIDI Box off, SHALL send `BUFFER_MONITORING`.
 
 #### Scenario: A Box filament change on a Q2
 - **WHEN** a Q2 print with Use QIDI Box on changes to another Box slot, from any slicer G-code
-- **THEN** buffer monitoring is off from QIDI's `TOOL_CHANGE_START` while the tool change cuts, unloads, and loads, and on again after QIDI's `TOOL_CHANGE_END`, before the print carries on
+- **THEN** buffer monitoring is off from QIDI's `TOOL_CHANGE_START` while the tool change cuts, unloads, and loads
+- **AND** before QIDI's `TOOL_CHANGE_END`, QIDI's `INIT_SYNC_BUFFER_STATE` resets the buffer with the new slot following the extruder and monitoring is on, as QIDI's change G-code does, so `TOOL_CHANGE_END` leaves the slot following the extruder
+- **AND** change G-code that already did both, as QIDI's does, gets neither again
 
 #### Scenario: Print start on a Q2
 - **WHEN** a Q2 print starts with Use QIDI Box on, from QIDI's Box load or from filament kept loaded since the last print, including after a Klipper restart, which starts with buffer monitoring off

@@ -24,6 +24,8 @@ beforeAll(async () => {
 it.each([
   { saved: 'ru', languages: ['en-US'], expected: 'ru' },
   { saved: 'es', languages: ['ru-RU'], expected: 'es' },
+  { saved: 'zh', languages: ['en-US'], expected: 'zh' },
+  { saved: null, languages: ['zh-CN', 'en-US'], expected: 'zh' },
   { saved: 'en', languages: ['ru-RU'], expected: 'en' },
   { saved: null, languages: ['ru-RU', 'en'], expected: 'ru' },
   { saved: 'auto', languages: ['de-DE', 'es-MX', 'ru'], expected: 'es' },

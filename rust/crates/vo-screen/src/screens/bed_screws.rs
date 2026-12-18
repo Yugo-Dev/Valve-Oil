@@ -743,7 +743,8 @@ fn results_side(ui: &mut Ui<Action>, s: &State, side: Rect, turns: &[Turn]) {
     buttons(ui, side, &list);
 }
 
-/// "Turn 2 screws", with Russian's three plural forms. Hungarian keeps the noun singular after a number.
+/// "Turn 2 screws", with Russian's three plural forms. Hungarian keeps the noun singular after a number, as Chinese
+/// does with its measure word.
 fn turn_screws(lang: Language, n: usize) -> String {
     match lang {
         Language::English if n == 1 => "Turn 1 screw".into(),
@@ -752,6 +753,7 @@ fn turn_screws(lang: Language, n: usize) -> String {
         Language::Russian => {
             format!("Поверните {n} {}", crate::data::i18n::plural(n as u64, "винт", "винта", "винтов"))
         }
+        Language::Chinese => format!("转动 {n} 颗螺丝"),
     }
 }
 
@@ -1131,5 +1133,7 @@ mod tests {
         assert_eq!(turn_screws(Language::Russian, 5), "Поверните 5 винтов");
         assert_eq!(turn_screws(Language::English, 1), "Turn 1 screw");
         assert_eq!(turn_screws(Language::Hungarian, 3), "Forgass el 3 csavart");
+        assert_eq!(turn_screws(Language::Chinese, 1), "转动 1 颗螺丝");
+        assert_eq!(turn_screws(Language::Chinese, 5), "转动 5 颗螺丝");
     }
 }

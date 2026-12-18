@@ -245,6 +245,7 @@ fn hours_label(hours: f64, language: Language) -> String {
         Language::Hungarian => format!("{h} ó"),
         Language::English => format!("{h} h"),
         Language::Russian => format!("{h} ч"),
+        Language::Chinese => format!("{h} 小时"),
     }
 }
 

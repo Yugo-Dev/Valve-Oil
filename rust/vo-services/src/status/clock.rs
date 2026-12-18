@@ -15,7 +15,7 @@
 //! [`IDLE_READ_EVERY_SECONDS`]. Moonraker is asked outside the lock the readers share, so a stalled Moonraker holds up
 //! only the one settling.
 
-use std::sync::Mutex;
+use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
@@ -144,13 +144,20 @@ struct Seen {
     value: Option<Option<String>>,
     /// The zone's country at the last settling.
     country: Option<Option<String>>,
+    /// Settlings [`status`] has started and not finished.
+    settling: u32,
 }
 
 static SEEN: Mutex<Seen> = Mutex::new(Seen {
     at: None,
     value: None,
     country: None,
+    settling: 0,
 });
+/// Told when a settling [`status`] started finishes.
+static SETTLED: Condvar = Condvar::new();
+/// The longest [`wait_for_settling`] waits: a read and a change of Moonraker's value, each its [`TIMEOUT`].
+const SETTLING_WAIT: Duration = Duration::from_secs(2 * TIMEOUT.as_secs() + 1);
 /// Held while Moonraker's value is read and changed, so one settling or pick runs at a time.
 static SETTLING: Mutex<()> = Mutex::new(());
 
@@ -245,11 +252,14 @@ pub fn status() -> Value {
             .is_none_or(|at| at.elapsed() >= vo_common::clock::seconds(READ_EVERY_SECONDS));
         if due {
             seen.at = Some(Instant::now());
+            seen.settling += 1;
         }
         due
     };
     if due {
         settle(country.as_deref());
+        seen().settling -= 1;
+        SETTLED.notify_all();
     }
     let value = seen().value.clone();
     block(&Record::read(), value.as_ref(), country.as_deref())
@@ -318,6 +328,13 @@ pub fn post(body: &Object) -> Result<Value, Refusal> {
     seen.value = value;
     seen.country = Some(country);
     Ok(json!({ "clock": block }))
+}
+
+/// Waits, for at most [`SETTLING_WAIT`], for a settling under way to finish, so the status read next gives what
+/// Moonraker answered. The support bundle waits, as someone is waiting for it already. The status itself never waits
+/// on Moonraker.
+pub fn wait_for_settling() {
+    let _ = SETTLED.wait_timeout_while(seen(), SETTLING_WAIT, |seen| seen.settling > 0);
 }
 
 /// The support bundle's printer details line, for the status's `clock` block.

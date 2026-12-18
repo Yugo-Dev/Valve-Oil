@@ -6,6 +6,7 @@ pub enum Language {
     English,
     Russian,
     Hungarian,
+    Chinese,
 }
 
 impl Language {
@@ -13,6 +14,7 @@ impl Language {
         match self {
             Language::English => english,
             Language::Hungarian => hungarian(english),
+            Language::Chinese => super::i18n_zh::chinese(english),
             Language::Russian => russian,
         }
     }
@@ -21,6 +23,7 @@ impl Language {
         match self {
             Language::English => "en",
             Language::Hungarian => "hu",
+            Language::Chinese => "zh",
             Language::Russian => "ru",
         }
     }
@@ -30,6 +33,7 @@ impl Language {
         match self {
             Language::English => "English",
             Language::Hungarian => "Magyar",
+            Language::Chinese => "简体中文",
             Language::Russian => "Русский",
         }
     }
@@ -37,6 +41,7 @@ impl Language {
     pub fn from_value(value: &serde_json::Value) -> Language {
         match value.as_str() {
             Some("hu") => Language::Hungarian,
+            Some("zh") => Language::Chinese,
             Some("ru") => Language::Russian,
             _ => Language::English,
         }
@@ -66,6 +71,9 @@ pub fn cancel_print(language: Language) -> &'static str {
 pub fn text(language: Language, source: &str) -> &str {
     if language == Language::Hungarian {
         return hungarian(source);
+    }
+    if language == Language::Chinese {
+        return super::i18n_zh::chinese(source);
     }
     if language != Language::Russian {
         return source;
@@ -1591,6 +1599,18 @@ mod tests {
         assert_eq!(text(lang, "Settings"), "Beállítások");
         assert_eq!(text(lang, "Emergency stop"), "Vészleállítás");
         assert_eq!(text(lang, "Árvíztűrő_42.gcode"), "Árvíztűrő_42.gcode");
+    }
+
+    #[test]
+    fn chinese_roundtrip_and_external_names() {
+        let lang = Language::from_value(&serde_json::json!("zh"));
+        assert_eq!(lang.id(), "zh");
+        assert_eq!(lang.name(), "简体中文");
+        assert_eq!(text(lang, "Settings"), "设置");
+        assert_eq!(text(lang, "Emergency stop"), "急停");
+        assert_eq!(text(lang, "Wait for the printer to finish the last command."), "请等待打印机完成上一条命令。");
+        assert_eq!(text(lang, "打印机_42.gcode"), "打印机_42.gcode");
+        assert_eq!(text(Language::Russian, "Workshop"), "Workshop");
     }
 
     #[test]

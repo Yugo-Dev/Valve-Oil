@@ -75,7 +75,7 @@ impl Saver {
 /// The VO screen's own settings, `vo_screen` in the `valve_oil_ui` namespace.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScreenPrefs {
-    /// English unless the operator selected Russian.
+    /// English unless the operator selected another language.
     pub language: Language,
     /// Percent, 50 to 100.
     pub brightness: f64,
@@ -379,6 +379,7 @@ mod tests {
     #[test]
     fn prefs_read_as_vo_ui_reads_them() {
         assert_eq!(ScreenPrefs::from_value(&json!({"language": "ru"})).language, Language::Russian);
+        assert_eq!(ScreenPrefs::from_value(&json!({"language": "zh"})).language, Language::Chinese);
         assert_eq!(ScreenPrefs::from_value(&json!({"language": "en"})).language, Language::English);
         assert_eq!(ScreenPrefs::from_value(&json!({"language": "unknown"})).language, Language::English);
         let p = ScreenPrefs::from_value(&json!({"brightness": 20, "sleep_minutes": 7, "screensaver": "lava"}));

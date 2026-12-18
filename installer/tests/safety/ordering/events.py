@@ -82,6 +82,9 @@ def follow_wall_clock(run):
 def simulated_wall_clock():
     real = time.time
     time.time = _wall_time
+    if not _clock_depth[0]:
+        # A Run built outside any block, as a test may build one, followed its printer; a block starts at the epoch.
+        _clock_run[0] = None
     _clock_depth[0] += 1
     try:
         yield

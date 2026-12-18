@@ -415,6 +415,7 @@ impl Service {
         if support::BUNDLING.swap(true, Ordering::SeqCst) {
             return Reply::error(409, "A support bundle is already being made.");
         }
+        clock::wait_for_settling();
         let status = self.status();
         let file = match support::bundle(&status) {
             Ok(file) => file,

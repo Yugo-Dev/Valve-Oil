@@ -253,6 +253,9 @@ pub fn title(v: &BoxView, language: crate::data::i18n::Language) -> Option<Strin
             crate::data::i18n::Language::English => {
                 format!("Write tag · Box {} · {}", e.slot / 4 + 1, crate::data::qbox::slot_label(e.slot))
             }
+            crate::data::i18n::Language::Chinese => {
+                format!("写入标签 · Box {} · {}", e.slot / 4 + 1, crate::data::qbox::slot_label(e.slot))
+            }
             crate::data::i18n::Language::Russian => {
                 format!("Запись метки · Box {} · {}", e.slot / 4 + 1, crate::data::qbox::slot_label(e.slot))
             }
@@ -267,6 +270,9 @@ pub fn title(v: &BoxView, language: crate::data::i18n::Language) -> Option<Strin
             crate::data::i18n::Language::English => {
                 format!("Box {} · {} filament", e.slot / 4 + 1, crate::data::qbox::slot_label(e.slot))
             }
+            crate::data::i18n::Language::Chinese => {
+                format!("Box {} · {} 耗材", e.slot / 4 + 1, crate::data::qbox::slot_label(e.slot))
+            }
             crate::data::i18n::Language::Russian => {
                 format!("Box {} · филамент {}", e.slot / 4 + 1, crate::data::qbox::slot_label(e.slot))
             }
@@ -274,6 +280,7 @@ pub fn title(v: &BoxView, language: crate::data::i18n::Language) -> Option<Strin
         Page::Heater(h) => Some(match language {
             crate::data::i18n::Language::Hungarian => format!("Box {} fűtése", h.number),
             crate::data::i18n::Language::English => format!("Box {} heater", h.number),
+            crate::data::i18n::Language::Chinese => format!("Box {} 加热器", h.number),
             crate::data::i18n::Language::Russian => format!("Нагрев Box {}", h.number),
         }),
         Page::Spool(p) => Some(spool::title(p.slot, language)),
