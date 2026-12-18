@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import shutil
 import tempfile
+import threading
 import types
 import unittest
 from pathlib import Path
@@ -15,7 +16,7 @@ from installer.tests.klipper.test_box_rfid import (ANYCUBIC, BAMBU_BLOCKS, BLANK
                                                    QIDI_SPOOL_FF, TIGERTAG, Library, Query, Tag, entry, ntag215,
                                                    opentag3d)
 from installer.tests.klipper.test_usb_ccid import FakeCcid, add_device, usb_ccid
-from installer.tests.klipper_fakes import load_extra
+from installer.tests.klipper_fakes import NEVER, load_extra
 
 box_rfid = box_tests.box_rfid
 extras = types.ModuleType("extras")
@@ -100,14 +101,25 @@ class SaveVariables:
 
 
 class Reactor:
+    NEVER = NEVER
+
     def __init__(self):
         self.now = 100.
+        self.timers = []
 
     def monotonic(self):
         return self.now
 
     def register_async_callback(self, callback):
         callback(self.now)
+
+    def register_timer(self, callback, waketime=None):
+        timer = types.SimpleNamespace(callback=callback, waketime=waketime)
+        self.timers.append(timer)
+        return timer
+
+    def update_timer(self, timer, waketime):
+        timer.waketime = waketime
 
 
 class Box:
@@ -300,9 +312,10 @@ class ModuleTest(unittest.TestCase):
             self.module._poll(self.reader)
         self.assertEqual(self.variables(), {})
 
-    def test_a_reader_that_cant_be_opened_is_tried_again_later_and_logged_once(self):
+    def test_a_reader_that_cant_be_opened_is_tried_again_later_and_not_forgotten(self):
         """A reader another program holds, or one that keeps failing, mustn't be opened every search or fill the
-        log, and works once it can be opened."""
+        log, and works once it can be opened. Its failure is logged when it starts and again at every tenth
+        failure, so a reader that never comes good stays visible instead of falling silent forever."""
         fake = self.plug()
         fake.busy = True
         with self.assertLogs(level="INFO") as logs:
@@ -310,10 +323,11 @@ class ModuleTest(unittest.TestCase):
             self.printer.reactor.now += 1
             self.assertIsNone(self.module._find())  # waiting
             self.assertEqual(fake.opened, 1)
-            self.printer.reactor.now += 4
-            self.assertIsNone(self.module._find())
-            self.assertEqual(fake.opened, 2)
-        self.assertEqual(len([line for line in logs.output if "can't use" in line]), 1)
+            for _ in range(9):
+                self.printer.reactor.now += 31  # past every wait the ladder can ask for
+                self.assertIsNone(self.module._find())
+            self.assertEqual(fake.opened, 10)
+        self.assertEqual(len([line for line in logs.output if "can't use" in line]), 2)
         fake.busy = False
         self.printer.reactor.now += 60
         self.assertIsNotNone(self.module._find())
@@ -347,6 +361,84 @@ class ModuleTest(unittest.TestCase):
         self.printer.handlers["klippy:disconnect"]()
         self.assertIsNone(self.module.thread)
         self.assertTrue(self.module.stop.is_set())
+
+    def test_a_search_failure_never_ends_the_thread(self):
+        """The search is guarded: whatever it throws is logged and the thread goes on to find the reader. A thread
+        that died in the search died silently, and nothing restarts it, because klippy:ready comes once per run."""
+        fake = self.plug(tag=Tag("ntag", ANYCUBIC))
+        real = self.module.open_reader
+        thrown = []
+
+        def search_twice(device):
+            if not thrown:
+                thrown.append(True)
+                raise RuntimeError("reader bug")
+            return real(device)
+        self.module.open_reader = search_twice
+        steps = []
+
+        def wait(seconds):
+            steps.append(seconds)
+            if len(steps) >= 4:
+                self.module.stop.set()
+            return self.module.stop.is_set()
+        self.module.stop.wait = wait
+        with self.assertLogs(level="ERROR") as logs:
+            self.module._run()
+        self.assertEqual(steps[0], usb_tag_reader.SEARCH_INTERVAL)
+        self.assertIn("reader bug", " ".join(logs.output))
+        self.assertEqual(self.variables()["filament_slot16"], "QFX16")
+        self.assertEqual(fake.closed, 1)
+        self.assertIsNone(self.status()["last_error"])
+
+    def test_ready_replaces_a_dead_thread(self):
+        """klippy:ready comes once per run, so ready must treat a thread that died as absent and start another;
+        keeping the dead handle meant the reader stayed dead until Klipper restarted."""
+        dead = threading.Thread(target=lambda: None)
+        dead.start()
+        dead.join()
+        self.module.thread = dead
+        self.printer.handlers["klippy:ready"]()
+        self.assertIsNot(self.module.thread, dead)
+        self.assertTrue(self.module.thread.is_alive())
+        self.module._stop()
+        self.assertIsNone(self.module.thread)
+
+    def test_the_watchdog_restarts_a_dead_thread(self):
+        """The watchdog is the in-process safety net for a thread that died without a stop: it is logged loudly,
+        replaced, and keeps watch afterwards."""
+        dead = threading.Thread(target=lambda: None)
+        dead.start()
+        dead.join()
+        self.module.thread = dead
+        with self.assertLogs(level="ERROR") as logs:
+            self.assertEqual(self.module._watchdog(100.), 100. + usb_tag_reader.WATCHDOG_INTERVAL)
+        self.assertTrue(self.module.thread.is_alive())
+        self.assertIn("died", " ".join(logs.output))
+        self.module._stop()
+
+    def test_the_watchdog_leaves_a_live_thread_alone(self):
+        thread = types.SimpleNamespace(is_alive=lambda: True)
+        self.module.thread = thread
+        self.assertEqual(self.module._watchdog(100.), 100. + usb_tag_reader.WATCHDOG_INTERVAL)
+        self.assertIs(self.module.thread, thread)
+
+    def test_status_reports_failures_and_the_last_error_while_the_reader_fails(self):
+        """A stuck reader shows in the status instead of only in the log, so the next failure is visible without
+        the journal."""
+        fake = self.plug()
+        fake.busy = True
+        self.module._find()
+        status = self.status()
+        self.assertEqual(status["failures"], 1)
+        self.assertIn("busy", status["last_error"])
+        self.assertFalse(status["thread_alive"])
+        fake.busy = False
+        self.printer.reactor.now += 60
+        self.assertIsNotNone(self.module._find())
+        self.assertEqual(self.status()["reader"], "ACS ACR1552U (072f:2224)")
+        self.assertEqual(self.status()["failures"], 0)
+        self.assertIsNone(self.status()["last_error"])
 
 
 if __name__ == "__main__":
