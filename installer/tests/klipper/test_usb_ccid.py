@@ -66,6 +66,7 @@ class FakeCcid:
         self.gone = self.busy = False
         self.powered = self.crypto = self.halted = False
         self.key, self.apdus, self.lost_after, self.reply = None, [], None, None
+        self.last_seq = {}  # slot -> the last bSeq the reader was sent; a repeat is ignored
         self.opened = self.closed = 0
 
     # usbfs
@@ -85,14 +86,20 @@ class FakeCcid:
         if self.gone:
             raise usb_ccid.UsbError("endpoint 0x02: No such device", gone=True)
         kind, length, slot, seq = struct.unpack_from("<BIBB", data)
-        status, payload = self.answer(kind, bytes(data[10:10 + length]))
-        reply_kind = 0x81 if kind in (0x63, 0x65) else 0x80
-        self.reply = struct.pack("<BIBBBBB", reply_kind, len(payload), slot, seq, status, 0, 0) + payload
+        if seq == self.last_seq.get(slot):
+            self.reply = None  # the reader ignores a repeat of the last sequence number it was sent
+        else:
+            self.last_seq[slot] = seq
+            status, payload = self.answer(kind, bytes(data[10:10 + length]))
+            reply_kind = 0x81 if kind in (0x63, 0x65) else 0x80
+            self.reply = struct.pack("<BIBBBBB", reply_kind, len(payload), slot, seq, status, 0, 0) + payload
         return len(data)
 
     def bulk_read(self, endpoint, size, timeout_ms=1000):
         if self.gone:
             raise usb_ccid.UsbError("endpoint 0x82: No such device", gone=True)
+        if self.reply is None:
+            raise usb_ccid.UsbError("endpoint 0x82: Connection timed out")
         reply, self.reply = self.reply, None
         return reply
 
@@ -197,6 +204,19 @@ class ReaderTest(unittest.TestCase):
         reader = self.reader(fake)
         reader.finish(reader.poll(), False)
         self.assertIsNotNone(reader.poll())
+
+    def test_a_reopened_reader_gets_a_new_sequence_number(self):
+        """The reader ignores a repeat of the last sequence number it was sent, so a driver that restarts the
+        sequence at every open would time out on the second open, and on every open after that."""
+        fake = FakeCcid(Tag("ntag", bytes(range(64))))
+        reader = usb_ccid.CcidReader(self.device, fake)
+        reader.open()
+        self.assertIsNotNone(reader.poll())
+        reader.close()
+        reader = usb_ccid.CcidReader(self.device, fake)
+        reader.open()
+        self.assertIsNotNone(reader.poll())
+        reader.close()
 
     def test_mifare_logins_reselect_after_a_wrong_key(self):
         """A refused login halts a MIFARE Classic tag, so the next key is tried on a card powered on again."""

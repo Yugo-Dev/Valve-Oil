@@ -244,6 +244,11 @@ def classify_atr(atr):
 class CcidSlot:
     """One CCID slot on a claimed interface."""
 
+    # bSeq continues across opens: the reader answers every new sequence number but ignores a repeat of the
+    # last one it was sent, so a sequence that restarts at each open times out on the second open, and on
+    # every open after that. One counter shared by every slot keeps each new frame's number new.
+    _seq = 0
+
     def __init__(self, handle, interface, slot):
         self.handle, self.slot, self.seq = handle, slot, 0
         bulk_out, bulk_in = interface.endpoint("bulk", False), interface.endpoint("bulk", True)
@@ -259,7 +264,8 @@ class CcidSlot:
 
     def transact(self, kind, data=b""):
         """(status, data) of one CCID exchange."""
-        self.seq = (self.seq + 1) & 0xFF
+        CcidSlot._seq = (CcidSlot._seq + 1) & 0xFF
+        self.seq = CcidSlot._seq
         self.handle.bulk_write(self.out_ep, struct.pack("<BIBB", kind, len(data), self.slot, self.seq)
                                + b"\0\0\0" + bytes(data))
         for _ in range(64):
