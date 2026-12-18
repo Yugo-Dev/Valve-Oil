@@ -207,12 +207,13 @@ class ReaderTest(unittest.TestCase):
 
     def test_a_reopened_reader_gets_a_new_sequence_number(self):
         """The reader ignores a repeat of the last sequence number it was sent, so a driver that restarts the
-        sequence at every open would time out on the second open, and on every open after that."""
+        sequence at every open would time out on an open after one that sent only its probe, and on every open
+        after that."""
         fake = FakeCcid(Tag("ntag", bytes(range(64))))
-        reader = usb_ccid.CcidReader(self.device, fake)
-        reader.open()
-        self.assertIsNotNone(reader.poll())
-        reader.close()
+        for _ in range(3):
+            reader = usb_ccid.CcidReader(self.device, fake)
+            reader.open()
+            reader.close()
         reader = usb_ccid.CcidReader(self.device, fake)
         reader.open()
         self.assertIsNotNone(reader.poll())
