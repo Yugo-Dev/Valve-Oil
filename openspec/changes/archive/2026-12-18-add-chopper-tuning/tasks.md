@@ -44,4 +44,4 @@
 
 - [x] 8.1 Install the branch on the Plus 5 with `scripts/build_copy_dry_run.sh --host <printer-ip> --install`. With the maintainer starting the motion, tune and verify both motors, listen for a whine on the saved registers, home several times on them, and run phase correction after. Put the results in the PR description.
 - [x] 8.2 Run `python3 scripts/check_changed.py` and fix what it reports.
-- [ ] 8.3 Merge the latest `origin/dev`, sync this change's specs into `openspec/specs/tuning/spec.md`, and archive the change. Verify with `openspec validate --strict` and the openspec check.
+- [x] 8.3 Merge the latest `origin/dev`, sync this change's specs into `openspec/specs/tuning/spec.md`, and archive the change. Verify with `openspec validate --strict` and the openspec check.

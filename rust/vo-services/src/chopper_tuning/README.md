@@ -2,7 +2,7 @@
 
 `vo-services chopper-tuning` plans and scores Valve Oil's chopper tuning for the Klipper module `vo_chopper_tuning`
 (`installer/klipper/extras/chopper_tuning.py`). The Rust program decides every run, and Klipper executes it. The
-design is in `openspec/changes/add-chopper-tuning/design.md`. It works as phase correction's analysis does
+design is in `openspec/changes/archive/2026-12-18-add-chopper-tuning/design.md`. It works as phase correction's analysis does
 (`../phase_correction/README.md`):
 - Klipper writes `setup.json` into a session folder and runs `start`. Each answer is one action, a run to make or the end.
 - After each run Klipper writes the run's capture into the session folder and runs `next`, which scores it and

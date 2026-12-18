@@ -1,7 +1,7 @@
 """`vo-services chopper-tuning start|next` plans and scores Valve Oil's chopper tuning runs for its Klipper module
-(openspec/changes/add-chopper-tuning). These drive whole sessions as the module does, answering every run with a
-capture from scripts/chopper_tuning_simulate.py's simulated printer, and read the actions, the reports and
-progress.json (rust/vo-services/src/chopper_tuning/README.md)."""
+(openspec/changes/archive/2026-12-18-add-chopper-tuning). These drive whole sessions as the module does, answering
+every run with a capture from scripts/chopper_tuning_simulate.py's simulated printer, and read the actions, the
+reports and progress.json (rust/vo-services/src/chopper_tuning/README.md)."""
 from __future__ import annotations
 
 import json
