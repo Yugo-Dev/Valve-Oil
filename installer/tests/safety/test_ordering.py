@@ -41,6 +41,7 @@ class OrderingCheckTests(unittest.TestCase):
     def setUp(self):
         logging.disable(logging.CRITICAL)
         self.addCleanup(logging.disable, logging.NOTSET)
+        self.addCleanup(explore.close_printers)
 
     def explore(self, flow, start):
         explorer = explore.Explorer(jobs=4)

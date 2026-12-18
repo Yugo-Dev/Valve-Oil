@@ -884,6 +884,7 @@ def _fork_commands(run, commands, results, jobs, console, carry_on=False):
         gc.freeze()
         pid = os.fork()
         if pid:
+            gc.unfreeze()  # as the explorer's parent does after a fork
             os.close(write)
             children[pid] = (read, command)
             continue

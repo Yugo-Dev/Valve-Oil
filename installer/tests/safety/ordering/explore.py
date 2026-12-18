@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 import greenlet
 
 from installer.tests.gcode_flow import hardware
+from installer.tests.gcode_flow.printer import close_printers
 from installer.tests.safety.ordering import events as event_sources
 from installer.tests.safety.ordering import flows, observe, properties
 
@@ -229,8 +230,11 @@ class Explorer:
 
     # Running flows
     def run_flow(self, printer_id, flow, start):
-        with event_sources.simulated_wall_clock():
-            self._run_flow(printer_id, flow, start)
+        try:
+            with event_sources.simulated_wall_clock():
+                self._run_flow(printer_id, flow, start)
+        finally:
+            close_printers()
 
     def _run_flow(self, printer_id, flow, start):
         self.stats["flows"] += 1
@@ -306,6 +310,9 @@ class Explorer:
         gc.freeze()
         pid = os.fork()
         if pid:
+            # The child has its own frozen copy. Left frozen here, the parent's printers are never collected, nor
+            # the files they hold open.
+            gc.unfreeze()
             os.close(write)
             os.close(isolated_write)
             self._isolating.append(isolated_read)
@@ -424,8 +431,11 @@ class Replayer(Explorer):
         self.printer_id, self.flow_name, self.start_name, self.point, self.event_key = replay.split("/", 4)
 
     def replay(self):
-        with event_sources.simulated_wall_clock():
-            return self._replay()
+        try:
+            with event_sources.simulated_wall_clock():
+                return self._replay()
+        finally:
+            close_printers()
 
     def _replay(self):
         flow, start = flows.FLOWS[self.flow_name], flows.START_STATES[self.start_name]

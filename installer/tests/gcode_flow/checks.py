@@ -51,10 +51,12 @@ class FlowTestCase(unittest.TestCase):
     logged, fails the test unless the test expects it with expect_errors()."""
 
     def setUp(self):
+        from installer.tests.gcode_flow import printer
+
         hardware.ERRORS.clear()
         self.expected_errors: list[tuple[str, str]] = []
         self.addCleanup(self._check_errors)
-        self.addCleanup(close_printers)
+        self.addCleanup(printer.close_printers)
         logging.disable(logging.WARNING)
         self.addCleanup(logging.disable, logging.NOTSET)
         root = logging.getLogger()
@@ -70,14 +72,6 @@ class FlowTestCase(unittest.TestCase):
         found = [text for text, _error in hardware.ERRORS] + self.exceptions.found
         unexpected = [text for text in found if not any(pattern in text for pattern, _ in self.expected_errors)]
         self.assertEqual(unexpected, [], "a timer or event handler raised")
-
-
-def close_printers():
-    """End the timer callbacks every printer built since the last call left waiting."""
-    from installer.tests.gcode_flow import printer
-
-    while printer.REACTORS:
-        printer.REACTORS.pop().close()
 
 
 def chute(printer):

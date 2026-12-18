@@ -142,6 +142,8 @@ def load_klipper(checked: Checked) -> None:
             checked.boot.log.append(traceback.format_exc(limit=4))
     else:
         checked.boot.log.append("klipper config: printer.cfg and every section load")
+    finally:
+        flow.close_printers()
 
 
 def _changed_python(checked: Checked, folder: str) -> list[str]:

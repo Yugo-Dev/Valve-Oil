@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       # The printers' Python 3.9 compiles the bundle's runtime; setup-python has no 3.9 for the runner image, so uv
       # installs a standalone build of it.
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Install Python 3.9 for the bundle
         run: |
           uv python install 3.9

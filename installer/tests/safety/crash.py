@@ -954,6 +954,8 @@ def _warm(context: _Context, listed: Result) -> None:
                              klipper_root=printer.root / start_states.KLIPPER, firmware=printer.firmware)
         except BaseException:  # noqa: BLE001 - only warming
             pass
+        finally:
+            flow.close_printers()
     finally:
         shutil.rmtree(root.parent, ignore_errors=True)
 

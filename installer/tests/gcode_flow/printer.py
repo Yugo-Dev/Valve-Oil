@@ -229,8 +229,14 @@ class Responses:
 
 # The installed extras folder of the printer built last, in Klipper's extras package path.
 _INSTALLED_EXTRAS = None
-# Each printer's reactor, until checks.FlowTestCase closes it at the end of the test.
-REACTORS: list = []
+# Each printer not yet closed (close_printers).
+PRINTERS: list = []
+
+
+def close_printers():
+    """Close every printer built since the last call."""
+    while PRINTERS:
+        PRINTERS.pop().close()
 
 
 class FlowPrinter:
@@ -277,7 +283,7 @@ class FlowPrinter:
         self.slow_ready = slow_ready
         self.reactor = hardware.Reactor()
         self.reactor.on_error = self._timer_failed
-        REACTORS.append(self.reactor)
+        PRINTERS.append(self)
         self.objects: dict[str, object] = {}
         self.event_handlers: dict[str, list] = {}
         self.state_message = "Printer is not ready"
@@ -361,6 +367,12 @@ class FlowPrinter:
 
     def send_event(self, event, *params):
         return [hardware.handling(cb, *params) for cb in self.event_handlers.get(event, [])]
+
+    def close(self):
+        """Disconnect, as Klipper does when it exits, so modules stop their threads, and end the timer callbacks left
+        waiting. A thread left running keeps the printer and its open files."""
+        self.send_event("klippy:disconnect")
+        self.reactor.close()
 
     def invoke_shutdown(self, msg, details=None):
         if self.in_shutdown_state:
