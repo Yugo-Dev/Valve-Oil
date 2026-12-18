@@ -93,6 +93,13 @@ pub fn paragraphs(n: &Notice, language: crate::data::i18n::Language) -> Vec<Stri
                     mm(to), mm(from), mm(adjust.abs()),
                 )
             }
+            crate::data::i18n::Language::Chinese => {
+                let way = if adjust > 0.0 { "更靠近热床" } else { "更远离热床" };
+                format!(
+                    "Valve Oil 已将探针的 Z 偏移恢复为 QIDI 的 {} mm。原来为 {} mm，因此现在打印结果比之前{way} {} mm。",
+                    mm(to), mm(from), mm(adjust.abs()),
+                )
+            }
         });
     }
     let mut how = match language {
@@ -107,6 +114,9 @@ pub fn paragraphs(n: &Notice, language: crate::data::i18n::Language) -> Vec<Stri
             "Теперь задавайте смещение Z только через смещение Z печати: принтер сохраняет его между заданиями."
                 .to_string()
         }
+        crate::data::i18n::Language::Chinese => {
+            "今后请只用打印 Z 偏移来设置 Z 偏移，打印机会在打印之间保存它。".to_string()
+        }
     };
     if let Some(adjust) = n.adjust {
         match language {
@@ -118,6 +128,9 @@ pub fn paragraphs(n: &Notice, language: crate::data::i18n::Language) -> Vec<Stri
             }
             crate::data::i18n::Language::Russian => {
                 how.push_str(&format!(" Чтобы печатать как раньше, измените его на {} мм.", signed(adjust)));
+            }
+            crate::data::i18n::Language::Chinese => {
+                how.push_str(&format!("如需按原样打印，请将其调整 {} mm。", signed(adjust)));
             }
         }
     }

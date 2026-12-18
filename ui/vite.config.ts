@@ -92,7 +92,7 @@ export default defineConfig({
           const extended = files.find((name) => /\/montserrat-latin-ext-wght-normal-[^/]*\.woff2$/.test(name))
           if (extended) locales['hu-font'] = `./${extended}`
           const latin = files.find((name) => /\/montserrat-latin-wght-normal-[^/]*\.woff2$/.test(name))
-          if (!latin || !locales.es || !locales.hu || !locales.ru || !cyrillic || !extended) {
+          if (!latin || !locales.es || !locales.hu || !locales.ru || !locales.zh || !cyrillic || !extended) {
             throw new Error('A preloaded file is missing from the build')
           }
           const script = `(function () {

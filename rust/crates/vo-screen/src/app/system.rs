@@ -1346,6 +1346,7 @@ impl App {
                         crate::data::i18n::Language::Hungarian => {
                             format!("Az automatikus frissítés nem módosítható. {e}")
                         }
+                        crate::data::i18n::Language::Chinese => format!("无法更改自动更新：{e}"),
                         crate::data::i18n::Language::English => format!("Automatic updates couldn't be changed: {e}"),
                         crate::data::i18n::Language::Russian => format!("Не удалось изменить автообновления: {e}"),
                     };
@@ -1373,6 +1374,7 @@ impl App {
                                 crate::data::i18n::Language::Hungarian => {
                                     format!("Az eltávolítás nem indult el. {e}")
                                 }
+                                crate::data::i18n::Language::Chinese => format!("无法启动卸载：{e}"),
                                 crate::data::i18n::Language::English => {
                                     format!("The uninstall couldn't be started: {e}")
                                 }
@@ -1388,6 +1390,7 @@ impl App {
                                 crate::data::i18n::Language::Hungarian => {
                                     format!("Az eltávolítás nem indult el. {reason}")
                                 }
+                                crate::data::i18n::Language::Chinese => format!("无法开始卸载。{reason}"),
                                 crate::data::i18n::Language::English => format!("Uninstall couldn't start. {reason}"),
                                 crate::data::i18n::Language::Russian => format!("Не удалось начать удаление. {reason}"),
                             };
@@ -1416,6 +1419,7 @@ impl App {
                                 crate::data::i18n::Language::Hungarian => {
                                     format!("Az USB-telepítő nem indult el. {e}")
                                 }
+                                crate::data::i18n::Language::Chinese => format!("无法启动 USB 安装程序：{e}"),
                                 crate::data::i18n::Language::English => {
                                     format!("The USB installer couldn't start: {e}")
                                 }
@@ -1428,6 +1432,9 @@ impl App {
                             match language {
                                 crate::data::i18n::Language::Hungarian => {
                                     format!("Az USB-telepítő nem indult el. {}", reasons.join(" "))
+                                }
+                                crate::data::i18n::Language::Chinese => {
+                                    format!("无法启动 USB 安装程序。{}", reasons.join(" "))
                                 }
                                 crate::data::i18n::Language::English => {
                                     format!("The USB installer couldn't start. {}", reasons.join(" "))

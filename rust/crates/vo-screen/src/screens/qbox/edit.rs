@@ -125,6 +125,7 @@ pub fn color_text(language: Language, c: Option<Color>) -> String {
             None => match language {
                 Language::Hungarian => format!("Egyéni #{}", filaments::hex6(c)),
                 Language::English => format!("Custom #{}", filaments::hex6(c)),
+                Language::Chinese => format!("自定义 #{}", filaments::hex6(c)),
                 Language::Russian => format!("Свой #{}", filaments::hex6(c)),
             },
         },
@@ -289,7 +290,7 @@ fn picked_label(language: Language, name: Option<String>) -> String {
 
 /// The picked filament's name, or the owned fallback used by tag-write state.
 pub fn picked_name(s: &State, b: &BoxModel, e: &Edit) -> String {
-    picked_data_name(s, b, e).unwrap_or_else(|| "Choose a filament".into())
+    picked_data_name(s, b, e).unwrap_or_else(|| i18n::text(s.language(), "Choose a filament").into())
 }
 
 // ---- layout ---------------------------------------------------------------------------------------------------------
@@ -612,6 +613,7 @@ pub(crate) fn material_choices(
         let label = match ui.locale() {
             Language::Hungarian => format!("{family} típusa"),
             Language::English => format!("{family} type"),
+            Language::Chinese => format!("{family} 类型"),
             Language::Russian => format!("Тип {family}"),
         };
         widgets::section_label(ui, c.x, y, &label);
@@ -648,11 +650,13 @@ pub(crate) fn list_options(
             _ if label != ui.tr("Support") => label,
             Language::Hungarian => format!("{} {label}", filaments::family_of(kind)),
             Language::English => format!("{} {label}", filaments::family_of(kind)),
+            Language::Chinese => format!("{} {label}", filaments::family_of(kind)),
             Language::Russian => format!("{label} {}", filaments::family_of(kind)),
         };
         let label = match ui.locale() {
             Language::Hungarian => format!("{name} gyártói"),
             Language::English => format!("{name} brands"),
+            Language::Chinese => format!("{name} 品牌"),
             Language::Russian => format!("Бренды {name}"),
         };
         (options, label, 52.0)
@@ -790,6 +794,7 @@ mod tests {
         assert_eq!(color_text(Language::English, Some(Color::hex(0x33373D))), "Charcoal");
         assert_eq!(color_text(Language::Russian, Some(Color::hex(0x33373D))), "Графитовый");
         assert_eq!(color_text(Language::English, Some(Color::hex(0xF2EFE8))), "Custom #F2EFE8");
+        assert_eq!(color_text(Language::Chinese, Some(Color::hex(0xF2EFE8))), "自定义 #F2EFE8");
         assert_eq!(color_text(Language::English, None), "No color");
     }
 }

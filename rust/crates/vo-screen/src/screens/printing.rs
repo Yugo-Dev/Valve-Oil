@@ -72,12 +72,14 @@ fn title_beside(ui: &mut Ui<Action>, inner: Rect, s: &State, job: &Job, right: O
             crate::data::i18n::Language::Hungarian => format!("{k} · {f}"),
             crate::data::i18n::Language::English => format!("{k} from {f}"),
             crate::data::i18n::Language::Russian => format!("{k}, источник: {f}"),
+            crate::data::i18n::Language::Chinese => format!("{k} · 来自{f}"),
         },
         (Some(k), None) => k,
         (None, Some(f)) => match s.language() {
             crate::data::i18n::Language::Hungarian => format!("Forrás · {f}"),
             crate::data::i18n::Language::English => format!("From {f}"),
             crate::data::i18n::Language::Russian => format!("Источник: {f}"),
+            crate::data::i18n::Language::Chinese => format!("来自 {f}"),
         },
         (None, None) => String::new(),
     };
@@ -103,6 +105,7 @@ fn objects_width(ui: &Ui<Action>, s: &State) -> Option<(f32, String)> {
         (crate::data::i18n::Language::Hungarian, n) => format!("{} / {count}", count - n),
         (crate::data::i18n::Language::English, n) => format!("{} of {count}", count - n),
         (crate::data::i18n::Language::Russian, n) => format!("{} из {count}", count - n),
+        (crate::data::i18n::Language::Chinese, n) => format!("{} / {count}", count - n),
     };
     let runs = objects_runs(ui, &n);
     Some((12.0 + 18.0 + 8.0 + widgets::runs_width(ui, &runs) + 12.0, n))
@@ -166,6 +169,7 @@ fn print_card(ui: &mut Ui<Action>, r: Rect, s: &State, job: &Job, view: &PrintVi
                 crate::data::i18n::Language::Hungarian => format!("{c}. réteg"),
                 crate::data::i18n::Language::English => format!("Layer {c}"),
                 crate::data::i18n::Language::Russian => format!("Слой {c}"),
+                crate::data::i18n::Language::Chinese => format!("第 {c} 层"),
             };
             let of = format!("/ {total}");
             widgets::text_runs(ui, nums.x, base, &[(&now, line, ink, 0.0), (&of, line, ink_3, 5.0)]);
@@ -176,13 +180,11 @@ fn print_card(ui: &mut Ui<Action>, r: Rect, s: &State, job: &Job, view: &PrintVi
         }
     }
     y += 24.0 + 8.0;
+    let chinese = s.language() == crate::data::i18n::Language::Chinese;
     let left = job.remaining(meta).map(|t| format::duration(t, s.language())).unwrap_or_else(|| "—".into());
-    widgets::text_runs(
-        ui,
-        nums.x,
-        baseline(y, 24.0, 16.0),
-        &[(&left, line, ink, 0.0), (ui.tr("left"), line, ink_3, 5.0)],
-    );
+    let left = if chinese { format!("剩余 {left}") } else { left };
+    let left_label = if chinese { "" } else { ui.tr("left") };
+    widgets::text_runs(ui, nums.x, baseline(y, 24.0, 16.0), &[(&left, line, ink, 0.0), (left_label, line, ink_3, 5.0)]);
 
     // The live tiles, or while paused, why the print paused on its own, or Klipper's message (VO UI's job card shows
     // it while not printing).
@@ -366,6 +368,7 @@ pub fn pause_reason(s: &State) -> Option<PauseReason> {
                 crate::data::i18n::Language::Russian => {
                     format!("{step}. Устраните проблему на карточке Box и продолжите печать.")
                 }
+                crate::data::i18n::Language::Chinese => format!("{step}。请在 Box 卡上处理，然后继续。"),
             };
             return Some(PauseReason {
                 title: crate::data::i18n::text(s.language(), "The QIDI Box stopped"),
@@ -431,6 +434,7 @@ fn live_tiles(s: &State, job: &Job, meta: Option<&FileMeta>) -> [(String, String
         crate::data::i18n::Language::Hungarian => format!("/ {:.0} m", total / 1000.0),
         crate::data::i18n::Language::English => format!("of {:.0} m", total / 1000.0),
         crate::data::i18n::Language::Russian => format!("из {:.0} м", total / 1000.0),
+        crate::data::i18n::Language::Chinese => format!("共 {:.0} m", total / 1000.0),
     });
     let part = if p.has("fan") { "fan" } else { "fan_generic cooling_fan" };
     let fan = p.num(part, "speed").map_or("—".to_string(), |v| format!("{:.0}", v * 100.0));

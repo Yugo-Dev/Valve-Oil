@@ -12,18 +12,21 @@ pub fn duration(seconds: f64, language: Language) -> String {
     if h > 0 {
         match language {
             Language::Hungarian => format!("{h} ó {m:02} p"),
+            Language::Chinese => format!("{h} 小时 {m:02} 分钟"),
             Language::English => format!("{h} h {m:02} m"),
             Language::Russian => format!("{h} ч {m:02} мин"),
         }
     } else if m > 0 {
         match language {
             Language::Hungarian => format!("{m} perc"),
+            Language::Chinese => format!("{m} 分钟"),
             Language::English => format!("{m} min"),
             Language::Russian => format!("{m} мин"),
         }
     } else {
         match language {
             Language::Hungarian => format!("{s} mp"),
+            Language::Chinese => format!("{s} 秒"),
             Language::English => format!("{s} s"),
             Language::Russian => format!("{s} с"),
         }
@@ -34,11 +37,15 @@ pub fn duration(seconds: f64, language: Language) -> String {
 pub fn ago(epoch: f64, now: f64, language: Language) -> String {
     let d = now - epoch;
     if d < 90.0 {
-        language.select("just now", "только что").into()
+        match language {
+            Language::Chinese => "刚刚".into(),
+            _ => language.select("just now", "только что").into(),
+        }
     } else if d < 3600.0 {
         let n = (d / 60.0).round() as u64;
         match language {
             Language::Hungarian => format!("{n} perce"),
+            Language::Chinese => format!("{n} 分钟前"),
             Language::English => format!("{n} min ago"),
             Language::Russian => format!("{n} {} назад", plural(n, "минуту", "минуты", "минут")),
         }
@@ -46,6 +53,7 @@ pub fn ago(epoch: f64, now: f64, language: Language) -> String {
         let n = (d / 3600.0).round() as u64;
         match language {
             Language::Hungarian => format!("{n} órája"),
+            Language::Chinese => format!("{n} 小时前"),
             Language::English => format!("{n} h ago"),
             Language::Russian => format!("{n} {} назад", plural(n, "час", "часа", "часов")),
         }
@@ -55,6 +63,7 @@ pub fn ago(epoch: f64, now: f64, language: Language) -> String {
             Language::Hungarian if n == 1 => "1 napja".into(),
             Language::English if n == 1 => "1 day ago".into(),
             Language::Hungarian => format!("{n} napja"),
+            Language::Chinese => format!("{n} 天前"),
             Language::English => format!("{n} days ago"),
             Language::Russian => format!("{n} {} назад", plural(n, "день", "дня", "дней")),
         }
@@ -62,6 +71,7 @@ pub fn ago(epoch: f64, now: f64, language: Language) -> String {
         let (y, mo, day, _, _) = local_time(epoch);
         match language {
             Language::Hungarian => format!("{y}. {mo:02}. {day:02}."),
+            Language::Chinese => format!("{y}/{mo:02}/{day:02}"),
             Language::English => format!("{mo}/{day}/{y}"),
             Language::Russian => format!("{day:02}.{mo:02}.{y}"),
         }
@@ -84,6 +94,7 @@ pub fn display_name(path: &str) -> String {
 pub fn weight(grams: f64, language: Language) -> String {
     let (g_unit, kg_unit) = match language {
         Language::Hungarian => ("g", "kg"),
+        Language::Chinese => ("g", "kg"),
         Language::English => ("g", "kg"),
         Language::Russian => ("г", "кг"),
     };
@@ -131,14 +142,34 @@ pub fn clock(epoch: f64, twelve: bool, language: Language) -> String {
     hour_minute(h, m, twelve, language)
 }
 
+/// The clock's digits and the half of the day apart, to draw at different sizes: ("2:32", "PM") on a 12-hour
+/// printer and ("14:32", "") on a 24-hour one. [`half_first`] says which side the half goes.
+pub fn clock_parts(epoch: f64, twelve: bool, language: Language) -> (String, &'static str) {
+    let (_, _, _, h, m) = local_time(epoch);
+    if !twelve {
+        return (format!("{h}:{m:02}"), "");
+    }
+    let (h, half) = twelve_hour(h, language);
+    (format!("{h}:{m:02}"), half)
+}
+
+/// Whether `language` writes the half of the day before the time, as Hungarian and Chinese do.
+pub fn half_first(language: Language) -> bool {
+    language == Language::Hungarian || language == Language::Chinese
+}
+
+/// The two halves of the day as `language` writes them on a 12-hour clock.
+pub fn halves(language: Language) -> [&'static str; 2] {
+    [twelve_hour(0, language).1, twelve_hour(12, language).1]
+}
+
 /// An hour and minute on the printer's clock.
 pub fn hour_minute(h: u32, m: u32, twelve: bool, language: Language) -> String {
     if !twelve {
         return format!("{h}:{m:02}");
     }
     let (h, half) = twelve_hour(h, language);
-    // Hungarian writes the half of the day first.
-    if language == Language::Hungarian {
+    if half_first(language) {
         return format!("{half} {h}:{m:02}");
     }
     format!("{h}:{m:02} {half}")
@@ -151,7 +182,7 @@ pub fn hour(h: u32, twelve: bool, language: Language) -> String {
         return format!("{h:02}:00");
     }
     let (h, half) = twelve_hour(h, language);
-    if language == Language::Hungarian {
+    if half_first(language) {
         return format!("{half} {h}");
     }
     format!("{h} {half}")
@@ -164,6 +195,8 @@ fn twelve_hour(h: u32, language: Language) -> (u32, &'static str) {
         (Language::Russian, false) => "ПП",
         (Language::Hungarian, true) => "de.",
         (Language::Hungarian, false) => "du.",
+        (Language::Chinese, true) => "上午",
+        (Language::Chinese, false) => "下午",
         (_, true) => "AM",
         (_, false) => "PM",
     };
@@ -192,12 +225,16 @@ mod tests {
         assert_eq!(hour_minute(14, 32, true, Language::Russian), "2:32 ПП");
         assert_eq!(hour_minute(14, 32, true, Language::Hungarian), "du. 2:32");
         assert_eq!(hour_minute(9, 5, true, Language::Hungarian), "de. 9:05");
+        assert_eq!(hour_minute(14, 32, true, Language::Chinese), "下午 2:32");
+        assert_eq!(hour_minute(9, 5, true, Language::Chinese), "上午 9:05");
         assert_eq!(hour(22, false, Language::English), "22:00");
         assert_eq!(hour(8, false, Language::Russian), "08:00");
         assert_eq!(hour(22, true, Language::English), "10 PM");
         assert_eq!(hour(0, true, Language::English), "12 AM");
         assert_eq!(hour(12, true, Language::Russian), "12 ПП");
         assert_eq!(hour(8, true, Language::Hungarian), "de. 8");
+        assert_eq!(hour(22, true, Language::Chinese), "下午 10");
+        assert_eq!(hour(8, true, Language::Chinese), "上午 8");
     }
 
     #[test]
@@ -208,6 +245,10 @@ mod tests {
         assert_eq!(duration(-1.0, Language::English), "—");
         assert_eq!(duration(12.0 * 60.0, Language::Russian), "12 мин");
         assert_eq!(duration(4.0 * 3600.0 + 5.0 * 60.0, Language::Hungarian), "4 ó 05 p");
+        assert_eq!(duration(4.0 * 3600.0 + 5.0 * 60.0 + 10.0, Language::Chinese), "4 小时 05 分钟");
+        assert_eq!(duration(12.0 * 60.0 + 3.0, Language::Chinese), "12 分钟");
+        assert_eq!(duration(30.0, Language::Chinese), "30 秒");
+        assert_eq!(duration(-1.0, Language::Chinese), "—");
     }
 
     #[test]
@@ -219,6 +260,14 @@ mod tests {
         assert_eq!(ago(0.0, 2.2 * 86400.0, Language::English), "2 days ago");
         assert_eq!(ago(0.0, 2.2 * 86400.0, Language::Russian), "2 дня назад");
         assert_eq!(ago(0.0, 2.2 * 86400.0, Language::Hungarian), "2 napja");
+        assert_eq!(ago(1000.0, 1030.0, Language::Chinese), "刚刚");
+        assert_eq!(ago(0.0, 600.0, Language::Chinese), "10 分钟前");
+        assert_eq!(ago(0.0, 7200.0, Language::Chinese), "2 小时前");
+        assert_eq!(ago(0.0, 86400.0, Language::Chinese), "1 天前");
+        assert_eq!(ago(0.0, 2.2 * 86400.0, Language::Chinese), "2 天前");
+        // Past 14 days the date stands in, whatever the printer's zone.
+        let (y, mo, day, _, _) = local_time(0.0);
+        assert_eq!(ago(0.0, 20.0 * 86400.0, Language::Chinese), format!("{y}/{mo:02}/{day:02}"));
     }
 
     #[test]
@@ -230,5 +279,8 @@ mod tests {
         assert_eq!(weight(1000.0, Language::English), "1 kg");
         assert_eq!(weight(1250.0, Language::English), "1.2 kg");
         assert_eq!(weight(412.4, Language::Russian), "412 г");
+        assert_eq!(weight(412.4, Language::Chinese), "412 g");
+        assert_eq!(weight(1000.0, Language::Chinese), "1 kg");
+        assert_eq!(weight(1250.0, Language::Chinese), "1.2 kg");
     }
 }

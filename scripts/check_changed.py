@@ -112,7 +112,8 @@ CHECKS = (
                  "installer/tests/klipper/test_*_native.py",
                  "LICENSES/vo-services-crates.txt",
                  # Built into the VO screen.
-                 "scripts/fonts/Montserrat-VF.ttf", "ui/public/favicon.svg", "ui/public/valve-tag-mark.svg"),
+                 "scripts/fonts/Montserrat-VF.ttf", "scripts/fonts/NotoSansSC-VF.ttf", "ui/public/favicon.svg",
+                 "ui/public/valve-tag-mark.svg"),
           # Nothing builds or tests rust/'s Markdown, which the docs check covers.
           ignore=("*.md",), needs=("rust",), real_time=True),
     Check("firmware", (FIRMWARE_PY, "scripts/check_firmware.py"),

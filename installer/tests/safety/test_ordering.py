@@ -179,6 +179,9 @@ class OrderingCheckTests(unittest.TestCase):
     def test_a_clock_taken_during_a_run_reads_the_real_time_after_it(self):
         """A module first imported while a flow runs keeps the stand-in clock wherever it took time.time as a default
         argument, as qidi_package.free_up_space does, and the test worker goes on to run other tests with it."""
+        # A Run built outside a block, as an earlier test in this worker may have built one, doesn't move the clock of
+        # the next block.
+        explore.Run(PRINTER, None, flows.START_STATES["no_box"]).printer.reactor.advance(1010.)
         with events.simulated_wall_clock():
             taken = time.time
             self.assertEqual(taken(), events.WALL_EPOCH)

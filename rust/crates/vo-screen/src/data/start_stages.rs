@@ -43,6 +43,7 @@ impl Stage {
             Detail::Temp(t) if self.state == StageState::Done => Some(format!("{t}°")),
             Detail::Temp(t) => Some(match language {
                 crate::data::i18n::Language::Hungarian => format!("{t}°-ra"),
+                crate::data::i18n::Language::Chinese => format!("至 {t}°"),
                 crate::data::i18n::Language::English => format!("To {t}°"),
                 crate::data::i18n::Language::Russian => format!("До {t}°"),
             }),
@@ -139,6 +140,8 @@ mod tests {
         assert_eq!(stages[6].label(crate::data::i18n::Language::English), "Heating and prime line");
         assert_eq!(label("new_stage", crate::data::i18n::Language::English), "new stage");
         assert_eq!(label("Settings", crate::data::i18n::Language::Russian), "Settings");
+        assert_eq!(stages[6].detail_text(crate::data::i18n::Language::Chinese).as_deref(), Some("至 250°"));
+        assert_eq!(stages[0].detail_text(crate::data::i18n::Language::Chinese).as_deref(), Some("60°"));
     }
 
     #[test]

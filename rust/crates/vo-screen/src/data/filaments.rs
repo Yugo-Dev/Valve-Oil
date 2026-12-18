@@ -338,6 +338,7 @@ pub fn type_label(db: &[Filament], kind: &str, language: Language) -> String {
         return match (supports > 1 && prefix != family, language) {
             (false, _) => i18n::text(language, "Support").to_string(),
             (true, Language::Hungarian) => format!("{prefix} támasz"),
+            (true, Language::Chinese) => format!("{prefix} 支撑"),
             (true, Language::English) => format!("{prefix} Support"),
             (true, Language::Russian) => format!("Поддержка {prefix}"),
         };
@@ -660,6 +661,7 @@ mod tests {
         assert_eq!(labels("PVA"), vec!["PVA"]);
         assert_eq!(type_label(&d, "PLA-S", Language::Russian), "Поддержка");
         assert_eq!(type_label(&d, "PAHT-S", Language::Russian), "Поддержка PAHT");
+        assert_eq!(type_label(&d, "PAHT-S", Language::Chinese), "PAHT 支撑");
         // Every type lands in one of the families, and none is left out.
         let grouped: usize = families(&d).iter().map(|f| types(&d, f).len()).sum();
         let mut all: Vec<&str> = d.iter().map(|f| f.kind.as_str()).collect();

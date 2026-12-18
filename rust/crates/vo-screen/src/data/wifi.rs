@@ -167,6 +167,7 @@ pub fn password_problem(password: &str, language: Language) -> Option<&'static s
             Language::Hungarian => "A Wi-Fi-jelszó 8–63 karakter lehet.",
             Language::English => "A Wi-Fi password has 8 to 63 characters.",
             Language::Russian => "Пароль Wi-Fi должен содержать от 8 до 63 символов.",
+            Language::Chinese => "Wi-Fi 密码长度为 8 到 63 个字符。",
         });
     }
     if !password.bytes().all(|b| (0x20..=0x7e).contains(&b)) {
@@ -174,6 +175,7 @@ pub fn password_problem(password: &str, language: Language) -> Option<&'static s
             Language::Hungarian => "A jelszó ékezet nélküli betűket, számokat, szóközt és jeleket tartalmazhat.",
             Language::English => "A Wi-Fi password has only letters without accents, digits, spaces, and symbols.",
             Language::Russian => "Пароль Wi-Fi может содержать только латинские буквы, цифры, пробелы и символы.",
+            Language::Chinese => "Wi-Fi 密码仅包含不带重音的字母、数字、空格和符号。",
         });
     }
     None
@@ -217,9 +219,18 @@ pub fn blocked_text(blocked_by: &[Blocker], language: Language) -> String {
             (Language::Hungarian, _) => format!("A Wi-Fi most nem módosítható. {}.", b.message),
             (Language::English, _) => format!("Wi-Fi can't be changed now: {}.", b.message),
             (Language::Russian, _) => format!("Wi-Fi сейчас нельзя изменить: {}.", b.message),
+            (Language::Chinese, "scan_running") => "正在扫描。".to_string(),
+            (Language::Chinese, "join_running") => "正在加入网络。".to_string(),
+            (Language::Chinese, "no_wifi_adapter") => "此打印机没有 Wi-Fi 适配器。".to_string(),
+            (Language::Chinese, "switch_running") => "正在开启或关闭 Wi-Fi。".to_string(),
+            (Language::Chinese, "printing") => "打印正在进行或已暂停。打印完成前无法更改 Wi-Fi。".to_string(),
+            (Language::Chinese, "printer_state_unknown") => {
+                "Klipper 尚未说明打印任务是否正在运行。确认后即可更改 Wi-Fi。".to_string()
+            }
+            (Language::Chinese, _) => format!("现在无法更改 Wi-Fi：{}。", b.message),
         })
         .collect::<Vec<_>>()
-        .join(" ")
+        .join(if language == Language::Chinese { "" } else { " " })
 }
 
 /// A finished join's outcome, in VO UI's words, and whether it worked.
@@ -233,6 +244,8 @@ pub fn join_outcome(j: &Join, language: Language) -> (String, bool) {
             (Language::Hungarian, None) => (format!("Kapcsolódva · {ssid}."), true),
             (Language::English, None) => (format!("Joined {ssid}."), true),
             (Language::Russian, None) => (format!("Подключено к {ssid}."), true),
+            (Language::Chinese, Some(a)) => (format!("已加入 {ssid}。打印机在该网络上的地址为 {a}。"), true),
+            (Language::Chinese, None) => (format!("已加入 {ssid}。"), true),
         };
     }
     let text = match (language, j.outcome.as_deref()) {
@@ -270,6 +283,16 @@ pub fn join_outcome(j: &Join, language: Language) -> (String, bool) {
         (Language::Russian, Some("no_address")) => {
             format!("Сеть {ssid} не выдала принтеру адрес. Принтер остался в прежней сети.")
         }
+        (Language::Chinese, Some("wrong_password")) => {
+            format!("{ssid} 不接受该密码。打印机留在原网络。")
+        }
+        (Language::Chinese, Some("not_found")) => format!("打印机找不到 {ssid}。打印机留在原网络。"),
+        (Language::Chinese, Some("timed_out")) => {
+            format!("打印机未能及时连接到 {ssid}。打印机留在原网络。")
+        }
+        (Language::Chinese, Some("no_address")) => {
+            format!("{ssid} 没有给打印机分配地址。打印机留在原网络。")
+        }
         (Language::Hungarian, _) => {
             format!("Sikertelen kapcsolódás ({ssid}). {}", j.error.as_deref().unwrap_or("")).trim_end().to_string()
         }
@@ -278,6 +301,9 @@ pub fn join_outcome(j: &Join, language: Language) -> (String, bool) {
         }
         (Language::Russian, _) => {
             format!("Не удалось подключиться к {ssid}. {}", j.error.as_deref().unwrap_or("")).trim_end().to_string()
+        }
+        (Language::Chinese, _) => {
+            format!("未能加入 {ssid}。{}", j.error.as_deref().unwrap_or("")).trim_end().to_string()
         }
     };
     (text, false)
@@ -341,6 +367,8 @@ mod tests {
         );
         assert_eq!(blocked_text(&[b("odd")], Language::English), "Wi-Fi can't be changed now: the reason.");
         assert_eq!(blocked_text(&[b("odd")], Language::Russian), "Wi-Fi сейчас нельзя изменить: the reason.");
+        assert_eq!(blocked_text(&[b("switch_running")], Language::Chinese), "正在开启或关闭 Wi-Fi。");
+        assert_eq!(blocked_text(&[b("odd")], Language::Chinese), "现在无法更改 Wi-Fi：the reason。");
     }
 
     #[test]
@@ -350,5 +378,10 @@ mod tests {
         assert!(password_problem(&"a".repeat(64), Language::English).is_none());
         assert!(password_problem(&"z".repeat(64), Language::English).is_some());
         assert!(password_problem("pässword1", Language::Russian).is_some());
+        assert_eq!(password_problem("short", Language::Chinese), Some("Wi-Fi 密码长度为 8 到 63 个字符。"));
+        assert_eq!(
+            password_problem("pässword1", Language::Chinese),
+            Some("Wi-Fi 密码仅包含不带重音的字母、数字、空格和符号。")
+        );
     }
 }

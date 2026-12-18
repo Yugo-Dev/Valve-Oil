@@ -69,7 +69,7 @@ fn full_calibration_actions_fit_in_every_language() {
     for (name, action) in
         [("calibration-ru", "Calibrate input shaper"), ("calibration-interrupted-ru", "I checked the saved mesh")]
     {
-        for language in [Language::English, Language::Russian, Language::Hungarian] {
+        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
             let (mut state, view) = fixture::load(&path(name)).expect("fixture");
             state.system.prefs.language = language;
             let look = Look::new(&state.identity);
@@ -82,7 +82,7 @@ fn full_calibration_actions_fit_in_every_language() {
 #[test]
 fn tag_homing_and_repeat_buttons_keep_full_labels() {
     let renderer = Renderer::new();
-    for language in [Language::English, Language::Russian, Language::Hungarian] {
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
         for (name, labels) in [
             ("home", vec!["Print again"]),
             ("home-power-loss", vec!["Resume print", "Discard"]),
@@ -137,7 +137,7 @@ fn tag_homing_and_repeat_buttons_keep_full_labels() {
 #[test]
 fn print_actions_fit_while_printing_paused_and_resuming() {
     let renderer = Renderer::new();
-    for language in [Language::English, Language::Russian, Language::Hungarian] {
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
         for (name, resuming, key) in [
             ("printing", false, "Pause"),
             ("printing-paused-external", false, "Resume"),
@@ -164,7 +164,7 @@ fn print_actions_fit_while_printing_paused_and_resuming() {
 #[test]
 fn current_object_status_does_not_touch_exclusion_button() {
     let renderer = Renderer::new();
-    for language in [Language::English, Language::Russian, Language::Hungarian] {
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
         let (mut state, view) = fixture::load(&path("objects")).expect("fixture");
         state.system.prefs.language = language;
         let look = Look::new(&state.identity);
@@ -187,7 +187,7 @@ fn current_object_status_does_not_touch_exclusion_button() {
 #[test]
 fn fan_tile_keeps_full_heading_and_auxiliary_reading() {
     let renderer = Renderer::new();
-    for language in [Language::English, Language::Russian, Language::Hungarian] {
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
         for speed in [0.0, 0.4, 1.0] {
             let (mut state, view) = fixture::load(&path("printing")).expect("fixture");
             state.system.prefs.language = language;
@@ -216,7 +216,7 @@ fn fan_tile_keeps_full_heading_and_auxiliary_reading() {
 #[test]
 fn print_action_transitions_redraw_exactly() {
     use vo_screen::ui::frame::MemoryPanel;
-    for language in [Language::English, Language::Russian, Language::Hungarian] {
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
         let (mut state, view) = fixture::load(&path("printing")).expect("fixture");
         state.system.prefs.language = language;
         let look = Look::new(&state.identity);
@@ -246,7 +246,7 @@ fn all_fixtures_build_in_every_language() {
         if file.extension().is_none_or(|ext| ext != "json") {
             continue;
         }
-        for language in [Language::English, Language::Russian, Language::Hungarian] {
+        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
             let (mut state, view) = fixture::load(&file).expect("fixture");
             state.system.prefs.language = language;
             let look = Look::new(&state.identity);
@@ -261,30 +261,87 @@ fn all_fixtures_build_in_every_language() {
 #[test]
 fn resume_confirm_shows_the_whole_safety_check_inside_its_card() {
     let renderer = Renderer::new();
-    for language in [Language::English, Language::Russian, Language::Hungarian] {
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
         let (mut state, view) = fixture::load(&path("power-loss-resume")).expect("fixture");
         state.system.prefs.language = language;
         let look = Look::new(&state.identity);
         let frame = screens::build(&state, &look, &view, &renderer.fonts, None);
         let check = i18n::text(language, screens::RESUME_CHECK);
-        let words: Vec<&str> = check.split(' ').collect();
-        let lines: Vec<&Item> = frame
+        let squash = |text: &str| text.chars().filter(|c| !c.is_whitespace()).collect::<String>();
+        let wanted = squash(check);
+        let text_items: Vec<&Item> = frame
             .items
             .iter()
-            .filter(|item| matches!(&item.step, Step::Text { text, .. } if !text.is_empty() && check.contains(text.as_str()) && text.split(' ').all(|w| words.contains(&w))))
+            .filter(|item| matches!(&item.step, Step::Text { text, .. } if !text.is_empty()))
             .collect();
-        let shown: Vec<&str> = lines
-            .iter()
-            .filter_map(|item| match &item.step {
-                Step::Text { text, .. } => Some(text.as_str()),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(shown.join(" "), check, "the whole check, in order");
+        let mut found = None;
+        'search: for start in 0..text_items.len() {
+            let mut shown = String::new();
+            for end in start..text_items.len() {
+                let Step::Text { text, .. } = &text_items[end].step else { unreachable!() };
+                shown.push_str(&squash(text));
+                if shown == wanted {
+                    found = Some(&text_items[start..=end]);
+                    break 'search;
+                }
+                if !wanted.starts_with(&shown) {
+                    break;
+                }
+            }
+        }
+        let lines = found.expect("the whole check, in order");
+        let lines: Vec<Item> = lines.iter().map(|item| (*item).clone()).collect();
+        if language != Language::Chinese {
+            // Latin and Cyrillic lines break at spaces, so they join back into the check with every space it has.
+            let shown: Vec<&str> = lines
+                .iter()
+                .filter_map(|item| match &item.step {
+                    Step::Text { text, .. } => Some(text.as_str()),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(shown.join(" "), check, "the whole check, in order");
+        }
         let back = button(&frame, i18n::text(language, "Back"), &renderer);
         // The card is 440 wide in the middle of the 800 px layout, with 20 px inside it.
         let inner = Rect::new(200.0, 0.0, 400.0, back.y);
-        check_content(&lines.into_iter().cloned().collect::<Vec<_>>(), inner, &renderer, 0.0);
+        check_content(&lines, inner, &renderer, 0.0);
         button(&frame, i18n::text(language, "Resume print"), &renderer);
+    }
+}
+
+#[test]
+fn chinese_wrap_breaks_between_characters_and_keeps_punctuation() {
+    let renderer = Renderer::new();
+    let (mut state, _view) = fixture::load(&path("home")).expect("fixture");
+    state.system.prefs.language = Language::Chinese;
+    let look = Look::new(&state.identity);
+    let ui = vo_screen::ui::frame::Ui::<Action>::new(&renderer.fonts, &look.theme, None).language(Language::Chinese);
+    let style = vo_screen::gfx::text::TextStyle::new(16.0, 400);
+    let text = "检查零件是否仍在热床上，且工具头移动路径上没有障碍物。";
+    let lines = vo_screen::ui::widgets::wrap(&ui, text, &style, 160.0, 4);
+    assert!(lines.len() > 1, "{lines:?}");
+    assert!(lines.iter().all(|line| renderer.fonts.measure(line, &style) <= 160.01), "{lines:?}");
+    assert_eq!(lines.concat(), text);
+    assert!(lines.iter().all(|line| !line.starts_with('，') && !line.starts_with('。')));
+    let clamped = vo_screen::ui::widgets::wrap(&ui, text, &style, 100.0, 2);
+    assert_eq!(clamped.len(), 2);
+    assert!(clamped[1].ends_with('…'));
+    let english = "Pick a different start and end hour.";
+    assert_eq!(vo_screen::ui::widgets::wrap(&ui, english, &style, 400.0, 2), [english]);
+    // Latin text breaks only at spaces at any width. It never breaks inside "can’t" and keeps the space before a dash
+    // or an ellipsis.
+    let latin = "Bambu tags can’t be rewritten — it’s “locked” … До 65 °C — предел QIDI.";
+    for width in (60..=400).step_by(4) {
+        let lines = vo_screen::ui::widgets::wrap(&ui, latin, &style, width as f32, 40);
+        assert_eq!(lines.join(" "), latin, "at {width} px: {lines:?}");
+    }
+    // Beside Chinese, the same marks stay off the start of a line.
+    let quoted = "点击“立即更新”继续，或运行安装程序……";
+    for width in (60..=300).step_by(4) {
+        let lines = vo_screen::ui::widgets::wrap(&ui, quoted, &style, width as f32, 40);
+        assert_eq!(lines.concat(), quoted, "at {width} px: {lines:?}");
+        assert!(lines.iter().skip(1).all(|l| !l.starts_with(['”', '…', '，'])), "at {width} px: {lines:?}");
+        assert!(lines.iter().all(|l| !l.ends_with('“')), "at {width} px: {lines:?}");
     }
 }

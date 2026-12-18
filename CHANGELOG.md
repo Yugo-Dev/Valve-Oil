@@ -1,7 +1,9 @@
 # Changelog
 
 ## 26.12.18.1
-- The USB tag reader now connects on stock printers, where it timed out and never became ready. The reader device goes to the qidi user itself, since stock images have no qidi group for the old rule to grant, and the connection to the reader keeps working across Klipper restarts and reader replugs instead of timing out after the first open. If you already hit this: run `sudo groupadd -f qidi && sudo usermod -aG qidi qidi`, restart Klipper, and unplug and replug the reader once.
+- Valve Oil UI and the VO screen are now in Simplified Chinese too. Pick **简体中文** in Valve Oil UI's **Settings → General → Language** or the VO screen's **Settings → Screen → Language**.
+- On the QIDI Q2 and Q2C, a QIDI Box filament change no longer pauses with `QDE_004_013` (Detected wrapping filament) or stalls the new filament in the extruder soon after the print carries on. After the change, the Box stopped feeding the new slot. Valve Oil now ends the change as QIDI's own G-code does, so the Box feeds the new filament as the extruder takes it. Files already sliced with Valve Oil's G-code are fixed too, with nothing new to copy into the slicer.
+- The USB tag reader now connects on stock printers, and again after Klipper restarts or the reader is plugged back in. Before, it never became ready. If the reader was plugged in during the update, unplug it and plug it in again once.
 
 ## 26.12.17.2
 - Quiet hours make the printer quieter every night between two hours you pick, for long prints that run while people sleep nearby. A running print moves at a share of its speed and acceleration, from 50% to 100%, the exhaust fan runs no faster than a limit you set, and the lights and the beeper can stay off. The lights stay on during a print with timelapse on. When quiet hours end, the print goes back to full speed and the fan and lights come back as they were. Turn them on in **Settings → Printer** in Valve Oil UI or on the VO screen. See [Quiet hours](docs/settings.md#quiet-hours).

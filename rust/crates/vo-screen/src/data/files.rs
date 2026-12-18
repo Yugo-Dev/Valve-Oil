@@ -100,6 +100,7 @@ impl Outcome {
             Outcome::New => super::i18n::text(language, "New").into(),
             Outcome::Printed(n) if n > 1 => match language {
                 super::i18n::Language::Hungarian => format!("{n}× nyomtatva"),
+                super::i18n::Language::Chinese => format!("已打印 {n} 次"),
                 super::i18n::Language::English => format!("Printed {n}×"),
                 super::i18n::Language::Russian => format!("Напечатано {n}×"),
             },
@@ -682,6 +683,7 @@ mod tests {
         ];
         assert_eq!(outcome(&h, "a.gcode", 10.0), Outcome::Printed(2));
         assert_eq!(Outcome::Printed(2).label(crate::data::i18n::Language::English), "Printed 2×");
+        assert_eq!(Outcome::Printed(2).label(crate::data::i18n::Language::Chinese), "已打印 2 次");
         assert_eq!(outcome(&h, "a.gcode", 25.0), Outcome::Printed(1));
         assert_eq!(outcome(&h, "a.gcode", 40.0), Outcome::New, "replaced since");
         assert_eq!(outcome(&h, "b.gcode", 0.0), Outcome::Cancelled);

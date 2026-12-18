@@ -43,6 +43,9 @@ pub fn stats(s: &State, job: &Job) -> [(String, String, String); 2] {
             crate::data::i18n::Language::Russian => {
                 format!("По оценке слайсера: {}", format::duration(e, s.language()))
             }
+            crate::data::i18n::Language::Chinese => {
+                format!("切片软件预估 {}", format::duration(e, s.language()))
+            }
         });
     let total = meta.and_then(|m| m.filament_total).filter(|t| *t > 0.0);
     let used = if job.filament_used > 0.0 { Some(job.filament_used) } else { total };
@@ -52,12 +55,14 @@ pub fn stats(s: &State, job: &Job) -> [(String, String, String); 2] {
                 crate::data::i18n::Language::Hungarian => format!("{mm:.0} mm"),
                 crate::data::i18n::Language::English => format!("{mm:.0} mm"),
                 crate::data::i18n::Language::Russian => format!("{mm:.0} мм"),
+                crate::data::i18n::Language::Chinese => format!("{mm:.0} mm"),
             }
         } else {
             match s.language() {
                 crate::data::i18n::Language::Hungarian => format!("{:.1} m", mm / 1000.0),
                 crate::data::i18n::Language::English => format!("{:.1} m", mm / 1000.0),
                 crate::data::i18n::Language::Russian => format!("{:.1} м", mm / 1000.0),
+                crate::data::i18n::Language::Chinese => format!("{:.1} m", mm / 1000.0),
             }
         }
     });
@@ -180,6 +185,7 @@ impl Slip {
             Language::Hungarian => format!("{} motor lépésvesztése", self.motor),
             Language::English => format!("{} motor lost steps", self.motor),
             Language::Russian => format!("Двигатель {} пропустил шаги", self.motor),
+            Language::Chinese => format!("{} 电机丢步", self.motor),
         }
     }
 
@@ -246,6 +252,7 @@ impl Slip {
                     Language::Hungarian => format!("Szíjelmozdulás: {mm:.1} mm"),
                     Language::English => format!("Equivalent belt travel: {mm:.1} mm"),
                     Language::Russian => format!("Ход ремня: {mm:.1} мм").replace('.', ","),
+                    Language::Chinese => format!("等效皮带行程：{mm:.1} mm"),
                 };
                 line(ui, x + 12., 320., &belt, 16., SEMIBOLD, t.ink);
             }
@@ -384,6 +391,7 @@ fn idle_row(ui: &mut Ui<Action>, r: Rect, s: &State, h: &Heater) {
             crate::data::i18n::Language::Hungarian => format!("Fűtés · {}", format::duration(secs, s.language())),
             crate::data::i18n::Language::English => format!("Heating · {}", format::duration(secs, s.language())),
             crate::data::i18n::Language::Russian => format!("Нагрев · {}", format::duration(secs, s.language())),
+            crate::data::i18n::Language::Chinese => format!("加热 · {}", format::duration(secs, s.language())),
         },
         Some(Trend::Rate(r)) if r < 0.0 => ui.tr("Cooling").to_string(),
         Some(Trend::Rate(_)) => ui.tr("Warming").to_string(),
