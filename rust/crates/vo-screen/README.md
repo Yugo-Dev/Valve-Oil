@@ -68,16 +68,18 @@ sleeps, `Printer::asleep` keeps only what wakes it, what standby acts on, and wh
 `App::subscription_tick` sends a subscription that adds objects at once, and one that drops some after a second and
 twice, since QIDI's Moonraker builds Klipper's subscription with this connection's previous one still in it.
 
-Text Valve Oil writes comes in English, Hungarian, Russian, and Simplified Chinese through `Language::select`
-(`src/data/i18n.rs`) and its Chinese table (`src/data/i18n_zh.rs`). Hungarian and Chinese are tables keyed by the
-English text, so new English text needs an entry there or it shows in English.
+Text Valve Oil writes comes in English, Hungarian, Russian, Simplified Chinese, and Japanese through `Language::select`
+(`src/data/i18n.rs`) and its Chinese and Japanese tables (`src/data/i18n_zh.rs`, `src/data/i18n_ja.rs`). Hungarian,
+Chinese, and Japanese are tables keyed by the English text, so new English text needs an entry there or it shows in English.
 Both use the terms in `ui/src/i18n/GLOSSARY.md`, as VO UI does, so "Box" stays "Box". Each character is drawn in
 Montserrat when it has the glyph and otherwise in a Noto Sans SC subset (`scripts/fonts/NotoSansSC-VF.ttf`), as a
 browser falls back between fonts. The subset holds the common Chinese characters (`THIRD_PARTY_NOTICES.md` says how
-it is made), and a test fails when the VO screen's source uses a character neither font has, so the subset is made
+it is made). An M PLUS 1 subset (`scripts/fonts/MPLUS1-VF.ttf`) gives Japanese its kana and kanji: it comes before
+Noto while the screen is in Japanese and after it otherwise. A test fails when the VO screen's source uses a
+character no font has, so the subset is made
 again with it. Measure and fit text in the language it is drawn in, and add a
-`-ru`, `-hu`, or `-zh` fixture (`"language": "ru"`) for a screen whose labels might not fit
-in that language. Every fixture's layout test runs in all four.
+`-ru`, `-hu`, `-zh`, or `-ja` fixture (`"language": "ru"`) for a screen whose labels might not fit
+in that language. Every fixture's layout test runs in all five.
 
 Memory has the least room of the budget. A screen drops what it holds when the operator leaves it, and two seconds
 after a screen is left, `panel::memory::trim_program` drops the program's pages the new screen doesn't run, which the
