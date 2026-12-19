@@ -238,19 +238,17 @@ impl Fonts {
         if let Some(&font) = covers.get(&ch) {
             return font;
         }
-        let montserrat = self.face(FontId::Montserrat, 400);
-        let font = if montserrat.glyph_index(ch).is_some_and(|id| id.0 != 0) {
-            FontId::Montserrat
-        } else if self.japanese.get() && self.face(FontId::Mplus, 400).glyph_index(ch).is_some_and(|id| id.0 != 0) {
-            FontId::Mplus
+        // Japanese text takes M PLUS 1 before Noto; other text takes it after, so a Japanese name such as the
+        // language picker's 日本語 still has every glyph.
+        let order = if self.japanese.get() {
+            [FontId::Montserrat, FontId::Mplus, FontId::Noto]
         } else {
-            let noto = self.face(FontId::Noto, 400);
-            if noto.glyph_index(ch).is_some_and(|id| id.0 != 0) {
-                FontId::Noto
-            } else {
-                FontId::Montserrat
-            }
+            [FontId::Montserrat, FontId::Noto, FontId::Mplus]
         };
+        let font = order
+            .into_iter()
+            .find(|&font| self.face(font, 400).glyph_index(ch).is_some_and(|id| id.0 != 0))
+            .unwrap_or(FontId::Montserrat);
         covers.insert(ch, font);
         font
     }
@@ -657,6 +655,8 @@ mod tests {
         assert_eq!(fonts_of("设"), [FontId::Noto]);
         fonts.prefer_japanese(false);
         assert_eq!(fonts_of("温度"), [FontId::Noto; 2]);
+        // The language picker's 日本語 shows in every language: 語 isn't in Noto's subset, so M PLUS 1 draws it.
+        assert_eq!(fonts_of("日本語"), [FontId::Noto, FontId::Noto, FontId::Mplus]);
     }
 
     #[test]
