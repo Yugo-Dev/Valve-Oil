@@ -207,7 +207,7 @@
     "retract_title": "{{length}} mm 引き戻す",
     "extrude_title": "ノズルから {{length}} mm 押し出す",
     "per_press": "1回 {{length}} mm",
-    "heat_to_extrude": "押し出すにはノズルを {{min}} °C まで加熱してください",
+    "heat_to_extrude": "押し出すにはノズルを {{min}}° まで加熱してください",
     "at_speed": "{{speed}} mm/s",
     "closer_title": "ノズルを {{step}} mm ベッドに近づける",
     "closer": "近づける",
