@@ -6,7 +6,7 @@ Stay in English in every language: Valve Oil, Valve Oil UI, VO screen, Fluidd, K
 
 "Pressure advance" stays in English in Hungarian on purpose, to save space. "Nyomáskompenzáció (PA)" doesn't fit beside the VO screen's Tune buttons.
 
-Units of measure stay as symbols in every language: `mm`, `mm/s`, `mm³/s`, `m`, `g`, `KB`, `MB`, `GB`, `Hz`, `°C`, `%` (Japanese writes `°C` as `℃`, with no space before it). Units of time are translated, as words would be: Russian `ч`, `мин`, `с`, `д`; Spanish `h`, `min`, `s`; Hungarian `ó`, `p`, `perc`, `mp`, `nap`; Chinese 小时, 分钟, 秒, 天; Japanese 時間, 分, 秒, 日.
+Units of measure stay as symbols in every language: `mm`, `mm/s`, `mm³/s`, `m`, `g`, `KB`, `MB`, `GB`, `Hz`, `°C`, `%`. Units of time are translated, as words would be: Russian `ч`, `мин`, `с`, `д`; Spanish `h`, `min`, `s`; Hungarian `ó`, `p`, `perc`, `mp`, `nap`; Chinese 小时, 分钟, 秒, 天; Japanese 時間, 分, 秒, 日.
 
 | English | Spanish | Russian | Hungarian | Chinese | Japanese |
 |---|---|---|---|---|---|

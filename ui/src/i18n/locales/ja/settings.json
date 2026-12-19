@@ -234,7 +234,7 @@
     "target_named": "{{name}}の目標",
     "speed_named": "{{name}}の速度",
     "gcode": "目標の設定後に送信する G-code（任意）",
-    "at_most": "{{max}}℃ 以下を入力してください。"
+    "at_most": "{{max}} °C 以下を入力してください。"
   },
   "timelapse": {
     "title": "タイムラプス",
