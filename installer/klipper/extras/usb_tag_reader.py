@@ -45,7 +45,7 @@ except ImportError:  # imported outside Klipper's extras package
 SLOT = 16
 SEARCH_INTERVAL = 2.0
 POLL_INTERVAL = 0.3
-MAX_BACKOFF = 30.0
+MAX_BACKOFF = 10.0
 STOP_WAIT = 7.0  # out-waits one exchange: a USB transfer of TIMEOUT_MS plus the whole reply window
 WATCHDOG_INTERVAL = 5.0  # how often Klipper's main loop checks the reader thread is still alive
 LOG_EVERY = 10  # an open failure is logged when it starts and again at every tenth

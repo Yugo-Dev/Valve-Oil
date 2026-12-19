@@ -333,6 +333,19 @@ class ModuleTest(unittest.TestCase):
         self.assertIsNotNone(self.module._find())
         self.assertEqual(self.module.failures, {})
 
+    def test_a_failing_reader_is_retried_within_ten_seconds(self):
+        """A reader that recovers between attempts is missed for as long as its last wait, and this reader went
+        untried for half a minute at a stretch while it answered nothing: the ladder stops at ten seconds, so a
+        window in which the reader would connect is not missed for half a minute at a time."""
+        fake = self.plug()
+        fake.busy = True
+        for _ in range(4):
+            self.printer.reactor.now += 31  # past every wait the ladder can ask for
+            self.module._find()
+        failures = self.module.failures[("1-1", 1, 5)]
+        self.assertEqual(failures[0], 4)
+        self.assertLessEqual(failures[1] - self.printer.reactor.now, 10.0)
+
     def test_the_thread_finds_polls_and_lets_go_of_the_reader(self):
         """The loop Klipper runs on the reader thread: a failure in a poll never ends it, and stopping releases the
         reader."""
