@@ -895,7 +895,9 @@ mod tests {
     #[test]
     fn quiet_hours_controls_are_reachable_and_stay_tappable_while_off() {
         for name in ["settings-printer-quiet-hours.json", "settings-printer-quiet-hours-off-12-hour.json"] {
-            for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese] {
+            for language in
+                [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese]
+            {
                 let (top, bottom) = (frame_of(name, language, 0.0), frame_of(name, language, f32::MAX));
                 let hits: Vec<&Action> = top.hits.iter().chain(&bottom.hits).map(|(_, a)| a).collect();
                 let on = name == "settings-printer-quiet-hours.json";
@@ -936,7 +938,9 @@ mod tests {
     #[test]
     fn printer_scroll_keeps_every_control_reachable_and_clipped() {
         use crate::data::i18n::Language;
-        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese] {
+        for language in
+            [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese]
+        {
             let (top, bottom) = (frame(language, 0.0), frame(language, f32::MAX));
             let mut expected: Vec<Action> =
                 MOTORS_OFF_CHOICES.iter().map(|m| Action::Settings(Act::MotorsOff(*m))).collect();

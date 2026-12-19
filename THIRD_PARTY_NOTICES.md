@@ -317,10 +317,20 @@ ZeroTier is not carried in release bundles either. When the operator installs th
   - `scripts/fonts/NotoSansSC-VF.ttf`, a subset made with fontTools 4.61.1 `pyftsubset` and its default options, variable `wght` kept, to build, not shipped on its own. It holds GB2312's symbols (rows 1 to 9) and level 1 hanzi (rows 16 to 55), U+3000 to U+303F, U+FF00 to U+FFEF, and every other CJK character in `rust/crates/vo-screen/src/`. Montserrat draws the Latin text.
   - `installer/system/vo_services/vo-services`, whose VO screen carries the subset and draws Chinese text from it
 
+## M PLUS 1
+
+- Source: <https://github.com/google/fonts/tree/main/ofl/mplus1> (`MPLUS1[wght].ttf` at commit `badb95c58fccad31fa1c5c29c5dcbced87d695ec`), from <https://github.com/coz-m/MPLUS_FONTS>
+- Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS)
+- License: SIL Open Font License 1.1
+- License text: [`LICENSES/MPLUS1-OFL-1.1.txt`](LICENSES/MPLUS1-OFL-1.1.txt), also beside the subset as `scripts/fonts/OFL-MPLUS1.txt`
+- Paths:
+  - `scripts/fonts/MPLUS1-VF.ttf`, a subset made with fontTools 4.61.1 `pyftsubset` and its default options, variable `wght` kept, to build, not shipped on its own. It holds U+3000 to U+30FF, U+FF00 to U+FFEF, and every other CJK character in `rust/crates/vo-screen/src/` that M PLUS 1 has.
+  - `installer/system/vo_services/vo-services`, whose VO screen carries the subset and draws Japanese text from it while the screen is in Japanese
+
 ## VO screen
 
 - Source: [`rust/crates/vo-screen/`](rust/crates/vo-screen/), built into `installer/system/vo_services/vo-services` (see "Rust crates in vo-services" above for the crates it links)
-- It carries Montserrat (above), Noto Sans SC (above), and the path data of the lucide icons in [`rust/crates/vo-screen/src/gfx/icons.rs`](rust/crates/vo-screen/src/gfx/icons.rs), from lucide-react 1.71.0 under the ISC license (some icons MIT, from Feather), with the license text in [`LICENSES/lucide-ISC.txt`](LICENSES/lucide-ISC.txt).
+- It carries Montserrat (above), Noto Sans SC (above), M PLUS 1 (above), and the path data of the lucide icons in [`rust/crates/vo-screen/src/gfx/icons.rs`](rust/crates/vo-screen/src/gfx/icons.rs), from lucide-react 1.71.0 under the ISC license (some icons MIT, from Feather), with the license text in [`LICENSES/lucide-ISC.txt`](LICENSES/lucide-ISC.txt).
 
 ## Valve Oil UI
 

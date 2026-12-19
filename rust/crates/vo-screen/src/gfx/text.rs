@@ -2,6 +2,7 @@
 //! page) and drawn anti-aliased. The variable font is built into the program; each weight is an instance of it.
 //! A Noto Sans SC subset gives Chinese text its glyphs. Each character is drawn in Montserrat when Montserrat has it
 //! and in Noto otherwise, as a browser falls back from one font to the next, so a line is shaped in runs of one font.
+//! While the screen is in Japanese, an M PLUS 1 subset comes between them, so Japanese text has Japanese glyph forms.
 //!
 //! Text is positioned as CSS positions a line: [`baseline`] gives the baseline of a line box of a given height.
 
@@ -9,11 +10,12 @@ use crate::gfx::hash::{hash_of, FxHashMap};
 use ab_glyph_rasterizer::{point, Point, Rasterizer};
 use rustybuzz::ttf_parser::{GlyphId, OutlineBuilder, Tag};
 use rustybuzz::{script, Direction, Face, Feature, ShapePlan, UnicodeBuffer, Variation};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 static MONTSERRAT: &[u8] = include_bytes!("../../../../../scripts/fonts/Montserrat-VF.ttf");
 static NOTO_SANS_SC: &[u8] = include_bytes!("../../../../../scripts/fonts/NotoSansSC-VF.ttf");
+static MPLUS1: &[u8] = include_bytes!("../../../../../scripts/fonts/MPLUS1-VF.ttf");
 const UNITS_PER_EM: f32 = 1000.0;
 
 /// Which embedded face shapes a run of text, and so a glyph's font, part of its cache keys.
@@ -21,6 +23,7 @@ const UNITS_PER_EM: f32 = 1000.0;
 enum FontId {
     Montserrat,
     Noto,
+    Mplus,
 }
 /// Montserrat's ascender and descender (hhea and typo, which it uses for line boxes), in em.
 pub const ASCENT: f32 = 0.968;
@@ -119,6 +122,11 @@ impl<K: std::hash::Hash + Eq, V: Clone> Gens<K, V> {
         }
     }
 
+    fn clear(&mut self) {
+        self.new.clear();
+        self.old.clear();
+    }
+
     fn insert(&mut self, key: K, value: V) {
         if self.new.len() >= self.limit {
             self.old = std::mem::take(&mut self.new);
@@ -147,6 +155,8 @@ pub struct Fonts {
     figures: Vec<(u16, u16)>,
     /// The font chosen for each character: Montserrat when it has the glyph, else Noto when that has it.
     covers: RefCell<FxHashMap<char, FontId>>,
+    /// Whether M PLUS 1 comes before Noto, while the screen is in Japanese.
+    japanese: Cell<bool>,
 }
 
 impl Default for Fonts {
@@ -174,6 +184,15 @@ impl Fonts {
             extents: RefCell::new(FxHashMap::default()),
             figures,
             covers: RefCell::new(FxHashMap::default()),
+            japanese: Cell::new(false),
+        }
+    }
+
+    /// Puts M PLUS 1 before Noto for Japanese, or takes it out. Lines shaped with the other order are shaped again.
+    pub fn prefer_japanese(&self, on: bool) {
+        if self.japanese.replace(on) != on {
+            self.covers.borrow_mut().clear();
+            self.shaped.borrow_mut().clear();
         }
     }
 
@@ -181,6 +200,7 @@ impl Fonts {
         match font {
             FontId::Montserrat => MONTSERRAT,
             FontId::Noto => NOTO_SANS_SC,
+            FontId::Mplus => MPLUS1,
         }
     }
 
@@ -204,7 +224,7 @@ impl Fonts {
         let features = [Feature::new(Tag::from_bytes(b"tnum"), 1, ..), Feature::new(Tag::from_bytes(b"kern"), 1, ..)];
         let script = match font {
             FontId::Montserrat => script::LATIN,
-            FontId::Noto => script::HAN,
+            FontId::Noto | FontId::Mplus => script::HAN,
         };
         let plan = Rc::new(ShapePlan::new(face, Direction::LeftToRight, Some(script), None, &features));
         plans.push((font, weight, plan.clone()));
@@ -221,6 +241,8 @@ impl Fonts {
         let montserrat = self.face(FontId::Montserrat, 400);
         let font = if montserrat.glyph_index(ch).is_some_and(|id| id.0 != 0) {
             FontId::Montserrat
+        } else if self.japanese.get() && self.face(FontId::Mplus, 400).glyph_index(ch).is_some_and(|id| id.0 != 0) {
+            FontId::Mplus
         } else {
             let noto = self.face(FontId::Noto, 400);
             if noto.glyph_index(ch).is_some_and(|id| id.0 != 0) {
@@ -267,7 +289,7 @@ impl Fonts {
             buffer.set_direction(Direction::LeftToRight);
             buffer.set_script(match font {
                 FontId::Montserrat => script::LATIN,
-                FontId::Noto => script::HAN,
+                FontId::Noto | FontId::Mplus => script::HAN,
             });
             let out = rustybuzz::shape_with_plan(&face, &plan, buffer);
             let mut extents = self.extents.borrow_mut();
@@ -620,20 +642,42 @@ mod tests {
     }
 
     #[test]
+    fn japanese_text_uses_mplus_only_in_japanese() {
+        let fonts = Fonts::new();
+        let style = TextStyle::new(20.0, 400);
+        let fonts_of = |text: &str| -> Vec<FontId> { fonts.shaped(text, &style).glyphs.iter().map(|g| g.0).collect() };
+        assert_eq!(fonts_of("温度"), [FontId::Noto; 2]);
+        fonts.prefer_japanese(true);
+        assert_eq!(fonts_of("温度"), [FontId::Mplus; 2]);
+        assert_eq!(
+            fonts_of("設定 ケース"),
+            [FontId::Mplus, FontId::Mplus, FontId::Montserrat, FontId::Mplus, FontId::Mplus, FontId::Mplus]
+        );
+        // Simplified Chinese the subset lacks still comes from Noto.
+        assert_eq!(fonts_of("设"), [FontId::Noto]);
+        fonts.prefer_japanese(false);
+        assert_eq!(fonts_of("温度"), [FontId::Noto; 2]);
+    }
+
+    #[test]
     fn every_character_in_the_source_has_a_glyph() {
-        fn walk(dir: &std::path::Path, missing: &mut Vec<String>, fonts: &Fonts) {
+        // A character has a glyph when Noto has it, or M PLUS 1 has it for Japanese.
+        fn has(fonts: &Fonts, ch: char) -> bool {
+            let font = fonts.font_for_char(ch);
+            fonts.face(font, 400).glyph_index(ch).is_some_and(|id| id.0 != 0)
+        }
+        fn walk(dir: &std::path::Path, missing: &mut Vec<String>, fonts: &Fonts, japanese: &Fonts) {
             for entry in std::fs::read_dir(dir).expect("source folder").flatten() {
                 let path = entry.path();
                 if path.is_dir() {
-                    walk(&path, missing, fonts);
+                    walk(&path, missing, fonts, japanese);
                 } else if path.extension().is_some_and(|e| e == "rs") {
                     let text = std::fs::read_to_string(&path).expect("source file");
                     for ch in text
                         .chars()
                         .filter(|&c| matches!(c as u32, 0x2E80..=0x9FFF | 0xF900..=0xFAFF | 0xFF00..=0xFFEF))
                     {
-                        let font = fonts.font_for_char(ch);
-                        if fonts.face(font, 400).glyph_index(ch).is_none_or(|id| id.0 == 0) {
+                        if !has(fonts, ch) && !has(japanese, ch) {
                             missing.push(format!("{ch} U+{:04X} in {}", ch as u32, path.display()));
                         }
                     }
@@ -641,10 +685,13 @@ mod tests {
             }
         }
         let fonts = Fonts::new();
+        let japanese = Fonts::new();
+        japanese.prefer_japanese(true);
         let mut missing = Vec::new();
-        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut missing, &fonts);
+        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut missing, &fonts, &japanese);
         missing.dedup();
-        // Make scripts/fonts/NotoSansSC-VF.ttf again as THIRD_PARTY_NOTICES.md says, and it takes these in.
+        // Make scripts/fonts/NotoSansSC-VF.ttf or scripts/fonts/MPLUS1-VF.ttf again as THIRD_PARTY_NOTICES.md says, and
+        // it takes these in.
         assert!(missing.is_empty(), "no glyph for {missing:?}");
     }
 

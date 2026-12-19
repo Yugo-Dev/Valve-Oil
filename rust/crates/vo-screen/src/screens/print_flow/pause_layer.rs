@@ -121,7 +121,9 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, screen: Rect, d: &PauseDraft) {
         crate::data::i18n::Language::English => format!("Enter a layer after {current}, up to {total}."),
         crate::data::i18n::Language::Russian => format!("Введите слой после {current}, не выше {total}."),
         crate::data::i18n::Language::Chinese => format!("请输入 {current} 之后的层数，最大 {total}。"),
-        crate::data::i18n::Language::Japanese => format!("{current} より後、{total} までのレイヤーを入力してください。"),
+        crate::data::i18n::Language::Japanese => {
+            format!("{current} より後、{total} までのレイヤーを入力してください。")
+        }
     });
     let mut h = 20.0 + lh(20.0) + 8.0 + lh(14.0) + 12.0;
     if next {

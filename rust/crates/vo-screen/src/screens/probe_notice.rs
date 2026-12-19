@@ -125,7 +125,8 @@ pub fn paragraphs(n: &Notice, language: crate::data::i18n::Language) -> Vec<Stri
             "今后请只用打印 Z 偏移来设置 Z 偏移，打印机会在打印之间保存它。".to_string()
         }
         crate::data::i18n::Language::Japanese => {
-            "今後、Z オフセットは印刷の Z オフセットだけで設定してください。プリンターは印刷をまたいで保存します。".to_string()
+            "今後、Z オフセットは印刷の Z オフセットだけで設定してください。プリンターは印刷をまたいで保存します。"
+                .to_string()
         }
     };
     if let Some(adjust) = n.adjust {

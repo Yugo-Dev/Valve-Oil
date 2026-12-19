@@ -177,7 +177,9 @@ pub fn password_problem(password: &str, language: Language) -> Option<&'static s
             Language::English => "A Wi-Fi password has only letters without accents, digits, spaces, and symbols.",
             Language::Russian => "Пароль Wi-Fi может содержать только латинские буквы, цифры, пробелы и символы.",
             Language::Chinese => "Wi-Fi 密码仅包含不带重音的字母、数字、空格和符号。",
-            Language::Japanese => "Wi-Fi のパスワードに使えるのは、アクセント記号のない英字、数字、スペース、記号だけです。",
+            Language::Japanese => {
+                "Wi-Fi のパスワードに使えるのは、アクセント記号のない英字、数字、スペース、記号だけです。"
+            }
         });
     }
     None
@@ -230,7 +232,9 @@ pub fn blocked_text(blocked_by: &[Blocker], language: Language) -> String {
             (Language::Chinese, "switch_running") => "正在开启或关闭 Wi-Fi。".to_string(),
             (Language::Japanese, "switch_running") => "Wi-Fi をオンまたはオフにしています。".to_string(),
             (Language::Chinese, "printing") => "打印正在进行或已暂停。打印完成前无法更改 Wi-Fi。".to_string(),
-            (Language::Japanese, "printing") => "印刷を実行中か一時停止中です。印刷が終わるまで Wi-Fi は変更できません。".to_string(),
+            (Language::Japanese, "printing") => {
+                "印刷を実行中か一時停止中です。印刷が終わるまで Wi-Fi は変更できません。".to_string()
+            }
             (Language::Chinese, "printer_state_unknown") => {
                 "Klipper 尚未说明打印任务是否正在运行。确认后即可更改 Wi-Fi。".to_string()
             }
@@ -256,7 +260,9 @@ pub fn join_outcome(j: &Join, language: Language) -> (String, bool) {
             (Language::English, None) => (format!("Joined {ssid}."), true),
             (Language::Russian, None) => (format!("Подключено к {ssid}."), true),
             (Language::Chinese, Some(a)) => (format!("已加入 {ssid}。打印机在该网络上的地址为 {a}。"), true),
-            (Language::Japanese, Some(a)) => (format!("{ssid} に接続しました。このネットワークでのプリンターのアドレスは {a} です。"), true),
+            (Language::Japanese, Some(a)) => {
+                (format!("{ssid} に接続しました。このネットワークでのプリンターのアドレスは {a} です。"), true)
+            }
             (Language::Chinese, None) => (format!("已加入 {ssid}。"), true),
             (Language::Japanese, None) => (format!("{ssid} に接続しました。"), true),
         };
@@ -303,7 +309,9 @@ pub fn join_outcome(j: &Join, language: Language) -> (String, bool) {
             format!("{ssid} でパスワードが受け付けられませんでした。プリンターは元のネットワークのままです。")
         }
         (Language::Chinese, Some("not_found")) => format!("打印机找不到 {ssid}。打印机留在原网络。"),
-        (Language::Japanese, Some("not_found")) => format!("プリンターは {ssid} を見つけられませんでした。プリンターは元のネットワークのままです。"),
+        (Language::Japanese, Some("not_found")) => {
+            format!("プリンターは {ssid} を見つけられませんでした。プリンターは元のネットワークのままです。")
+        }
         (Language::Chinese, Some("timed_out")) => {
             format!("打印机未能及时连接到 {ssid}。打印机留在原网络。")
         }
@@ -314,7 +322,9 @@ pub fn join_outcome(j: &Join, language: Language) -> (String, bool) {
             format!("{ssid} 没有给打印机分配地址。打印机留在原网络。")
         }
         (Language::Japanese, Some("no_address")) => {
-            format!("{ssid} からプリンターにアドレスが割り当てられませんでした。プリンターは元のネットワークのままです。")
+            format!(
+                "{ssid} からプリンターにアドレスが割り当てられませんでした。プリンターは元のネットワークのままです。"
+            )
         }
         (Language::Hungarian, _) => {
             format!("Sikertelen kapcsolódás ({ssid}). {}", j.error.as_deref().unwrap_or("")).trim_end().to_string()

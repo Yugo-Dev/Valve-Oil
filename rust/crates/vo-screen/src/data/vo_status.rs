@@ -784,12 +784,17 @@ pub fn usb_reason(st: &Status, d: &UsbDrive, language: Language) -> Option<Strin
                 "QIDI 固件更新尚未完成。请先用“立即更新”完成它".to_string()
             }
             (Language::Japanese, "firmware_update_pending") => {
-                "QIDI ファームウェアのアップデートが完了していません。先に「今すぐアップデート」で完了してください".to_string()
+                "QIDI ファームウェアのアップデートが完了していません。先に「今すぐアップデート」で完了してください"
+                    .to_string()
             }
             (Language::Chinese, "printer_state_unknown") => "Klipper 尚未说明打印机是否空闲".to_string(),
-            (Language::Japanese, "printer_state_unknown") => "プリンターが待機中かどうか Klipper がまだ報告していません".to_string(),
+            (Language::Japanese, "printer_state_unknown") => {
+                "プリンターが待機中かどうか Klipper がまだ報告していません".to_string()
+            }
             (Language::Chinese, "installer_missing") => "打印机上缺少 Valve Oil 安装程序".to_string(),
-            (Language::Japanese, "installer_missing") => "プリンターに Valve Oil インストーラーがありません".to_string(),
+            (Language::Japanese, "installer_missing") => {
+                "プリンターに Valve Oil インストーラーがありません".to_string()
+            }
             _ => sentence(&b.message).trim_end_matches('.').to_string(),
         })
         .collect();
@@ -811,7 +816,8 @@ pub fn update_blocked_text(blocked_by: &[Blocker], language: Language) -> String
         Language::Japanese => "現在は利用できません",
         _ => language.select("Not available now", "Сейчас недоступно"),
     };
-    reasons(blocked_by, none, unknown, language, |b| match (language, b.code.as_str()) {
+    reasons(blocked_by, none, unknown, language, |b| {
+        match (language, b.code.as_str()) {
         (Language::Hungarian, "run_in_progress") => Some("A folyamatban lévő frissítés után érhető el."),
         (Language::English, "run_in_progress") => Some("Available once the running update finishes."),
         (Language::Russian, "run_in_progress") => Some("Станет доступно после завершения текущего обновления."),
@@ -874,6 +880,7 @@ pub fn update_blocked_text(blocked_by: &[Blocker], language: Language) -> String
             Some("プリンターに Valve Oil インストーラーがありません。「今すぐアップデート」を使うには Valve Oil を再インストールしてください。")
         }
         _ => None,
+    }
     })
 }
 
@@ -899,9 +906,13 @@ pub fn uninstall_blocked_text(blocked_by: &[Blocker], language: Language) -> Str
             Some("На принтере отсутствует установщик Valve Oil. Удалите Valve Oil через SSH.")
         }
         (Language::Chinese, "firmware_update_pending") => Some("QIDI 固件更新尚未完成。请先用“立即更新”完成它。"),
-        (Language::Japanese, "firmware_update_pending") => Some("QIDI ファームウェアのアップデートが完了していません。先に「今すぐアップデート」で完了してください。"),
+        (Language::Japanese, "firmware_update_pending") => {
+            Some("QIDI ファームウェアのアップデートが完了していません。先に「今すぐアップデート」で完了してください。")
+        }
         (Language::Chinese, "installer_missing") => Some("打印机上缺少 Valve Oil 安装程序。请改用 SSH 卸载。"),
-        (Language::Japanese, "installer_missing") => Some("プリンターに Valve Oil インストーラーがありません。SSH でアンインストールしてください。"),
+        (Language::Japanese, "installer_missing") => {
+            Some("プリンターに Valve Oil インストーラーがありません。SSH でアンインストールしてください。")
+        }
         _ => None,
     };
     if blocked_by.is_empty() {

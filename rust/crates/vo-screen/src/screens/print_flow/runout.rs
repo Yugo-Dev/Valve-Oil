@@ -219,7 +219,9 @@ fn none_offered(r: &Runout, language: crate::data::i18n::Language) -> String {
             format!("Ни в одном загруженном слоте нет {family}. Загрузите катушку, чтобы продолжить.")
         }
         (crate::data::i18n::Language::Chinese, true, "") => "Box 槽位均无耗材。请装入外置料盘，然后继续。".into(),
-        (crate::data::i18n::Language::Japanese, true, "") => "Box のどのスロットにもフィラメントがありません。外部スプールをロードしてから再開してください。".into(),
+        (crate::data::i18n::Language::Japanese, true, "") => {
+            "Box のどのスロットにもフィラメントがありません。外部スプールをロードしてから再開してください。".into()
+        }
         (crate::data::i18n::Language::Chinese, true, family) => {
             format!("Box 槽位均无 {family}。请装入外置料盘，然后继续。")
         }
@@ -227,7 +229,9 @@ fn none_offered(r: &Runout, language: crate::data::i18n::Language) -> String {
             format!("Box のどのスロットにも {family} がありません。外部スプールをロードしてから再開してください。")
         }
         (crate::data::i18n::Language::Chinese, false, "") => "Box 槽位均无耗材。请装入料盘以继续。".into(),
-        (crate::data::i18n::Language::Japanese, false, "") => "Box のどのスロットにもフィラメントがありません。スプールをロードして再開してください。".into(),
+        (crate::data::i18n::Language::Japanese, false, "") => {
+            "Box のどのスロットにもフィラメントがありません。スプールをロードして再開してください。".into()
+        }
         (crate::data::i18n::Language::Chinese, false, family) => {
             format!("已加载的槽位中没有 {family}。请装入料盘以继续。")
         }

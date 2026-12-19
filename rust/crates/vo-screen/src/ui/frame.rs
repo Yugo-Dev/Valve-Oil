@@ -62,6 +62,7 @@ impl<'a, A: Clone + PartialEq> Ui<'a, A> {
 
     pub fn language(mut self, language: Language) -> Ui<'a, A> {
         self.language = language;
+        self.fonts.prefer_japanese(language == Language::Japanese);
         self
     }
 

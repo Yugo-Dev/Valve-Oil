@@ -195,7 +195,8 @@ fn refusal_for(layout: &str, reason: Option<&str>, language: crate::data::i18n::
             "Box 无法写入这种标签。请使用 MIFARE Classic 1K 或 NTAG213、215、216 标签。".into()
         }
         (crate::data::i18n::Language::Japanese, "unsupported", _) => {
-            "Box はこの種類のタグに書き込めません。MIFARE Classic 1K か、NTAG213、215、216 のタグを使ってください。".into()
+            "Box はこの種類のタグに書き込めません。MIFARE Classic 1K か、NTAG213、215、216 のタグを使ってください。"
+                .into()
         }
         (crate::data::i18n::Language::Russian, "unsupported", _) => {
             "Box не может записать метку этого типа. Используйте MIFARE Classic 1K либо NTAG213, 215 или 216.".into()
@@ -208,7 +209,9 @@ fn refusal_for(layout: &str, reason: Option<&str>, language: crate::data::i18n::
         (crate::data::i18n::Language::Hungarian, _, _) => "A címke adatait a Valve Oil nem írja felül.".into(),
         (crate::data::i18n::Language::English, _, _) => "The tag holds data Valve Oil doesn’t write over.".into(),
         (crate::data::i18n::Language::Chinese, _, _) => "标签包含 Valve Oil 不会覆盖的数据。".into(),
-        (crate::data::i18n::Language::Japanese, _, _) => "タグには Valve Oil が上書きしないデータが入っています。".into(),
+        (crate::data::i18n::Language::Japanese, _, _) => {
+            "タグには Valve Oil が上書きしないデータが入っています。".into()
+        }
         (crate::data::i18n::Language::Russian, _, _) => {
             "Метка содержит данные, которые Valve Oil не перезаписывает.".into()
         }
@@ -276,7 +279,9 @@ pub fn draw(ui: &mut Ui<Action>, p: &Printer, run: &TagRun, can_write: bool, sto
                         format!("每当此料盘加载到 Box 槽位时，该槽位都会设置为 {name}。")
                     }
                     (crate::data::i18n::Language::Japanese, Some(name)) => {
-                        format!("このスプールを Box のスロットにロードするたびに、そのスロットは {name} に設定されます。")
+                        format!(
+                            "このスプールを Box のスロットにロードするたびに、そのスロットは {name} に設定されます。"
+                        )
                     }
                     (crate::data::i18n::Language::Russian, Some(name)) => {
                         format!("При загрузке этой катушки в ячейку Box для ячейки будет задано: {name}.")
@@ -472,7 +477,9 @@ pub fn ended_toast(slot: usize, filament: Option<&str>, ok: bool, language: crat
         }
         (crate::data::i18n::Language::English, true, Some(f)) => format!("{label}’s spool tag now holds {f}."),
         (crate::data::i18n::Language::Chinese, true, Some(f)) => format!("{label} 的料盘标签现已写入 {f}。"),
-        (crate::data::i18n::Language::Japanese, true, Some(f)) => format!("{label} のスプールタグに {f} を書き込みました。"),
+        (crate::data::i18n::Language::Japanese, true, Some(f)) => {
+            format!("{label} のスプールタグに {f} を書き込みました。")
+        }
         (crate::data::i18n::Language::Hungarian, true, None) => {
             format!("A(z) {label} címke megírva, de nincs hozzá anyag az anyagtárban.")
         }
@@ -483,7 +490,9 @@ pub fn ended_toast(slot: usize, filament: Option<&str>, ok: bool, language: crat
             format!("{label} 的料盘标签已写入，但耗材库中没有匹配的耗材。")
         }
         (crate::data::i18n::Language::Japanese, true, None) => {
-            format!("{label} のスプールタグに書き込みましたが、フィラメントライブラリに一致するフィラメントがありません。")
+            format!(
+                "{label} のスプールタグに書き込みましたが、フィラメントライブラリに一致するフィラメントがありません。"
+            )
         }
         (crate::data::i18n::Language::Hungarian, false, _) => format!("A(z) {label} címke írása sikertelen."),
         (crate::data::i18n::Language::English, false, _) => format!("{label}’s spool tag wasn’t written."),

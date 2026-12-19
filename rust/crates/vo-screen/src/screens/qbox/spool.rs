@@ -889,7 +889,9 @@ pub fn over(ui: &mut Ui<Action>, s: &State, p: &SpoolPage) {
                 (format!("Filament left on spool #{id}"), format!("0 to {max} g"))
             }
             (Weight::Remaining(id), Language::Chinese) => (format!("料盘 #{id} 的剩余耗材"), format!("0 到 {max} g")),
-            (Weight::Remaining(id), Language::Japanese) => (format!("スプール #{id} の残りのフィラメント"), format!("0〜{max} g")),
+            (Weight::Remaining(id), Language::Japanese) => {
+                (format!("スプール #{id} の残りのフィラメント"), format!("0〜{max} g"))
+            }
             (Weight::Remaining(id), Language::Russian) => {
                 (format!("Остаток филамента на катушке #{id}"), format!("От 0 до {max} g"))
             }

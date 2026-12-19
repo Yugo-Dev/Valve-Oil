@@ -74,6 +74,7 @@ BUILD_PACKAGES = ("cmake=4.2.3-r0", "make=4.4.1-r4")
 OUTSIDE_SOURCES = (
     "scripts/fonts/Montserrat-VF.ttf",
     "scripts/fonts/NotoSansSC-VF.ttf",
+    "scripts/fonts/MPLUS1-VF.ttf",
     "ui/public/favicon.svg",
     "ui/public/valve-tag-mark.svg",
 )

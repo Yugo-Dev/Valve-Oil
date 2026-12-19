@@ -69,7 +69,9 @@ fn full_calibration_actions_fit_in_every_language() {
     for (name, action) in
         [("calibration-ru", "Calibrate input shaper"), ("calibration-interrupted-ru", "I checked the saved mesh")]
     {
-        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese] {
+        for language in
+            [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese]
+        {
             let (mut state, view) = fixture::load(&path(name)).expect("fixture");
             state.system.prefs.language = language;
             let look = Look::new(&state.identity);
@@ -246,7 +248,9 @@ fn all_fixtures_build_in_every_language() {
         if file.extension().is_none_or(|ext| ext != "json") {
             continue;
         }
-        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese] {
+        for language in
+            [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese]
+        {
             let (mut state, view) = fixture::load(&file).expect("fixture");
             state.system.prefs.language = language;
             let look = Look::new(&state.identity);
@@ -291,7 +295,7 @@ fn resume_confirm_shows_the_whole_safety_check_inside_its_card() {
         }
         let lines = found.expect("the whole check, in order");
         let lines: Vec<Item> = lines.iter().map(|item| (*item).clone()).collect();
-        if language != Language::Chinese {
+        if !matches!(language, Language::Chinese | Language::Japanese) {
             // Latin and Cyrillic lines break at spaces, so they join back into the check with every space it has.
             let shown: Vec<&str> = lines
                 .iter()
