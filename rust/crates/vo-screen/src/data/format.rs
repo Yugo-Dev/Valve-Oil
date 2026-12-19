@@ -13,6 +13,7 @@ pub fn duration(seconds: f64, language: Language) -> String {
         match language {
             Language::Hungarian => format!("{h} ó {m:02} p"),
             Language::Chinese => format!("{h} 小时 {m:02} 分钟"),
+            Language::Japanese => format!("{h} 時間 {m:02} 分"),
             Language::English => format!("{h} h {m:02} m"),
             Language::Russian => format!("{h} ч {m:02} мин"),
         }
@@ -20,6 +21,7 @@ pub fn duration(seconds: f64, language: Language) -> String {
         match language {
             Language::Hungarian => format!("{m} perc"),
             Language::Chinese => format!("{m} 分钟"),
+            Language::Japanese => format!("{m} 分"),
             Language::English => format!("{m} min"),
             Language::Russian => format!("{m} мин"),
         }
@@ -27,6 +29,7 @@ pub fn duration(seconds: f64, language: Language) -> String {
         match language {
             Language::Hungarian => format!("{s} mp"),
             Language::Chinese => format!("{s} 秒"),
+            Language::Japanese => format!("{s} 秒"),
             Language::English => format!("{s} s"),
             Language::Russian => format!("{s} с"),
         }
@@ -39,6 +42,7 @@ pub fn ago(epoch: f64, now: f64, language: Language) -> String {
     if d < 90.0 {
         match language {
             Language::Chinese => "刚刚".into(),
+            Language::Japanese => "たった今".into(),
             _ => language.select("just now", "только что").into(),
         }
     } else if d < 3600.0 {
@@ -46,6 +50,7 @@ pub fn ago(epoch: f64, now: f64, language: Language) -> String {
         match language {
             Language::Hungarian => format!("{n} perce"),
             Language::Chinese => format!("{n} 分钟前"),
+            Language::Japanese => format!("{n} 分前"),
             Language::English => format!("{n} min ago"),
             Language::Russian => format!("{n} {} назад", plural(n, "минуту", "минуты", "минут")),
         }
@@ -54,6 +59,7 @@ pub fn ago(epoch: f64, now: f64, language: Language) -> String {
         match language {
             Language::Hungarian => format!("{n} órája"),
             Language::Chinese => format!("{n} 小时前"),
+            Language::Japanese => format!("{n} 時間前"),
             Language::English => format!("{n} h ago"),
             Language::Russian => format!("{n} {} назад", plural(n, "час", "часа", "часов")),
         }
@@ -64,6 +70,7 @@ pub fn ago(epoch: f64, now: f64, language: Language) -> String {
             Language::English if n == 1 => "1 day ago".into(),
             Language::Hungarian => format!("{n} napja"),
             Language::Chinese => format!("{n} 天前"),
+            Language::Japanese => format!("{n} 日前"),
             Language::English => format!("{n} days ago"),
             Language::Russian => format!("{n} {} назад", plural(n, "день", "дня", "дней")),
         }
@@ -72,6 +79,7 @@ pub fn ago(epoch: f64, now: f64, language: Language) -> String {
         match language {
             Language::Hungarian => format!("{y}. {mo:02}. {day:02}."),
             Language::Chinese => format!("{y}/{mo:02}/{day:02}"),
+            Language::Japanese => format!("{y}/{mo:02}/{day:02}"),
             Language::English => format!("{mo}/{day}/{y}"),
             Language::Russian => format!("{day:02}.{mo:02}.{y}"),
         }
@@ -95,6 +103,7 @@ pub fn weight(grams: f64, language: Language) -> String {
     let (g_unit, kg_unit) = match language {
         Language::Hungarian => ("g", "kg"),
         Language::Chinese => ("g", "kg"),
+        Language::Japanese => ("g", "kg"),
         Language::English => ("g", "kg"),
         Language::Russian => ("г", "кг"),
     };
@@ -153,9 +162,9 @@ pub fn clock_parts(epoch: f64, twelve: bool, language: Language) -> (String, &'s
     (format!("{h}:{m:02}"), half)
 }
 
-/// Whether `language` writes the half of the day before the time, as Hungarian and Chinese do.
+/// Whether `language` writes the half of the day before the time, as Hungarian, Chinese, and Japanese do.
 pub fn half_first(language: Language) -> bool {
-    language == Language::Hungarian || language == Language::Chinese
+    matches!(language, Language::Hungarian | Language::Chinese | Language::Japanese)
 }
 
 /// The two halves of the day as `language` writes them on a 12-hour clock.
@@ -196,7 +205,9 @@ fn twelve_hour(h: u32, language: Language) -> (u32, &'static str) {
         (Language::Hungarian, true) => "de.",
         (Language::Hungarian, false) => "du.",
         (Language::Chinese, true) => "上午",
+        (Language::Japanese, true) => "午前",
         (Language::Chinese, false) => "下午",
+        (Language::Japanese, false) => "午後",
         (_, true) => "AM",
         (_, false) => "PM",
     };

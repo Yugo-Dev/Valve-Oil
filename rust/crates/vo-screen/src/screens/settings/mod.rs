@@ -553,6 +553,9 @@ fn dialog(ui: &mut Ui<Action>, s: &State, local: &Local, ask: &Ask) {
                 crate::data::i18n::Language::Chinese => {
                     format!("驱动器上有 Valve Oil {release}。在你点击安装前，不会有任何改动。")
                 }
+                crate::data::i18n::Language::Japanese => {
+                    format!("ドライブに Valve Oil {release} があります。「インストール」を押すまで何も変更されません。")
+                }
             };
             act = act.icon(Icon::HardDrive, 20.0);
             cancel_label = "Back";

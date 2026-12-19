@@ -53,6 +53,7 @@ pub fn armed(p: &Printer, language: crate::data::i18n::Language) -> Option<Strin
             crate::data::i18n::Language::English => format!("Layer {layer}"),
             crate::data::i18n::Language::Russian => format!("Слой {layer}"),
             crate::data::i18n::Language::Chinese => format!("第 {layer} 层"),
+            crate::data::i18n::Language::Japanese => format!("レイヤー {layer}"),
         }
     } else {
         crate::data::i18n::text(language, "Off").into()
@@ -120,6 +121,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, screen: Rect, d: &PauseDraft) {
         crate::data::i18n::Language::English => format!("Enter a layer after {current}, up to {total}."),
         crate::data::i18n::Language::Russian => format!("Введите слой после {current}, не выше {total}."),
         crate::data::i18n::Language::Chinese => format!("请输入 {current} 之后的层数，最大 {total}。"),
+        crate::data::i18n::Language::Japanese => format!("{current} より後、{total} までのレイヤーを入力してください。"),
     });
     let mut h = 20.0 + lh(20.0) + 8.0 + lh(14.0) + 12.0;
     if next {
@@ -156,6 +158,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, screen: Rect, d: &PauseDraft) {
         crate::data::i18n::Language::English => format!("Now on layer {current} of {total}."),
         crate::data::i18n::Language::Russian => format!("Сейчас слой {current} из {total}."),
         crate::data::i18n::Language::Chinese => format!("当前位于第 {current} 层，共 {total} 层。"),
+        crate::data::i18n::Language::Japanese => format!("現在 {total} 層中 {current} 層目です。"),
     };
     let mut y = inner.y + lh(20.0) + 8.0;
     widgets::text(ui, inner.x, y, lh(14.0), &now, TextStyle::new(14.0, 400), ink_2);

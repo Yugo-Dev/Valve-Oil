@@ -87,6 +87,9 @@ fn top_row(ui: &mut Ui<Action>, r: Rect, s: &State, b: &BoxModel, unit: usize, s
                 crate::data::i18n::Language::Chinese => {
                     format!("正在加热 {} °C · {}", gnum(t), format::duration(left, s.language()))
                 }
+                crate::data::i18n::Language::Japanese => {
+                    format!("{}° に加熱中 · {}", gnum(t), format::duration(left, s.language()))
+                }
                 crate::data::i18n::Language::Russian => {
                     format!("Нагрев до {} °C · {}", gnum(t), format::duration(left, s.language()))
                 }
@@ -95,6 +98,7 @@ fn top_row(ui: &mut Ui<Action>, r: Rect, s: &State, b: &BoxModel, unit: usize, s
                 crate::data::i18n::Language::Hungarian => format!("Fűtés {} °C", gnum(t)),
                 crate::data::i18n::Language::English => format!("Heating {} °C", gnum(t)),
                 crate::data::i18n::Language::Chinese => format!("正在加热 {} °C", gnum(t)),
+                crate::data::i18n::Language::Japanese => format!("{}° に加熱中", gnum(t)),
                 crate::data::i18n::Language::Russian => format!("Нагрев до {} °C", gnum(t)),
             },
             (None, _) => ui.tr("Heat").into(),
@@ -742,6 +746,7 @@ fn spool_button(ui: &mut Ui<Action>, s: &State, r: Rect, slot: usize, which: &Sl
                 (Some(l), Some(o), crate::data::i18n::Language::Hungarian) => format!("{l} / {o}"),
                 (Some(l), Some(o), crate::data::i18n::Language::English) => format!("{l} of {o}"),
                 (Some(l), Some(o), crate::data::i18n::Language::Chinese) => format!("{l} / {o}"),
+                (Some(l), Some(o), crate::data::i18n::Language::Japanese) => format!("{l} / {o}"),
                 (Some(l), Some(o), crate::data::i18n::Language::Russian) => format!("{l} из {o}"),
                 (Some(l), None, _) => l,
                 _ => "—".into(),
@@ -774,6 +779,7 @@ fn spool_name(language: crate::data::i18n::Language, id: u64) -> String {
         crate::data::i18n::Language::Hungarian => format!("Tekercs #{id}"),
         crate::data::i18n::Language::English => format!("Spool #{id}"),
         crate::data::i18n::Language::Chinese => format!("料盘 #{id}"),
+        crate::data::i18n::Language::Japanese => format!("スプール #{id}"),
         crate::data::i18n::Language::Russian => format!("Катушка #{id}"),
     }
 }

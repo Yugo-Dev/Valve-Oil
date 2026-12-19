@@ -101,6 +101,7 @@ impl Outcome {
             Outcome::Printed(n) if n > 1 => match language {
                 super::i18n::Language::Hungarian => format!("{n}× nyomtatva"),
                 super::i18n::Language::Chinese => format!("已打印 {n} 次"),
+                super::i18n::Language::Japanese => format!("{n} 回印刷"),
                 super::i18n::Language::English => format!("Printed {n}×"),
                 super::i18n::Language::Russian => format!("Напечатано {n}×"),
             },

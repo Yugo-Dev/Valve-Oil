@@ -368,7 +368,9 @@ pub fn bar_for(s: &State, job: &Job, screen: Option<&Screen>) -> Option<Bar> {
                 (crate::data::i18n::Language::English, true) => format!("Paused · The Box couldn't feed {slot}"),
                 (crate::data::i18n::Language::Russian, true) => format!("Пауза · Box не смог подать {slot}"),
                 (crate::data::i18n::Language::Chinese, false) => format!("暂停 · {slot} 耗材用尽"),
+                (crate::data::i18n::Language::Japanese, false) => format!("一時停止 · {slot} のフィラメント切れ"),
                 (crate::data::i18n::Language::Chinese, true) => format!("暂停 · Box 无法送入 {slot}"),
+                (crate::data::i18n::Language::Japanese, true) => format!("一時停止 · Box が {slot} を送れません"),
             };
             Some(Bar { status, warn: true, progress, ..Bar::default() })
         }
@@ -378,6 +380,7 @@ pub fn bar_for(s: &State, job: &Job, screen: Option<&Screen>) -> Option<Bar> {
                 crate::data::i18n::Language::English => "Paused · external spool at the toolhead".into(),
                 crate::data::i18n::Language::Russian => "Пауза · внешняя катушка у печатающей головки".into(),
                 crate::data::i18n::Language::Chinese => "暂停 · 工具头处为外置料盘".into(),
+                crate::data::i18n::Language::Japanese => "一時停止 · ツールヘッドに外部スプール".into(),
             },
             warn: true,
             progress,
@@ -403,6 +406,9 @@ pub fn bar_for(s: &State, job: &Job, screen: Option<&Screen>) -> Option<Bar> {
                     crate::data::i18n::Language::Chinese => {
                         format!("，{}", format::clock(t, s.twelve_hour, s.language()))
                     }
+                    crate::data::i18n::Language::Japanese => {
+                        format!("、{}", format::clock(t, s.twelve_hour, s.language()))
+                    }
                 })
                 .unwrap_or_default();
             let (status, progress) = match (s.language(), job.state) {
@@ -416,8 +422,11 @@ pub fn bar_for(s: &State, job: &Job, screen: Option<&Screen>) -> Option<Bar> {
                 (crate::data::i18n::Language::Russian, JobState::Cancelled) => (format!("Отменено{at}"), progress),
                 (crate::data::i18n::Language::Russian, _) => ("Остановлено из-за ошибки".to_string(), progress),
                 (crate::data::i18n::Language::Chinese, JobState::Complete) => (format!("已完成{at}"), Some(1.0)),
+                (crate::data::i18n::Language::Japanese, JobState::Complete) => (format!("完了{at}"), Some(1.0)),
                 (crate::data::i18n::Language::Chinese, JobState::Cancelled) => (format!("已取消{at}"), progress),
+                (crate::data::i18n::Language::Japanese, JobState::Cancelled) => (format!("キャンセル{at}"), progress),
                 (crate::data::i18n::Language::Chinese, _) => ("因错误停止".to_string(), progress),
+                (crate::data::i18n::Language::Japanese, _) => ("エラーで停止".to_string(), progress),
             };
             Some(Bar { status, progress, ..Bar::default() })
         }

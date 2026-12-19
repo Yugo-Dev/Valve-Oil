@@ -242,7 +242,9 @@ fn step_text(p: &Printer, t: &Task, language: crate::data::i18n::Language, targe
                 (crate::data::i18n::Language::Russian, true) => "Сбой операции Box".into(),
                 (crate::data::i18n::Language::Russian, false) => "Выполняется…".into(),
                 (crate::data::i18n::Language::Chinese, true) => "Box 步骤失败".into(),
+                (crate::data::i18n::Language::Japanese, true) => "Box の手順に失敗しました".into(),
                 (crate::data::i18n::Language::Chinese, false) => "正在执行…".into(),
+                (crate::data::i18n::Language::Japanese, false) => "実行中…".into(),
             };
         }
         Some("wipe") if !t.paused && wiping == Some(false) => match language {
@@ -250,6 +252,7 @@ fn step_text(p: &Printer, t: &Task, language: crate::data::i18n::Language, targe
             crate::data::i18n::Language::English => "Purging".to_string(),
             crate::data::i18n::Language::Russian => "Продувка".to_string(),
             crate::data::i18n::Language::Chinese => "正在排料".to_string(),
+            crate::data::i18n::Language::Japanese => "パージ中".to_string(),
         },
         Some("heat") => match language {
             crate::data::i18n::Language::Hungarian => {
@@ -299,6 +302,19 @@ fn step_text(p: &Printer, t: &Task, language: crate::data::i18n::Language, targe
                     format!("正在为 {label} {body}")
                 } else {
                     format!("正在{body}")
+                }
+            }
+            crate::data::i18n::Language::Japanese => {
+                let body = match target {
+                    Some(temp) => format!("ノズルを {temp}° に加熱"),
+                    None => "ノズルを加熱".to_string(),
+                };
+                if external {
+                    format!("外部スプール用に{body}中")
+                } else if let Some(label) = &slot {
+                    format!("{label} 用に{body}中")
+                } else {
+                    format!("{body}中")
                 }
             }
         },
@@ -359,6 +375,20 @@ fn step_text(p: &Printer, t: &Task, language: crate::data::i18n::Language, targe
                     noun.to_string()
                 }
             }
+            crate::data::i18n::Language::Japanese => {
+                let (verb, noun) = match a {
+                    "load" => ("ロード中", "フィラメントをロード中"),
+                    "unload" => ("アンロード中", "フィラメントをアンロード中"),
+                    _ => ("排出中", "フィラメントを排出中"),
+                };
+                if external {
+                    format!("外部スプールを{verb}")
+                } else if let Some(label) = &slot {
+                    format!("{label} を{verb}")
+                } else {
+                    noun.to_string()
+                }
+            }
         },
         Some("cut") => crate::data::i18n::text(language, "Cutting filament").into(),
         Some("wipe") => crate::data::i18n::text(language, "Wiping nozzle").into(),
@@ -371,6 +401,7 @@ fn step_text(p: &Printer, t: &Task, language: crate::data::i18n::Language, targe
             crate::data::i18n::Language::English => format!("{running} failed"),
             crate::data::i18n::Language::Russian => format!("{running}: сбой"),
             crate::data::i18n::Language::Chinese => format!("失败 · {running}"),
+            crate::data::i18n::Language::Japanese => format!("失敗 · {running}"),
         }
     } else {
         running
@@ -387,6 +418,7 @@ pub fn failed_step_text(p: &Printer, step: &str, language: crate::data::i18n::La
             crate::data::i18n::Language::English => format!("Step {step}"),
             crate::data::i18n::Language::Russian => format!("Шаг {step}"),
             crate::data::i18n::Language::Chinese => format!("步骤 {step}"),
+            crate::data::i18n::Language::Japanese => format!("手順 {step}"),
         }
     }
 }
@@ -753,7 +785,7 @@ pub fn slot_actions(b: &BoxModel, slot: &Slot) -> SlotActions {
 }
 
 pub fn rfid_hint(b: &BoxModel, language: crate::data::i18n::Language) -> String {
-    use crate::data::i18n::Language::{Chinese, English, Hungarian, Russian};
+    use crate::data::i18n::Language::{Chinese, English, Hungarian, Japanese, Russian};
     let loaded = b.base.loaded.filter(|&i| i < EXTERNAL_SLOT).or(b.hub_slot).map(slot_label);
     match (language, loaded) {
         (Hungarian, Some(slot)) => format!("Címkeolvasás előtt húzd vissza a szálat ({slot})."),
@@ -764,6 +796,8 @@ pub fn rfid_hint(b: &BoxModel, language: crate::data::i18n::Language) -> String 
         (Russian, None) => "Чтобы считать метку, выгрузите филамент.".into(),
         (Chinese, Some(slot)) => format!("卸载 {slot} 以读取标签。"),
         (Chinese, None) => "卸载耗材以读取标签。".into(),
+        (Japanese, Some(slot)) => format!("タグを読み取るには {slot} をアンロードしてください。"),
+        (Japanese, None) => "タグを読み取るにはフィラメントをアンロードしてください。".into(),
     }
 }
 
@@ -788,10 +822,16 @@ pub fn stranded_hint(b: &BoxModel, slot: &Slot, language: crate::data::i18n::Lan
             format!("Филамент из {label} остановился между разветвителем и печатающей головкой. Сначала выгрузите или извлеките {label}.")
         }
         (crate::data::i18n::Language::Chinese, None) => "耗材停在集线器与工具头之间。卸载会将其拉回 Box，弹出会将其从 Box 移除。".into(),
+        (crate::data::i18n::Language::Japanese, None) => "フィラメントがハブとツールヘッドの間で止まっています。「アンロード」で Box に引き戻し、「排出」で Box から取り出します。".into(),
         (crate::data::i18n::Language::Chinese, Some(at)) if at == slot.index => format!("{} 的耗材停在集线器与工具头之间。卸载会将其拉回 Box，弹出会将其从 Box 移除。", slot_label(at)),
+        (crate::data::i18n::Language::Japanese, Some(at)) if at == slot.index => format!("{} のフィラメントがハブとツールヘッドの間で止まっています。「アンロード」で Box に引き戻し、「排出」で Box から取り出します。", slot_label(at)),
         (crate::data::i18n::Language::Chinese, Some(at)) => {
             let label = slot_label(at);
             format!("{label} 的耗材停在集线器与工具头之间。请先卸载或弹出 {label}。")
+        }
+        (crate::data::i18n::Language::Japanese, Some(at)) => {
+            let label = slot_label(at);
+            format!("{label} のフィラメントがハブとツールヘッドの間で止まっています。先に {label} をアンロードするか排出してください。")
         }
     }
 }
@@ -855,7 +895,9 @@ pub fn overline(b: &BoxModel, slot: &Slot, language: crate::data::i18n::Language
             (crate::data::i18n::Language::Russian, true) => "Загружено в печатающую головку".into(),
             (crate::data::i18n::Language::Russian, false) => "Не загружено".into(),
             (crate::data::i18n::Language::Chinese, true) => "已加载到工具头".into(),
+            (crate::data::i18n::Language::Japanese, true) => "ツールヘッドにロード済み".into(),
             (crate::data::i18n::Language::Chinese, false) => "未加载".into(),
+            (crate::data::i18n::Language::Japanese, false) => "未ロード".into(),
         };
     }
     let mut parts: Vec<String> = if slot.index == EXTERNAL_SLOT {
@@ -919,6 +961,7 @@ pub fn runout_text(b: &BoxModel, slot: &Slot, language: crate::data::i18n::Langu
                 crate::data::i18n::Language::English => format!("Continues from {}", others.join(", ")),
                 crate::data::i18n::Language::Russian => format!("Продолжит с {}", others.join(", ")),
                 crate::data::i18n::Language::Chinese => format!("从 {} 继续", others.join("、")),
+                crate::data::i18n::Language::Japanese => format!("{} から続行", others.join("、")),
             }
         }
     })
@@ -972,6 +1015,7 @@ pub fn details(b: &BoxModel, slot: &Slot, language: crate::data::i18n::Language)
             crate::data::i18n::Language::English => format!("Nozzle {min}–{max} °C"),
             crate::data::i18n::Language::Russian => format!("Сопло {min}–{max} °C"),
             crate::data::i18n::Language::Chinese => format!("喷嘴 {min}–{max} °C"),
+            crate::data::i18n::Language::Japanese => format!("ノズル {min}–{max}°"),
         });
     }
     if let (true, Some(t)) = (slot.present, slot.box_max_temp.filter(|t| *t > 0.0)) {
@@ -980,6 +1024,7 @@ pub fn details(b: &BoxModel, slot: &Slot, language: crate::data::i18n::Language)
             crate::data::i18n::Language::English => format!("Heat up to {t} °C"),
             crate::data::i18n::Language::Russian => format!("Нагрев до {t} °C"),
             crate::data::i18n::Language::Chinese => format!("加热到 {t} °C"),
+            crate::data::i18n::Language::Japanese => format!("最大 {t}° まで加熱"),
         });
     }
     if slot.reading {
@@ -1008,12 +1053,14 @@ pub fn list_and(items: &[String], language: crate::data::i18n::Language) -> Stri
             crate::data::i18n::Language::English => format!("{a} and {b}"),
             crate::data::i18n::Language::Russian => format!("{a} и {b}"),
             crate::data::i18n::Language::Chinese => format!("{a} 和 {b}"),
+            crate::data::i18n::Language::Japanese => format!("{a} と {b}"),
         },
         [rest @ .., last] => match language {
             crate::data::i18n::Language::Hungarian => format!("{} és {last}", rest.join(", ")),
             crate::data::i18n::Language::English => format!("{}, and {last}", rest.join(", ")),
             crate::data::i18n::Language::Russian => format!("{} и {last}", rest.join(", ")),
             crate::data::i18n::Language::Chinese => format!("{} 和 {last}", rest.join("、")),
+            crate::data::i18n::Language::Japanese => format!("{}、{last}", rest.join("、")),
         },
     }
 }

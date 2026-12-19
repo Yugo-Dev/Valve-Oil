@@ -280,6 +280,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &FilesView) {
                 crate::data::i18n::Language::English => format!("Couldn’t open this folder: {e}"),
                 crate::data::i18n::Language::Russian => format!("Не удалось открыть папку: {e}"),
                 crate::data::i18n::Language::Chinese => format!("打开此文件夹失败：{e}"),
+                crate::data::i18n::Language::Japanese => format!("このフォルダーを開けませんでした：{e}"),
             }
         } else if listing.is_none() {
             ui.tr("Loading…").to_string()
@@ -532,6 +533,9 @@ fn folder_line(s: &State, e: &Entry) -> String {
             }
             crate::data::i18n::Language::Chinese => {
                 format!("文件夹 · {}修改", format::ago(e.modified, s.now, s.language()))
+            }
+            crate::data::i18n::Language::Japanese => {
+                format!("フォルダー · {}に変更", format::ago(e.modified, s.now, s.language()))
             }
         }
     } else {

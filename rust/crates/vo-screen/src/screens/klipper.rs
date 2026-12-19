@@ -146,6 +146,9 @@ pub fn draw(ui: &mut Ui<Action>, s: &State) {
                     crate::data::i18n::Language::Chinese => {
                         format!("第 {} 步，共 {} 步：{name}", p.index, p.steps.len())
                     }
+                    crate::data::i18n::Language::Japanese => {
+                        format!("手順 {} / {}：{name}", p.index, p.steps.len())
+                    }
                 }
             });
         let text = match step {
@@ -154,6 +157,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State) {
                 crate::data::i18n::Language::English => format!("Valve Oil is updating. {step}"),
                 crate::data::i18n::Language::Russian => format!("Valve Oil обновляется. {step}"),
                 crate::data::i18n::Language::Chinese => format!("Valve Oil 正在更新。{step}"),
+                crate::data::i18n::Language::Japanese => format!("Valve Oil をアップデート中です。{step}"),
             },
             None => ui.tr("Valve Oil is updating.").to_string(),
         };

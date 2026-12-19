@@ -545,7 +545,8 @@ fn spark_items(fonts: &Fonts, key: &SparkKey, values: &VecDeque<f32>, first_inde
 /// Whether `c` is written without spaces, as CJK text is, so a line may break around it.
 fn is_cjk(c: char) -> bool {
     matches!(c,
-        '\u{3400}'..='\u{4DBF}'
+        '\u{3040}'..='\u{30FF}'
+        | '\u{3400}'..='\u{4DBF}'
         | '\u{4E00}'..='\u{9FFF}'
         | '\u{F900}'..='\u{FAFF}'
         | '\u{20000}'..='\u{2FA1F}'
@@ -573,6 +574,15 @@ fn no_line_start(c: char) -> bool {
             | '’'
             | '…'
             | '—'
+            | 'ー'
+            | 'っ'
+            | 'ッ'
+            | 'ゃ'
+            | 'ゅ'
+            | 'ょ'
+            | 'ャ'
+            | 'ュ'
+            | 'ョ'
     )
 }
 

@@ -448,6 +448,7 @@ pub fn act(view: &mut ControlView, s: &State, a: Act, now: Instant) -> Vec<Call>
                 crate::data::i18n::Language::English => format!("{axis} is at the end of its travel."),
                 crate::data::i18n::Language::Russian => format!("Ось {axis} достигла границы хода."),
                 crate::data::i18n::Language::Chinese => format!("{axis} 轴已到达行程终点。"),
+                crate::data::i18n::Language::Japanese => format!("{axis} は移動範囲の端にあります。"),
             });
         }
         Act::Jog(axis, dir) if view.moving_unhomed(p) => {
@@ -1042,6 +1043,7 @@ fn draw_move(ui: &mut Ui<Action>, s: &State, view: &ControlView) {
             crate::data::i18n::Language::English => format!("{} to {} mm/s", SPEED_RANGE.0, SPEED_RANGE.1),
             crate::data::i18n::Language::Russian => format!("{}–{} мм/с", SPEED_RANGE.0, SPEED_RANGE.1),
             crate::data::i18n::Language::Chinese => format!("{}–{} mm/s", SPEED_RANGE.0, SPEED_RANGE.1),
+            crate::data::i18n::Language::Japanese => format!("{}〜{} mm/s", SPEED_RANGE.0, SPEED_RANGE.1),
         };
         let look = KeypadLook {
             title: ui.tr("Extrude speed"),
@@ -1146,6 +1148,9 @@ fn draw_extruder(ui: &mut Ui<Action>, s: &State, view: &ControlView, r: Rect) {
             }
             crate::data::i18n::Language::Chinese => {
                 format!("加热至 {} °C", heaters::js_round(control::min_extrude_temp(p)))
+            }
+            crate::data::i18n::Language::Japanese => {
+                format!("{}° まで加熱", heaters::js_round(control::min_extrude_temp(p)))
             }
         };
         let style = TextStyle::new(14.0, SEMIBOLD);
@@ -1291,12 +1296,14 @@ fn draw_heat(ui: &mut Ui<Action>, s: &State, view: &ControlView) {
             crate::data::i18n::Language::English => format!("{name} target"),
             crate::data::i18n::Language::Russian => format!("Цель: {name}"),
             crate::data::i18n::Language::Chinese => format!("{name} 目标温度"),
+            crate::data::i18n::Language::Japanese => format!("{name} の目標温度"),
         };
         let range_text = match s.language() {
             crate::data::i18n::Language::Hungarian => format!("{lo}–{hi} °C"),
             crate::data::i18n::Language::English => format!("{lo} to {hi} °C"),
             crate::data::i18n::Language::Russian => format!("{lo}–{hi} °C"),
             crate::data::i18n::Language::Chinese => format!("{lo}–{hi} °C"),
+            crate::data::i18n::Language::Japanese => format!("{lo}〜{hi}°"),
         };
         let entry = if k.entry == "0" { ui.tr("Off").to_string() } else { k.entry.clone() };
         let look = KeypadLook {

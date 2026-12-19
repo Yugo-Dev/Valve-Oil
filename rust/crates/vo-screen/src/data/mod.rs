@@ -11,6 +11,7 @@ pub mod format;
 pub mod gcode;
 pub mod heaters;
 pub mod i18n;
+pub mod i18n_ja;
 pub mod i18n_zh;
 pub mod job;
 pub mod lights;

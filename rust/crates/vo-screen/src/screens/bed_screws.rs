@@ -715,6 +715,7 @@ fn turn_screws(lang: Language, n: usize) -> String {
             format!("Поверните {n} {}", crate::data::i18n::plural(n as u64, "винт", "винта", "винтов"))
         }
         Language::Chinese => format!("转动 {n} 颗螺丝"),
+        Language::Japanese => format!("{n} 本のねじを回す"),
     }
 }
 

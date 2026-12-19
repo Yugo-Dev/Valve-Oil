@@ -157,6 +157,9 @@ fn valve_oil_card(ui: &mut Ui<Action>, s: &State, u: &Updates, usb_room: f32) ->
                 crate::data::i18n::Language::Chinese => {
                     format!("。停在：{}。", vo_status::progress_step(&up.step_label, s.language()))
                 }
+                crate::data::i18n::Language::Japanese => {
+                    format!("。停止した手順：{}。", vo_status::progress_step(&up.step_label, s.language()))
+                }
             };
         }
         if !up.message.is_empty() {
@@ -191,6 +194,7 @@ fn valve_oil_card(ui: &mut Ui<Action>, s: &State, u: &Updates, usb_room: f32) ->
                     crate::data::i18n::Language::English => format!("The check for updates didn't finish: {f}"),
                     crate::data::i18n::Language::Russian => format!("Проверка обновлений не завершена: {f}"),
                     crate::data::i18n::Language::Chinese => format!("检查更新未完成：{f}"),
+                    crate::data::i18n::Language::Japanese => format!("アップデートの確認が完了しませんでした：{f}"),
                 }
             };
             notes.push((text, warn, None));
@@ -210,6 +214,7 @@ fn valve_oil_card(ui: &mut Ui<Action>, s: &State, u: &Updates, usb_room: f32) ->
                     format!("Последняя проверка обновлений завершилась ошибкой: {m}")
                 }
                 crate::data::i18n::Language::Chinese => format!("上次检查更新失败：{m}"),
+                crate::data::i18n::Language::Japanese => format!("前回のアップデートの確認に失敗しました：{m}"),
             }
         };
         notes.push((text, warn, None));
@@ -227,6 +232,9 @@ fn valve_oil_card(ui: &mut Ui<Action>, s: &State, u: &Updates, usb_room: f32) ->
             }
             crate::data::i18n::Language::Chinese => {
                 format!("此 Valve Oil 版本会将 QIDI 固件更新到 {target}。")
+            }
+            crate::data::i18n::Language::Japanese => {
+                format!("この Valve Oil のバージョンは QIDI ファームウェアを {target} にアップデートします。")
             }
         };
         notes.push((text, ink_3, None));
@@ -268,6 +276,7 @@ fn valve_oil_card(ui: &mut Ui<Action>, s: &State, u: &Updates, usb_room: f32) ->
                 crate::data::i18n::Language::English => format!("Dev build {dev}"),
                 crate::data::i18n::Language::Russian => format!("Версия для разработки {dev}"),
                 crate::data::i18n::Language::Chinese => format!("开发版本 {dev}"),
+                crate::data::i18n::Language::Japanese => format!("開発ビルド {dev}"),
             }
         };
         let base = crate::gfx::text::baseline(y, lh(22.0), 22.0);
@@ -282,6 +291,7 @@ fn valve_oil_card(ui: &mut Ui<Action>, s: &State, u: &Updates, usb_room: f32) ->
             crate::data::i18n::Language::English => format!("{head} · checking for updates…"),
             crate::data::i18n::Language::Russian => format!("{head} · проверка обновлений…"),
             crate::data::i18n::Language::Chinese => format!("{head} · 正在检查更新…"),
+            crate::data::i18n::Language::Japanese => format!("{head} · アップデートを確認中…"),
         }
     } else {
         match st.checked_at {
@@ -297,6 +307,9 @@ fn valve_oil_card(ui: &mut Ui<Action>, s: &State, u: &Updates, usb_room: f32) ->
                 }
                 crate::data::i18n::Language::Chinese => {
                     format!("{head} · 上次检查更新：{}", format::ago(at, s.now, s.language()))
+                }
+                crate::data::i18n::Language::Japanese => {
+                    format!("{head} · 前回のアップデート確認：{}", format::ago(at, s.now, s.language()))
                 }
             },
             None => head.to_string(),
@@ -490,10 +503,12 @@ fn usb_sheet(ui: &mut Ui<Action>, s: &State, job: &vo_status::Job) {
         (crate::data::i18n::Language::English, Some(r)) => format!("Copying Valve Oil {r} from the drive…"),
         (crate::data::i18n::Language::Russian, Some(r)) => format!("Копирование Valve Oil {r} с накопителя…"),
         (crate::data::i18n::Language::Chinese, Some(r)) => format!("正在从驱动器复制 Valve Oil {r}…"),
+        (crate::data::i18n::Language::Japanese, Some(r)) => format!("ドライブから Valve Oil {r} をコピー中…"),
         (crate::data::i18n::Language::Hungarian, None) => "Valve Oil másolása a meghajtóról…".to_string(),
         (crate::data::i18n::Language::English, None) => "Copying Valve Oil from the drive…".to_string(),
         (crate::data::i18n::Language::Russian, None) => "Копирование Valve Oil с накопителя…".to_string(),
         (crate::data::i18n::Language::Chinese, None) => "正在从驱动器复制 Valve Oil…".to_string(),
+        (crate::data::i18n::Language::Japanese, None) => "ドライブから Valve Oil をコピー中…".to_string(),
     };
     let h = 24.0 + 36.0 + 12.0 + lh(20.0) + 12.0 + lh(15.0) + 24.0;
     let r = screen.center(w, h);
@@ -526,6 +541,7 @@ fn toggles_card(ui: &mut Ui<Action>, at: Rect, u: &Updates) -> Rect {
         crate::data::i18n::Language::English => format!("Between {:02}:00 and {:02}:00", w.start, w.end),
         crate::data::i18n::Language::Russian => format!("С {:02}:00 до {:02}:00", w.start, w.end),
         crate::data::i18n::Language::Chinese => format!("{:02}:00 至 {:02}:00", w.start, w.end),
+        crate::data::i18n::Language::Japanese => format!("{:02}:00〜{:02}:00", w.start, w.end),
     });
     let h = at.h;
     let r = Rect::new(at.x, at.y, at.w, 2.0 * h + 1.0);
@@ -587,6 +603,7 @@ fn progress_card(ui: &mut Ui<Action>, r: Rect, p: &Progress, now: f64, language:
             crate::data::i18n::Language::English => format!("Step {} of {}", p.index, p.steps.len()),
             crate::data::i18n::Language::Russian => format!("Шаг {} из {}", p.index, p.steps.len()),
             crate::data::i18n::Language::Chinese => format!("第 {} 步，共 {} 步", p.index, p.steps.len()),
+            crate::data::i18n::Language::Japanese => format!("手順 {} / {}", p.index, p.steps.len()),
         };
         let x = widgets::text_right(ui, inner.right(), inner.y, lh(13.0), &step, TextStyle::new(13.0, SEMIBOLD), ink_2);
         right_w = right_w.max(inner.right() - x);

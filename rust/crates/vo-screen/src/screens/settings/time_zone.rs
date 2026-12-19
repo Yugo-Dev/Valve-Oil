@@ -117,6 +117,7 @@ pub fn clock_row(ui: &mut Ui<Action>, s: &State, r: Rect) {
             crate::data::i18n::Language::English => format!("Not set: {}", tz.clock_error),
             crate::data::i18n::Language::Russian => format!("Не задано: {}", tz.clock_error),
             crate::data::i18n::Language::Chinese => format!("未设置：{}", tz.clock_error),
+            crate::data::i18n::Language::Japanese => format!("未設定：{}", tz.clock_error),
         };
         widgets::text_fit(ui, inner.x, top + lh(16.0), lh(12.5), &error, TextStyle::new(12.5, 400), bad, name_w);
     }

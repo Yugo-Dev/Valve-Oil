@@ -44,6 +44,7 @@ impl Stage {
             Detail::Temp(t) => Some(match language {
                 crate::data::i18n::Language::Hungarian => format!("{t}°-ra"),
                 crate::data::i18n::Language::Chinese => format!("至 {t}°"),
+                crate::data::i18n::Language::Japanese => format!("{t}° へ"),
                 crate::data::i18n::Language::English => format!("To {t}°"),
                 crate::data::i18n::Language::Russian => format!("До {t}°"),
             }),

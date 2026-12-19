@@ -289,6 +289,7 @@ pub fn ask_dialog(ui: &mut Ui<Action>, screen: Rect, name: &str) {
             crate::data::i18n::Language::English => format!("Leave {} out of the print?", label(name)),
             crate::data::i18n::Language::Russian => format!("Исключить {} из печати?", label(name)),
             crate::data::i18n::Language::Chinese => format!("将 {} 排除在打印之外吗？", label(name)),
+            crate::data::i18n::Language::Japanese => format!("{} を印刷から除外しますか？", label(name)),
         },
         Label::new(ui.tr("Keep it"), 16.0),
         (Label::new(ui.tr("Leave out"), 16.0).icon(Icon::X, 20.0), ButtonKind::Danger),

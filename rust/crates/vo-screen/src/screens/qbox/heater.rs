@@ -130,9 +130,13 @@ impl HeaterSetup {
             (crate::data::i18n::Language::Chinese, Some(h)) => {
                 format!("加热到 {} °C，持续 {h} 小时", gnum(self.heat_to))
             }
+            (crate::data::i18n::Language::Japanese, Some(h)) => {
+                format!("{}° で {h} 時間加熱", gnum(self.heat_to))
+            }
             (crate::data::i18n::Language::Hungarian, None) => format!("Fűtés {} °C-ra", gnum(self.heat_to)),
             (crate::data::i18n::Language::English, None) => format!("Heat to {} °C", gnum(self.heat_to)),
             (crate::data::i18n::Language::Chinese, None) => format!("加热到 {} °C", gnum(self.heat_to)),
+            (crate::data::i18n::Language::Japanese, None) => format!("{}° に加熱", gnum(self.heat_to)),
             (crate::data::i18n::Language::Russian, Some(h)) => format!("Нагреть до {} °C на {h} ч", gnum(self.heat_to)),
             (crate::data::i18n::Language::Russian, None) => format!("Нагреть до {} °C", gnum(self.heat_to)),
         }
@@ -181,6 +185,11 @@ fn off(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Climat
                     "QIDI 的耗材设置将 {types} 的 Box 加热上限设为 0 °C，因此当它位于 {where_} 时，加热功能保持关闭。"
                 )
             }
+            crate::data::i18n::Language::Japanese => {
+                format!(
+                    "QIDI のフィラメント設定では {types} の Box 加熱上限が 0° のため、{where_}にある間は加熱できません。"
+                )
+            }
             crate::data::i18n::Language::Russian => {
                 format!("В настройках QIDI для {types} задан предел нагрева Box 0 °C, поэтому нагрев недоступен, пока этот филамент находится в {where_}.")
             }
@@ -201,6 +210,9 @@ fn off(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Climat
             }
             crate::data::i18n::Language::Chinese => {
                 format!("最高 {} °C，这是 QIDI 为 {where_} 中的 {types} 设定的限制。", gnum(max))
+            }
+            crate::data::i18n::Language::Japanese => {
+                format!("最大 {}°（{where_}の {types} に対する QIDI の上限）。", gnum(max))
             }
             crate::data::i18n::Language::Russian => {
                 format!("До {} °C — предел QIDI для {types} в {where_}.", gnum(max))
@@ -252,6 +264,7 @@ fn running(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Cl
         crate::data::i18n::Language::Hungarian => format!("Fűtés {} °C-ra", gnum(target)),
         crate::data::i18n::Language::English => format!("Heating to {} °C", gnum(target)),
         crate::data::i18n::Language::Chinese => format!("正在加热到 {} °C", gnum(target)),
+        crate::data::i18n::Language::Japanese => format!("{}° に加熱中", gnum(target)),
         crate::data::i18n::Language::Russian => format!("Нагрев до {} °C", gnum(target)),
     };
     widgets::text(ui, p.x + 20.0 + 8.0, y, lh(20.0), &title, TextStyle::new(20.0, BOLD), accent_ink);
@@ -264,6 +277,7 @@ fn running(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Cl
                 crate::data::i18n::Language::Hungarian => format!("Még {}", format::duration(l, s.language())),
                 crate::data::i18n::Language::English => format!("{} left", format::duration(l, s.language())),
                 crate::data::i18n::Language::Chinese => format!("剩余 {}", format::duration(l, s.language())),
+                crate::data::i18n::Language::Japanese => format!("残り {}", format::duration(l, s.language())),
                 crate::data::i18n::Language::Russian => format!("Осталось {}", format::duration(l, s.language())),
             };
             let ends = match s.language() {
@@ -275,6 +289,9 @@ fn running(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Cl
                 }
                 crate::data::i18n::Language::Chinese => {
                     format!(" · {} 结束", format::clock(s.now + l, s.twelve_hour, s.language()))
+                }
+                crate::data::i18n::Language::Japanese => {
+                    format!(" · {} に終了", format::clock(s.now + l, s.twelve_hour, s.language()))
                 }
                 crate::data::i18n::Language::Russian => {
                     format!(" · до {}", format::clock(s.now + l, s.twelve_hour, s.language()))
@@ -358,6 +375,7 @@ fn limit_types(limiters: &[&crate::data::qbox::Slot], language: crate::data::i18
     for sl in limiters {
         let name = sl.kind.clone().or(sl.name.clone()).unwrap_or_else(|| match language {
             crate::data::i18n::Language::Chinese => "耗材".into(),
+            crate::data::i18n::Language::Japanese => "フィラメント".into(),
             _ => "filament".into(),
         });
         if !types.contains(&name) {
@@ -396,6 +414,7 @@ fn turn_off_after(ui: &mut Ui<Action>, x: f32, y: f32, w: f32, h: &HeaterSetup, 
             crate::data::i18n::Language::Hungarian => format!("{hr} ó"),
             crate::data::i18n::Language::English => format!("{hr} h"),
             crate::data::i18n::Language::Chinese => format!("{hr} 小时"),
+            crate::data::i18n::Language::Japanese => format!("{hr} 時間"),
             crate::data::i18n::Language::Russian => format!("{hr} ч"),
         };
         chip(ui, r, &text, h.turn_off == TurnOff::Hours(*hr), BoxAction::TurnOff(TurnOff::Hours(*hr)));
@@ -422,6 +441,7 @@ fn turn_off_after(ui: &mut Ui<Action>, x: f32, y: f32, w: f32, h: &HeaterSetup, 
         crate::data::i18n::Language::Hungarian => "ó",
         crate::data::i18n::Language::English => "h",
         crate::data::i18n::Language::Chinese => "小时",
+        crate::data::i18n::Language::Japanese => "時間",
         crate::data::i18n::Language::Russian => "ч",
     };
     let (nw, uw) = (ui.measure(&n, &num), ui.measure(hour, &unit));
@@ -491,6 +511,7 @@ fn progress(c: &Climate, language: crate::data::i18n::Language) -> (f32, String)
                 crate::data::i18n::Language::Hungarian => format!("{} °C-on", gnum(target)),
                 crate::data::i18n::Language::English => format!("At {} °C", gnum(target)),
                 crate::data::i18n::Language::Chinese => format!("已达到 {} °C", gnum(target)),
+                crate::data::i18n::Language::Japanese => format!("{}° に到達", gnum(target)),
                 crate::data::i18n::Language::Russian => format!("Достигнуто {} °C", gnum(target)),
             },
         )
@@ -503,6 +524,7 @@ fn progress(c: &Climate, language: crate::data::i18n::Language) -> (f32, String)
                 crate::data::i18n::Language::Hungarian => format!("{temp} / {} °C", gnum(target)),
                 crate::data::i18n::Language::English => format!("{temp} of {} °C", gnum(target)),
                 crate::data::i18n::Language::Chinese => format!("{temp} / {} °C", gnum(target)),
+                crate::data::i18n::Language::Japanese => format!("{temp} / {}°", gnum(target)),
                 crate::data::i18n::Language::Russian => format!("{temp} из {} °C", gnum(target)),
             },
         )

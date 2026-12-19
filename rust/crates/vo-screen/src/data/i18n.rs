@@ -7,6 +7,7 @@ pub enum Language {
     Russian,
     Hungarian,
     Chinese,
+    Japanese,
 }
 
 impl Language {
@@ -15,6 +16,7 @@ impl Language {
             Language::English => english,
             Language::Hungarian => hungarian(english),
             Language::Chinese => super::i18n_zh::chinese(english),
+            Language::Japanese => super::i18n_ja::japanese(english),
             Language::Russian => russian,
         }
     }
@@ -24,6 +26,7 @@ impl Language {
             Language::English => "en",
             Language::Hungarian => "hu",
             Language::Chinese => "zh",
+            Language::Japanese => "ja",
             Language::Russian => "ru",
         }
     }
@@ -34,6 +37,7 @@ impl Language {
             Language::English => "English",
             Language::Hungarian => "Magyar",
             Language::Chinese => "简体中文",
+            Language::Japanese => "日本語",
             Language::Russian => "Русский",
         }
     }
@@ -42,6 +46,7 @@ impl Language {
         match value.as_str() {
             Some("hu") => Language::Hungarian,
             Some("zh") => Language::Chinese,
+            Some("ja") => Language::Japanese,
             Some("ru") => Language::Russian,
             _ => Language::English,
         }
@@ -74,6 +79,9 @@ pub fn text(language: Language, source: &str) -> &str {
     }
     if language == Language::Chinese {
         return super::i18n_zh::chinese(source);
+    }
+    if language == Language::Japanese {
+        return super::i18n_ja::japanese(source);
     }
     if language != Language::Russian {
         return source;
@@ -1605,6 +1613,17 @@ mod tests {
         assert_eq!(text(lang, "Wait for the printer to finish the last command."), "请等待打印机完成上一条命令。");
         assert_eq!(text(lang, "打印机_42.gcode"), "打印机_42.gcode");
         assert_eq!(text(Language::Russian, "Workshop"), "Workshop");
+    }
+
+    #[test]
+    fn japanese_roundtrip_and_external_names() {
+        let lang = Language::from_value(&serde_json::json!("ja"));
+        assert_eq!(lang.id(), "ja");
+        assert_eq!(lang.name(), "日本語");
+        assert_eq!(text(lang, "Settings"), "設定");
+        assert_eq!(text(lang, "Case light"), "ケースライト");
+        assert_eq!(text(lang, "Cool down"), "クールダウン");
+        assert_eq!(text(lang, "プリンター_42.gcode"), "プリンター_42.gcode");
     }
 
     #[test]

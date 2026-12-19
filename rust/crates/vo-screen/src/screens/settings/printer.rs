@@ -232,6 +232,7 @@ fn hours_title(ui: &Ui<Action>) -> &'static str {
     match ui.locale() {
         Language::Hungarian => "Időszak",
         Language::Chinese => "时段",
+        Language::Japanese => "時間帯",
         _ => ui.tr("Hours"),
     }
 }
@@ -243,6 +244,7 @@ fn hours_to(language: Language) -> &'static str {
         Language::Hungarian => "–",
         Language::Russian => "до",
         Language::Chinese => "至",
+        Language::Japanese => "〜",
     }
 }
 
@@ -418,6 +420,7 @@ fn mesh_reset_label(language: Language, f: Field, [x, y]: [f64; 2]) -> String {
         Language::English => format!("Reset to {value}"),
         Language::Russian => format!("Сбросить: {value}"),
         Language::Chinese => format!("重置为 {value}"),
+        Language::Japanese => format!("{value} にリセット"),
     }
 }
 
@@ -501,6 +504,7 @@ pub fn mesh_keypad(ui: &mut Ui<Action>, s: &State, k: Option<&MeshKeypad>) {
         Language::English => format!("{low} to {high}{unit}"),
         Language::Russian => format!("{low}–{high}{unit}"),
         Language::Chinese => format!("{low} 至 {high}{unit}"),
+        Language::Japanese => format!("{low}〜{high}{unit}"),
     };
     let title = format!("{} {}", ui.tr(mesh_title(k.field)), ["X", "Y"][k.axis]);
     let value = k.entry.parse::<u32>().ok();
@@ -581,6 +585,7 @@ fn motors_off_choices(ui: &Ui<Action>, s: &State) -> Vec<(u32, String)> {
                 (crate::data::i18n::Language::English, _) => format!("{m} m"),
                 (crate::data::i18n::Language::Russian, _) => format!("{m} мин"),
                 (crate::data::i18n::Language::Chinese, _) => format!("{m} 分钟"),
+                (crate::data::i18n::Language::Japanese, _) => format!("{m} 分"),
             };
             (*m, label)
         })
@@ -890,7 +895,7 @@ mod tests {
     #[test]
     fn quiet_hours_controls_are_reachable_and_stay_tappable_while_off() {
         for name in ["settings-printer-quiet-hours.json", "settings-printer-quiet-hours-off-12-hour.json"] {
-            for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
+            for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese] {
                 let (top, bottom) = (frame_of(name, language, 0.0), frame_of(name, language, f32::MAX));
                 let hits: Vec<&Action> = top.hits.iter().chain(&bottom.hits).map(|(_, a)| a).collect();
                 let on = name == "settings-printer-quiet-hours.json";
@@ -931,7 +936,7 @@ mod tests {
     #[test]
     fn printer_scroll_keeps_every_control_reachable_and_clipped() {
         use crate::data::i18n::Language;
-        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
+        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese] {
             let (top, bottom) = (frame(language, 0.0), frame(language, f32::MAX));
             let mut expected: Vec<Action> =
                 MOTORS_OFF_CHOICES.iter().map(|m| Action::Settings(Act::MotorsOff(*m))).collect();

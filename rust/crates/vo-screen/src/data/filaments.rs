@@ -339,6 +339,7 @@ pub fn type_label(db: &[Filament], kind: &str, language: Language) -> String {
             (false, _) => i18n::text(language, "Support").to_string(),
             (true, Language::Hungarian) => format!("{prefix} támasz"),
             (true, Language::Chinese) => format!("{prefix} 支撑"),
+            (true, Language::Japanese) => format!("{prefix} サポート"),
             (true, Language::English) => format!("{prefix} Support"),
             (true, Language::Russian) => format!("Поддержка {prefix}"),
         };

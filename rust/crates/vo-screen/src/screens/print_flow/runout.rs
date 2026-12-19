@@ -136,6 +136,7 @@ impl Runout {
                 Language::English => format!("Resume carries on from {slot}."),
                 Language::Russian => format!("«Продолжить» продолжит печать с {slot}."),
                 Language::Chinese => format!("继续后将从 {slot} 接着打印。"),
+                Language::Japanese => format!("再開すると {slot} から続けます。"),
             });
         }
         self.tangled.then(|| match language {
@@ -143,6 +144,7 @@ impl Runout {
             Language::English => format!("Free {slot}'s filament, then Resume carries on from it."),
             Language::Russian => format!("Освободите филамент {slot}, и «Продолжить» продолжит печать с него."),
             Language::Chinese => format!("先松开 {slot} 的耗材，然后继续即可从该槽位接着打印。"),
+            Language::Japanese => format!("{slot} のフィラメントの絡まりを解くと、再開でそこから続けます。"),
         })
     }
 
@@ -172,8 +174,14 @@ fn none_offered(r: &Runout, language: crate::data::i18n::Language) -> String {
             (crate::data::i18n::Language::Chinese, "") => {
                 "Box 槽位均无耗材。请将料盘装入 Box，或从外置料盘继续。".into()
             }
+            (crate::data::i18n::Language::Japanese, "") => {
+                "Box のどのスロットにもフィラメントがありません。Box にスプールをロードするか、外部スプールから続行してください。".into()
+            }
             (crate::data::i18n::Language::Chinese, family) => {
                 format!("已加载的槽位中没有 {family}。请将料盘装入 Box，或从外置料盘继续。")
+            }
+            (crate::data::i18n::Language::Japanese, family) => {
+                format!("ロード済みのスロットに {family} がありません。Box にスプールをロードするか、外部スプールから続行してください。")
             }
             (_, "") => {
                 "No Box slot holds filament. Load a spool into the Box, or continue from the external spool.".into()
@@ -211,12 +219,20 @@ fn none_offered(r: &Runout, language: crate::data::i18n::Language) -> String {
             format!("Ни в одном загруженном слоте нет {family}. Загрузите катушку, чтобы продолжить.")
         }
         (crate::data::i18n::Language::Chinese, true, "") => "Box 槽位均无耗材。请装入外置料盘，然后继续。".into(),
+        (crate::data::i18n::Language::Japanese, true, "") => "Box のどのスロットにもフィラメントがありません。外部スプールをロードしてから再開してください。".into(),
         (crate::data::i18n::Language::Chinese, true, family) => {
             format!("Box 槽位均无 {family}。请装入外置料盘，然后继续。")
         }
+        (crate::data::i18n::Language::Japanese, true, family) => {
+            format!("Box のどのスロットにも {family} がありません。外部スプールをロードしてから再開してください。")
+        }
         (crate::data::i18n::Language::Chinese, false, "") => "Box 槽位均无耗材。请装入料盘以继续。".into(),
+        (crate::data::i18n::Language::Japanese, false, "") => "Box のどのスロットにもフィラメントがありません。スプールをロードして再開してください。".into(),
         (crate::data::i18n::Language::Chinese, false, family) => {
             format!("已加载的槽位中没有 {family}。请装入料盘以继续。")
+        }
+        (crate::data::i18n::Language::Japanese, false, family) => {
+            format!("ロード済みのスロットに {family} がありません。スプールをロードして再開してください。")
         }
         (_, true, "") => "No Box slot holds filament. Load the external spool and resume.".into(),
         (_, true, family) => format!("No Box slot holds {family}. Load the external spool and resume."),
@@ -312,6 +328,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &PrintView, r: &Runout) {
                 Language::English => format!("Try {slot} again"),
                 Language::Russian => format!("Повторить попытку с {slot}"),
                 Language::Chinese => format!("重试 {slot}"),
+                Language::Japanese => format!("{slot} をもう一度試す"),
             }
         };
         let label = Label::new(&label, 15.0).icon(Icon::RotateCcw, 19.0);
@@ -362,6 +379,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &PrintView, r: &Runout) {
             Language::English => format!("Continuing unloads {} first.", qbox::slot_label(r.slot)),
             Language::Russian => format!("Перед продолжением {} будет выгружен.", qbox::slot_label(r.slot)),
             Language::Chinese => format!("继续前会先卸载 {}。", qbox::slot_label(r.slot)),
+            Language::Japanese => format!("続行すると、先に {} をアンロードします。", qbox::slot_label(r.slot)),
         };
         widgets::text_fit(ui, note.x, note.y, note.h, &text, TextStyle::new(14.0, CONTROL), t.ink_2, note.w);
         area
@@ -394,6 +412,9 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &PrintView, r: &Runout) {
             }
             Language::Chinese => {
                 format!("该料盘可能缠绕或卡住。可从任意颜色的 {} 槽位继续。", r.family)
+            }
+            Language::Japanese => {
+                format!("スプールが絡まっているか、引っかかっている可能性があります。色を問わず {} のスロットから続行できます。", r.family)
             }
         };
         widgets::wrap(ui, &text, &TextStyle::new(14.0, CONTROL), width, 3)

@@ -159,6 +159,7 @@ fn idle_tile(ui: &mut Ui<Action>, r: Rect, s: &State, h: &Heater) {
             crate::data::i18n::Language::English => format!("Heating · {}", format::duration(secs, s.language())),
             crate::data::i18n::Language::Russian => format!("Нагрев · {}", format::duration(secs, s.language())),
             crate::data::i18n::Language::Chinese => format!("加热中 · {}", format::duration(secs, s.language())),
+            crate::data::i18n::Language::Japanese => format!("加熱中 · {}", format::duration(secs, s.language())),
         },
         Some(Trend::Rate(r)) if r < 0.0 => format!("{} {}", ui.tr("Cooling"), rate_text(r)),
         Some(Trend::Rate(r)) => format!("{} {}", ui.tr("Warming"), rate_text(r)),
@@ -260,6 +261,7 @@ fn last_print(ui: &mut Ui<Action>, r: Rect, s: &State) {
             crate::data::i18n::Language::English => format!("{lh:.2} mm"),
             crate::data::i18n::Language::Russian => format!("{lh:.2} мм"),
             crate::data::i18n::Language::Chinese => format!("{lh:.2} mm"),
+            crate::data::i18n::Language::Japanese => format!("{lh:.2} mm"),
         });
     }
     let lh14 = lh(14.0);
@@ -335,6 +337,7 @@ fn power_loss_card(ui: &mut Ui<Action>, r: Rect, s: &State, offer: &power_loss::
         crate::data::i18n::Language::English => format!("Stopped at layer {}", offer.layer),
         crate::data::i18n::Language::Russian => format!("Остановлена на слое {}", offer.layer),
         crate::data::i18n::Language::Chinese => format!("停在第 {} 层", offer.layer),
+        crate::data::i18n::Language::Japanese => format!("レイヤー {} で停止", offer.layer),
     };
     widgets::text_fit(ui, inner.x, y, lh(14.0), &stopped, TextStyle::new(14.0, 400), ink_2, inner.w);
     y += lh(14.0);
@@ -467,6 +470,7 @@ fn loaded_card(ui: &mut Ui<Action>, r: Rect, s: &State, model: &crate::data::box
                     crate::data::i18n::Language::English => format!("{} left", format::weight(left, s.language())),
                     crate::data::i18n::Language::Russian => format!("Осталось {}", format::weight(left, s.language())),
                     crate::data::i18n::Language::Chinese => format!("剩余 {}", format::weight(left, s.language())),
+                    crate::data::i18n::Language::Japanese => format!("残り {}", format::weight(left, s.language())),
                 },
                 TextStyle::new(13.0, BOLD),
                 ink,
@@ -482,6 +486,7 @@ fn loaded_card(ui: &mut Ui<Action>, r: Rect, s: &State, model: &crate::data::box
                         crate::data::i18n::Language::English => format!("of {}", format::weight(total, s.language())),
                         crate::data::i18n::Language::Russian => format!("из {}", format::weight(total, s.language())),
                         crate::data::i18n::Language::Chinese => format!("共 {}", format::weight(total, s.language())),
+                        crate::data::i18n::Language::Japanese => format!("/ {}", format::weight(total, s.language())),
                     },
                     TextStyle::new(13.0, 400),
                     ink_3,
@@ -570,6 +575,7 @@ fn fans_strip(ui: &mut Ui<Action>, r: Rect, s: &State, b: &BoxState, fans: &[cra
                 crate::data::i18n::Language::English => format!("Heating {target:.0}°"),
                 crate::data::i18n::Language::Russian => format!("Нагрев до {target:.0}°"),
                 crate::data::i18n::Language::Chinese => format!("加热至 {target:.0}°"),
+                crate::data::i18n::Language::Japanese => format!("{target:.0}° に加熱中"),
             };
             let climate = [first.humidity.map(|v| format!("{v:.0}%")), first.temperature.map(|v| format!("{v:.0} °C"))]
                 .into_iter()
@@ -588,6 +594,7 @@ fn fans_strip(ui: &mut Ui<Action>, r: Rect, s: &State, b: &BoxState, fans: &[cra
                 crate::data::i18n::Language::English => format!("{} Boxes heating", heating.len()),
                 crate::data::i18n::Language::Russian => format!("Box с нагревом: {}", heating.len()),
                 crate::data::i18n::Language::Chinese => format!("{} 个 Box 加热中", heating.len()),
+                crate::data::i18n::Language::Japanese => format!("{} 台の Box を加熱中", heating.len()),
             };
             (what, soonest, names)
         };

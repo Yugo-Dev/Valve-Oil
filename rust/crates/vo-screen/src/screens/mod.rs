@@ -232,6 +232,9 @@ pub fn status_line(s: &State) -> String {
                     crate::data::i18n::Language::Chinese => {
                         format!("启动中 · {}", now.label(s.language()).to_lowercase())
                     }
+                    crate::data::i18n::Language::Japanese => {
+                        format!("開始中 · {}", now.label(s.language()).to_lowercase())
+                    }
                 },
                 None if !stages.is_empty() => crate::data::i18n::text(s.language(), "Starting").into(),
                 None => printing_line(s, &job, pct),
@@ -258,7 +261,11 @@ pub fn status_line(s: &State) -> String {
                 (crate::data::i18n::Language::Chinese, true) => {
                     format!("继续中 · 喷嘴加热至 {target:.0}°")
                 }
+                (crate::data::i18n::Language::Japanese, true) => {
+                    format!("再開中 · ノズルを {target:.0}° に加熱")
+                }
                 (crate::data::i18n::Language::Chinese, false) => "继续中 · 排料并擦拭喷嘴".into(),
+                (crate::data::i18n::Language::Japanese, false) => "再開中 · パージとノズルの拭き取り".into(),
             }
         }
         JobState::Paused => match s.language() {
@@ -266,6 +273,7 @@ pub fn status_line(s: &State) -> String {
             crate::data::i18n::Language::English => format!("Paused · {pct}%"),
             crate::data::i18n::Language::Russian => format!("Пауза · {pct}%"),
             crate::data::i18n::Language::Chinese => format!("已暂停 · {pct}%"),
+            crate::data::i18n::Language::Japanese => format!("一時停止中 · {pct}%"),
         },
         _ if !p.get("box_extras", "box_button_state").is_null()
             && p.get("box_extras", "box_button_state").as_bool() != Some(false)
@@ -294,12 +302,16 @@ fn printing_line(s: &State, job: &Job, pct: f64) -> String {
                 crate::data::i18n::Language::Chinese => {
                     format!("打印中 · {pct}% · 预计 {} 完成", format::clock(s.now + left, s.twelve_hour, s.language()))
                 }
+                crate::data::i18n::Language::Japanese => {
+                    format!("印刷中 · {pct}% · {} に完了予定", format::clock(s.now + left, s.twelve_hour, s.language()))
+                }
             },
             None => match s.language() {
                 crate::data::i18n::Language::Hungarian => format!("Nyomtatás · {pct}%"),
                 crate::data::i18n::Language::English => format!("Printing · {pct}%"),
                 crate::data::i18n::Language::Russian => format!("Печать · {pct}%"),
                 crate::data::i18n::Language::Chinese => format!("打印中 · {pct}%"),
+                crate::data::i18n::Language::Japanese => format!("印刷中 · {pct}%"),
             },
         },
         _ => match s.language() {
@@ -307,6 +319,7 @@ fn printing_line(s: &State, job: &Job, pct: f64) -> String {
             crate::data::i18n::Language::English => format!("Printing · {pct}%"),
             crate::data::i18n::Language::Russian => format!("Печать · {pct}%"),
             crate::data::i18n::Language::Chinese => format!("打印中 · {pct}%"),
+            crate::data::i18n::Language::Japanese => format!("印刷中 · {pct}%"),
         },
     }
 }

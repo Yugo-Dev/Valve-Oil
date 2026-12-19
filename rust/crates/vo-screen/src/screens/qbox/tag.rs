@@ -160,6 +160,7 @@ fn refusal_for(layout: &str, reason: Option<&str>, language: crate::data::i18n::
             crate::data::i18n::Language::Hungarian => format!("A Box olvassa a(z) {brand} adatait. A Valve Oil csak üres, QIDI-, OpenSpool- vagy korábban saját maga által írt címkére ír."),
             crate::data::i18n::Language::English => format!("It holds {brand} data, which the Box already reads. Valve Oil writes only blank tags, QIDI spools’ tags, OpenSpool tags, and tags it wrote before."),
             crate::data::i18n::Language::Chinese => format!("它包含 {brand} 数据，Box 已经可以读取。Valve Oil 只写入空白标签、QIDI 料盘的标签、OpenSpool 标签以及它之前写入的标签。"),
+            crate::data::i18n::Language::Japanese => format!("このタグには Box が読み取れる {brand} のデータが入っています。Valve Oil が書き込むのは、空のタグ、QIDI スプールのタグ、OpenSpool のタグ、以前に Valve Oil が書き込んだタグだけです。"),
             crate::data::i18n::Language::Russian => format!("Метка содержит данные {brand}, которые Box уже читает. Valve Oil записывает только пустые метки, метки катушек QIDI, метки OpenSpool и ранее записанные им метки."),
         };
     }
@@ -173,12 +174,16 @@ fn refusal_for(layout: &str, reason: Option<&str>, language: crate::data::i18n::
         (crate::data::i18n::Language::Chinese, "bambu", _) => {
             "这是 Bambu Lab 标签，Box 已经可以读取。Bambu 标签无法重写。".into()
         }
+        (crate::data::i18n::Language::Japanese, "bambu", _) => {
+            "これは Box がすでに読み取れる Bambu Lab のタグです。Bambu のタグは書き換えられません。".into()
+        }
         (crate::data::i18n::Language::Russian, "bambu", _) => {
             "Это метка Bambu Lab, которую Box уже читает. Метки Bambu нельзя перезаписать.".into()
         }
         (crate::data::i18n::Language::Hungarian, "locked", _) => "A címke írásvédett.".into(),
         (crate::data::i18n::Language::English, "locked", _) => "The tag is locked against writing.".into(),
         (crate::data::i18n::Language::Chinese, "locked", _) => "标签已锁定，无法写入。".into(),
+        (crate::data::i18n::Language::Japanese, "locked", _) => "タグは書き込み禁止になっています。".into(),
         (crate::data::i18n::Language::Russian, "locked", _) => "Метка защищена от записи.".into(),
         (crate::data::i18n::Language::Hungarian, "unsupported", _) => {
             "A Box ezt a címkét nem tudja írni. Használj MIFARE Classic 1K, NTAG213, 215 vagy 216 címkét.".into()
@@ -189,16 +194,21 @@ fn refusal_for(layout: &str, reason: Option<&str>, language: crate::data::i18n::
         (crate::data::i18n::Language::Chinese, "unsupported", _) => {
             "Box 无法写入这种标签。请使用 MIFARE Classic 1K 或 NTAG213、215、216 标签。".into()
         }
+        (crate::data::i18n::Language::Japanese, "unsupported", _) => {
+            "Box はこの種類のタグに書き込めません。MIFARE Classic 1K か、NTAG213、215、216 のタグを使ってください。".into()
+        }
         (crate::data::i18n::Language::Russian, "unsupported", _) => {
             "Box не может записать метку этого типа. Используйте MIFARE Classic 1K либо NTAG213, 215 или 216.".into()
         }
         (crate::data::i18n::Language::Hungarian, _, Some(r)) => format!("Címke · {r}."),
         (crate::data::i18n::Language::English, _, Some(r)) => format!("The tag {r}."),
         (crate::data::i18n::Language::Chinese, _, Some(r)) => format!("标签{r}。"),
+        (crate::data::i18n::Language::Japanese, _, Some(r)) => format!("タグ：{r}。"),
         (crate::data::i18n::Language::Russian, _, Some(r)) => format!("Метка: {r}."),
         (crate::data::i18n::Language::Hungarian, _, _) => "A címke adatait a Valve Oil nem írja felül.".into(),
         (crate::data::i18n::Language::English, _, _) => "The tag holds data Valve Oil doesn’t write over.".into(),
         (crate::data::i18n::Language::Chinese, _, _) => "标签包含 Valve Oil 不会覆盖的数据。".into(),
+        (crate::data::i18n::Language::Japanese, _, _) => "タグには Valve Oil が上書きしないデータが入っています。".into(),
         (crate::data::i18n::Language::Russian, _, _) => {
             "Метка содержит данные, которые Valve Oil не перезаписывает.".into()
         }
@@ -265,6 +275,9 @@ pub fn draw(ui: &mut Ui<Action>, p: &Printer, run: &TagRun, can_write: bool, sto
                     (crate::data::i18n::Language::Chinese, Some(name)) => {
                         format!("每当此料盘加载到 Box 槽位时，该槽位都会设置为 {name}。")
                     }
+                    (crate::data::i18n::Language::Japanese, Some(name)) => {
+                        format!("このスプールを Box のスロットにロードするたびに、そのスロットは {name} に設定されます。")
+                    }
                     (crate::data::i18n::Language::Russian, Some(name)) => {
                         format!("При загрузке этой катушки в ячейку Box для ячейки будет задано: {name}.")
                     }
@@ -313,6 +326,9 @@ pub fn draw(ui: &mut Ui<Action>, p: &Printer, run: &TagRun, can_write: bool, sto
         crate::data::i18n::Language::Chinese => {
             format!("写入标签 · Box {} · {}", run.slot / 4 + 1, crate::data::qbox::slot_label(run.slot))
         }
+        crate::data::i18n::Language::Japanese => {
+            format!("タグに書き込む · Box {} · {}", run.slot / 4 + 1, crate::data::qbox::slot_label(run.slot))
+        }
         crate::data::i18n::Language::Russian => {
             format!("Запись метки · Box {} · {}", run.slot / 4 + 1, crate::data::qbox::slot_label(run.slot))
         }
@@ -358,6 +374,7 @@ pub fn draw(ui: &mut Ui<Action>, p: &Printer, run: &TagRun, can_write: bool, sto
                     crate::data::i18n::Language::Hungarian => format!("{:.0} / {:.0} mm", j.turned, j.turn),
                     crate::data::i18n::Language::English => format!("{:.0} of {:.0} mm", j.turned, j.turn),
                     crate::data::i18n::Language::Chinese => format!("{:.0} / {:.0} mm", j.turned, j.turn),
+                    crate::data::i18n::Language::Japanese => format!("{:.0} / {:.0} mm", j.turned, j.turn),
                     crate::data::i18n::Language::Russian => format!("{:.0} из {:.0} мм", j.turned, j.turn),
                 },
                 j.turned / j.turn,
@@ -369,6 +386,7 @@ pub fn draw(ui: &mut Ui<Action>, p: &Printer, run: &TagRun, can_write: bool, sto
                     crate::data::i18n::Language::Hungarian => format!("Még {left:.0} mp"),
                     crate::data::i18n::Language::English => format!("{left:.0} s left"),
                     crate::data::i18n::Language::Chinese => format!("剩余 {left:.0} 秒"),
+                    crate::data::i18n::Language::Japanese => format!("残り {left:.0} 秒"),
                     crate::data::i18n::Language::Russian => format!("осталось {left:.0} с"),
                 };
                 (ui.tr("Turn the spool slowly backward by hand…"), right, j.elapsed / secs.max(1.0))
@@ -454,6 +472,7 @@ pub fn ended_toast(slot: usize, filament: Option<&str>, ok: bool, language: crat
         }
         (crate::data::i18n::Language::English, true, Some(f)) => format!("{label}’s spool tag now holds {f}."),
         (crate::data::i18n::Language::Chinese, true, Some(f)) => format!("{label} 的料盘标签现已写入 {f}。"),
+        (crate::data::i18n::Language::Japanese, true, Some(f)) => format!("{label} のスプールタグに {f} を書き込みました。"),
         (crate::data::i18n::Language::Hungarian, true, None) => {
             format!("A(z) {label} címke megírva, de nincs hozzá anyag az anyagtárban.")
         }
@@ -463,9 +482,13 @@ pub fn ended_toast(slot: usize, filament: Option<&str>, ok: bool, language: crat
         (crate::data::i18n::Language::Chinese, true, None) => {
             format!("{label} 的料盘标签已写入，但耗材库中没有匹配的耗材。")
         }
+        (crate::data::i18n::Language::Japanese, true, None) => {
+            format!("{label} のスプールタグに書き込みましたが、フィラメントライブラリに一致するフィラメントがありません。")
+        }
         (crate::data::i18n::Language::Hungarian, false, _) => format!("A(z) {label} címke írása sikertelen."),
         (crate::data::i18n::Language::English, false, _) => format!("{label}’s spool tag wasn’t written."),
         (crate::data::i18n::Language::Chinese, false, _) => format!("{label} 的料盘标签未写入。"),
+        (crate::data::i18n::Language::Japanese, false, _) => format!("{label} のスプールタグは書き込まれていません。"),
         (crate::data::i18n::Language::Russian, true, Some(f)) => format!("В метку катушки {label} записано: {f}."),
         (crate::data::i18n::Language::Russian, true, None) => {
             format!("Метка катушки {label} записана, но ни один филамент из библиотеки ей не соответствует.")

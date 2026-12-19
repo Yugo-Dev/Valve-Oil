@@ -100,6 +100,13 @@ pub fn paragraphs(n: &Notice, language: crate::data::i18n::Language) -> Vec<Stri
                     mm(to), mm(from), mm(adjust.abs()),
                 )
             }
+            crate::data::i18n::Language::Japanese => {
+                let way = if adjust > 0.0 { "ベッドに近く" } else { "ベッドから遠く" };
+                format!(
+                    "Valve Oil がプローブの Z オフセットを QIDI の {} mm に戻しました。以前は {} mm だったため、印刷は以前より {2} mm {way}なります。",
+                    mm(to), mm(from), mm(adjust.abs()),
+                )
+            }
         });
     }
     let mut how = match language {
@@ -117,6 +124,9 @@ pub fn paragraphs(n: &Notice, language: crate::data::i18n::Language) -> Vec<Stri
         crate::data::i18n::Language::Chinese => {
             "今后请只用打印 Z 偏移来设置 Z 偏移，打印机会在打印之间保存它。".to_string()
         }
+        crate::data::i18n::Language::Japanese => {
+            "今後、Z オフセットは印刷の Z オフセットだけで設定してください。プリンターは印刷をまたいで保存します。".to_string()
+        }
     };
     if let Some(adjust) = n.adjust {
         match language {
@@ -131,6 +141,9 @@ pub fn paragraphs(n: &Notice, language: crate::data::i18n::Language) -> Vec<Stri
             }
             crate::data::i18n::Language::Chinese => {
                 how.push_str(&format!("如需按原样打印，请将其调整 {} mm。", signed(adjust)));
+            }
+            crate::data::i18n::Language::Japanese => {
+                how.push_str(&format!("以前と同じように印刷するには、{} mm 調整してください。", signed(adjust)));
             }
         }
     }

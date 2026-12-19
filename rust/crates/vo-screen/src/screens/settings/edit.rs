@@ -35,6 +35,7 @@ pub fn title(ui: &mut Ui<Action>, r: Rect, edit: &Edit) {
             crate::data::i18n::Language::English => format!("Join {ssid}"),
             crate::data::i18n::Language::Russian => format!("Подключение к {ssid}"),
             crate::data::i18n::Language::Chinese => format!("加入 {ssid}"),
+            crate::data::i18n::Language::Japanese => format!("{ssid} に接続"),
         },
     };
     if edit.message.is_empty() {

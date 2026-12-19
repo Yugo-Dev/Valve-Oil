@@ -343,7 +343,7 @@ fn saver_frames(name: &str, every: f64, frames: usize, scale: Scale) -> (i64, f6
 #[test]
 fn clock_bounces_inside_the_panel_and_localizes_its_preview() {
     use vo_screen::data::{i18n::Language, system::Saver};
-    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese] {
         for twelve_hour in [false, true] {
             let (mut state, view) = fixture::load(&fixture_path("standby")).expect("fixture");
             state.system.prefs.language = language;

@@ -26,7 +26,9 @@ pub fn rows(s: &State) -> Vec<(&'static str, Option<String>, Option<String>)> {
         (crate::data::i18n::Language::Russian, true) => "Версия для разработки".to_string(),
         (crate::data::i18n::Language::Russian, false) => format!("Версия для разработки {d}"),
         (crate::data::i18n::Language::Chinese, true) => "开发版".to_string(),
+        (crate::data::i18n::Language::Japanese, true) => "開発ビルド".to_string(),
         (crate::data::i18n::Language::Chinese, false) => format!("开发版 {d}"),
+        (crate::data::i18n::Language::Japanese, false) => format!("開発ビルド {d}"),
     });
     vec![
         ("Valve Oil", st.and_then(|st| st.release.clone()), dev),
