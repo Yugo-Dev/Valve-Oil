@@ -95,7 +95,7 @@ No computer handy? [Install from a USB drive](docs/install.md#install-from-a-usb
 [Add-ons →](docs/addons.md)
 
 ### Valve Oil UI
-- This project's own web interface, the page that opens at `http://<your printer's ip>/`, in Valve Oil's look, with everything Fluidd does on these printers plus Valve Oil's updates, in English, Spanish, Hungarian, Russian, or Simplified Chinese. Fluidd is at `http://<your printer's ip>/fluidd/`.
+- This project's own web interface, the page that opens at `http://<your printer's ip>/`, in Valve Oil's look, with everything Fluidd does on these printers plus Valve Oil's updates, in English, Spanish, Hungarian, Japanese, Russian, or Simplified Chinese. Fluidd is at `http://<your printer's ip>/fluidd/`.
 
 [Valve Oil UI →](docs/valve-oil-ui.md)
 

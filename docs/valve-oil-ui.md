@@ -117,7 +117,7 @@ The touchscreen can still show its own prompt after you've answered in Valve Oil
 
 ## Language
 
-Valve Oil UI is in English, Spanish, Hungarian, Russian, and Simplified Chinese. It starts in your browser's language when it has it, and in English otherwise. **Settings → General → Language** picks another, kept in that browser. Fluidd's language is set in Fluidd.
+Valve Oil UI is in English, Spanish, Hungarian, Japanese, Russian, and Simplified Chinese. It starts in your browser's language when it has it, and in English otherwise. **Settings → General → Language** picks another, kept in that browser. Fluidd's language is set in Fluidd.
 
 Only Valve Oil UI's own text changes language. What the printer writes stays in English, such as Klipper's messages, the console, printer warnings, QIDI Box errors, and update messages. Macro, command, file, and product names stay as they are.
 

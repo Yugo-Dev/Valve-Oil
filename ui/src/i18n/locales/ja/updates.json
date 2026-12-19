@@ -1,0 +1,266 @@
+{
+  "title": "アップデート",
+  "unavailable": "このプリンターでは Valve Oil のアップデート状況を取得できません。",
+  "loading": "Valve Oil の状態を読み込んでいます…",
+  "reconnecting": "プリンターの応答を待っています。アップデート中はサービスが再起動するため、これは想定どおりです。このページは自動的に再接続します。",
+  "reconnecting_long_other": "プリンターが{{count}}分間応答していません。電源を切らないでください。プリンターの画面で何をしているか確認してください。",
+  "dont_power_off": "完了するまでプリンターの電源を切らないでください。",
+  "card": {
+    "source_changed": "次回のチェックでは開発ビルドを探します。「今すぐアップデート」を押すと最新の開発ビルドをインストールします。",
+    "experimental": "実験的なアップデートを受け取る",
+    "leaving_dev": "この開発ビルドは、同じかそれより新しい安定版がリリースされるまでインストールされたままになります。",
+    "experimental_error": "実験的なアップデートの設定を変更できませんでした: {{error}}",
+    "installed_build": "インストール済みのビルド: {{build}}",
+    "available_build": "利用可能なビルド: {{build}}",
+    "updating": "アップデート中",
+    "waiting": "インストール待ち",
+    "up_to_date": "最新",
+    "release": "Valve Oil リリース",
+    "dev_build": "開発ビルド",
+    "dev_build_commit": "開発ビルド {{commit}}",
+    "qidi_firmware": "QIDI ファームウェア",
+    "target_firmware": "この Valve Oil リリースで {{version}} にアップデートされます",
+    "auto": "自動アップデート",
+    "auto_error": "自動アップデートの設定を変更できませんでした: {{error}}",
+    "nothing_waiting": "待機中のアップデートはありません。",
+    "update_now": "今すぐアップデート",
+    "continue": "アップデートを続行",
+    "update_now_blocked": "アップデートを開始できませんでした。{{reasons}}",
+    "update_now_error": "アップデートを開始できませんでした: {{error}}",
+    "check_failed": "前回のアップデートチェックに失敗しました。",
+    "check_failed_message": "前回のアップデートチェックに失敗しました: {{message}}",
+    "report": "問題を報告",
+    "open_issue": "Issue を作成",
+    "support_error": "サポートバンドルをダウンロードできませんでした: {{error}}",
+    "last_checked": "最終チェック {{time}}",
+    "checking": "確認中…",
+    "check_now": "今すぐ確認",
+    "checking_now": "アップデートを確認しています…",
+    "never_checked": "まだアップデートを確認していません",
+    "check_now_failed": "アップデートの確認が完了しませんでした。",
+    "check_now_failed_message": "アップデートの確認が完了しませんでした: {{message}}",
+    "check_now_blocked": "確認を開始できませんでした。{{reasons}}",
+    "check_now_error": "確認を開始できませんでした: {{error}}"
+  },
+  "window": {
+    "title": "アップデート時間帯",
+    "timezone": {
+      "printer": "プリンターのタイムゾーン（{{timezone}}）で表示しています。",
+      "this_browser": "時刻は {{timezone}}（このブラウザーのタイムゾーン）で表示しています。"
+    },
+    "change_timezone": "変更",
+    "any_time": "いつでも",
+    "set_hours": "時間を指定",
+    "start_hour": "開始時刻",
+    "to": "〜",
+    "end_hour": "終了時刻",
+    "invalid": "開始時刻と終了時刻には別の時刻を選んでください。",
+    "error": "アップデート時間帯を変更できませんでした: {{error}}"
+  },
+  "waiting": {
+    "reinstall": "Valve Oil の再インストールが必要です（プリンター上のファイルが見つからないか、変更されています）",
+    "release_new": "Valve Oil の新しいリリース",
+    "release_current": "Valve Oil {{version}}（このプリンターは {{current}}）",
+    "firmware": "QIDI ファームウェア {{version}}",
+    "firmware_current": "QIDI ファームウェア {{version}}（このプリンターは {{current}}）",
+    "firmware_new": "QIDI ファームウェアのアップデート",
+    "board": "{{name}} の新しいファームウェア",
+    "board_unnamed": "ボードの新しいファームウェア"
+  },
+  "notice": {
+    "auto_off": "アップデートが待機中です。自動アップデートがオフのため、「今すぐアップデート」を押すか、Valve Oil インストーラーを実行してインストールしてください。",
+    "auto_off_reinstall": "Valve Oil の再インストールが必要です。自動アップデートがオフのため、「今すぐアップデート」を押すか、Valve Oil インストーラーを実行してインストールしてください。",
+    "blocked": "自動アップデートはオンですが、アップデートはまだインストールされていません: {{reasons}}。",
+    "blocked_reinstall": "自動アップデートはオンですが、Valve Oil はまだ再インストールされていません: {{reasons}}。",
+    "window": "自動アップデートがオンのため、アップデートはアップデート時間帯（{{window}}）の間、プリンターが待機中のときにインストールされます。",
+    "window_reinstall": "自動アップデートがオンのため、Valve Oil はアップデート時間帯（{{window}}）の間、プリンターが待機中のときに再インストールされます。",
+    "next_check": "自動アップデートがオンのため、アップデートは次回のチェック時、プリンターが待機中であればインストールされます。",
+    "next_check_at": "自動アップデートがオンのため、アップデートは次回のチェック時（{{time}}ごろ）、プリンターが待機中であればインストールされます。",
+    "next_check_reinstall": "自動アップデートがオンのため、Valve Oil は次回のチェック時、プリンターが待機中であれば再インストールされます。",
+    "next_check_reinstall_at": "自動アップデートがオンのため、Valve Oil は次回のチェック時（{{time}}ごろ）、プリンターが待機中であれば再インストールされます。",
+    "firmware_busy": "インストール中はプリンターを使用できません。"
+  },
+  "confirm": {
+    "continue": "中断した QIDI ファームウェアのアップデートを続行しますか？アップデートが終わるまで（しばらくかかることがあります）プリンターは使用できず、その間このページはプリンターとの接続が一時的に切れます。アップデートが終わるまでプリンターの電源を切らないでください。",
+    "finish": "中断したアップデートを完了しますか？完了するまで（しばらくかかることがあります）プリンターは使用できず、その間このページはプリンターとの接続が一時的に切れます。アップデートが終わるまでプリンターの電源を切らないでください。",
+    "firmware": "QIDI ファームウェアとボードのファームウェアを含め、待機中のものをすべて今すぐインストールしますか？アップデートが終わるまで（しばらくかかることがあります）プリンターは使用できず、その間このページはプリンターとの接続が一時的に切れます。アップデートが終わるまでプリンターの電源を切らないでください。",
+    "reinstall": "Valve Oil {{version}} を今すぐ再インストールしますか？プリンター上のファイルが見つからないか、変更されています。インストール中は Klipper が再起動するため、数分間プリンターを使用できません。",
+    "install_version": "Valve Oil {{version}} を今すぐインストールしますか？インストール中は Klipper が再起動するため、数分間プリンターを使用できません。",
+    "install_latest": "最新の Valve Oil リリースを今すぐインストールしますか？インストール中は Klipper が再起動するため、数分間プリンターを使用できません。"
+  },
+  "blocked": {
+    "none": "現在は利用できません。",
+    "other": "現在は利用できません: {{message}}。",
+    "code": {
+      "run_in_progress": "実行中のアップデートが終わると利用できます。",
+      "installer_busy": "Valve Oil がアップデートを確認中またはインストール中です。終わると利用できます。",
+      "check_running": "Valve Oil がアップデートを確認中です。確認が終わると利用できます。",
+      "printing": "印刷を実行中または一時停止中です。印刷が終わると利用できます。",
+      "heaters_on": "ヒーターがオンになっています。すべてのヒーターがオフになると利用できます。",
+      "printer_state_unknown": "プリンターが待機中かどうか Klipper から通知がありません。準備ができると利用できます。",
+      "installer_missing": "プリンターに Valve Oil のインストーラーがありません。「今すぐアップデート」を使うには Valve Oil を再インストールしてください。"
+    }
+  },
+  "progress": {
+    "running": {
+      "update_now": "アップデート中…",
+      "automatic": "自動アップデートを実行中…",
+      "install": "Valve Oil インストーラーを実行中…",
+      "other": "アップデート中…"
+    },
+    "result": {
+      "succeeded": {
+        "update_now": "アップデートが完了しました",
+        "automatic": "自動アップデートが完了しました",
+        "install": "Valve Oil インストーラーが完了しました",
+        "other": "アップデートが完了しました"
+      },
+      "failed": {
+        "update_now": "アップデートに失敗しました",
+        "automatic": "自動アップデートに失敗しました",
+        "install": "Valve Oil インストーラーが失敗しました",
+        "other": "アップデートに失敗しました"
+      },
+      "interrupted": {
+        "update_now": "アップデートが途中で止まりました",
+        "automatic": "自動アップデートが途中で止まりました",
+        "install": "Valve Oil インストーラーが途中で止まりました",
+        "other": "アップデートが途中で止まりました"
+      }
+    },
+    "starting": "アップデートを開始しています…",
+    "resumed": "前回止まったところから再開しています。",
+    "firmware_failed": "QIDI ファームウェアのアップデートが完了しませんでした",
+    "stopped_at": "停止した手順: {{step}}。",
+    "finish_hint": "「今すぐアップデート」を押すか、Valve Oil インストーラーを実行して完了させてください。",
+    "continue_hint": "「今すぐアップデート」を押すか、Valve Oil インストーラーを実行して続行してください。",
+    "show_log": "ログを表示",
+    "hide_log": "ログを隠す"
+  },
+  "boards": {
+    "title": "ボード",
+    "mainboard": "メインボード",
+    "closed_loop": "クローズドループドライバー",
+    "firmware": "ファームウェア {{version}}",
+    "firmware_unread": "ファームウェア未読み取り",
+    "build": {
+      "qidi": "QIDI のビルド",
+      "stock": "QIDI のビルド",
+      "superseded": "以前の Valve Oil ビルド"
+    },
+    "badge": {
+      "current": "最新",
+      "needs_image": "アップデート待ち",
+      "after_firmware": "QIDI ファームウェア待ち",
+      "unrecognized_firmware": "認識できないファームウェア",
+      "unrecognized_bootloader": "未対応",
+      "held": "QIDI のファームウェアを維持",
+      "touchscreen": "タッチスクリーンからアップデート",
+      "unknown": "未確認"
+    },
+    "note": {
+      "unrecognized_bootloader": "Valve Oil はまだこのボードのブートローダーを認識できないため、このボードとプリンターの QIDI ファームウェアはアップデートしません。今後のリリースで対応できるよう、サポート Issue を作成してください。",
+      "unrecognized_bootloader_box": "Valve Oil はまだこの Box のブートローダーを認識できないため、この Box はそのままにして、プリンターの他の部分のアップデートを続けます。今後のリリースで対応できるよう、サポート Issue を作成してください。",
+      "unrecognized_firmware": "このボードは Valve Oil が認識できないファームウェアで動作しているため、Valve Oil はそのままにします。今後のリリースで対応できるよう、サポート Issue を作成してください。",
+      "unknown": "Valve Oil はまだこのボードのファームウェアを読み取れていません。",
+      "held_box": "この Box は QIDI のファームウェアに戻されています。次の Valve Oil リリースをインストールするまで、Valve Oil はそのままにします。",
+      "held_closed_loop": "Valve Oil はクローズドループのモータードライバーを現在のファームウェアのままにしました。タッチスクリーンのファームウェアページからアップデートしてください。",
+      "held": "Valve Oil はこのボードのファームウェアをそのままにします。",
+      "after_firmware": "Valve Oil は QIDI ファームウェアのアップデートをインストールした直後に、同じアップデートの中でこのボードをアップデートします。",
+      "after_firmware_version": "Valve Oil は QIDI ファームウェア {{version}} をインストールした直後に、同じアップデートの中でこのボードをアップデートします。"
+    },
+    "support": {
+      "title": "{{name}} のサポート Issue を作成",
+      "step_open": "Issue を作成します。フォームには、このプリンター、QIDI ファームウェア、{{name}} のレポートが入力済みです。",
+      "step_origin": "{{name}} のファームウェアの入手経路（プリンターに付属していた、単体で購入した、QIDI から交換品として送られてきた）を記入してください。",
+      "step_report": "フォームのレポートにリンクに入りきらなかったと書かれている場合は、レポートをダウンロードして添付してください。",
+      "open": "サポート Issue を作成",
+      "download": "レポートをダウンロード"
+    },
+    "report": "このボードを報告"
+  },
+  "install": {
+    "origin": {
+      "ssh": "SSH から開始",
+      "usb": "USB ドライブから開始",
+      "automatic": "自動アップデートで開始",
+      "firmware_update": "QIDI ファームウェアのアップデート後に続行"
+    },
+    "origin_short": {
+      "ssh": "SSH 経由",
+      "usb": "USB ドライブから",
+      "automatic": "自動アップデートで",
+      "firmware_update": "QIDI ファームウェアのアップデート後"
+    },
+    "installer": "Valve Oil インストーラー",
+    "updating_title": "Valve Oil を {{from}} から {{to}} にアップデート中",
+    "reinstalling_title": "Valve Oil を再インストール中",
+    "reinstalling_version_title": "Valve Oil {{version}} を再インストール中",
+    "installing_title": "Valve Oil をインストール中",
+    "installing_version_title": "Valve Oil {{version}} をインストール中",
+    "step": "手順 {{n}} / {{total}}",
+    "step_named": "手順 {{n}} / {{total}}: {{step}}",
+    "checking": "プリンターを確認中",
+    "interrupted_title": "インストールが途中で止まりました",
+    "failed_title": "インストールが完了しませんでした",
+    "ran": "実行 {{time}}",
+    "dont_turn_off": "プリンターの電源を切らないでください。インストール中は Klipper と Moonraker が再起動するため、このページの接続が一時的に切れることがあります。",
+    "interrupted_body": "SSH セッションが閉じられたなどの理由で、インストーラーが途中で止まりました。完了させるにはインストーラーをもう一度実行してください。",
+    "failed_body": "ログに、何が問題だったか、プリンターがどの状態で残されたかが記録されています。",
+    "view_log": "ログを表示"
+  },
+  "logs": {
+    "title": "インストーラーのログ",
+    "none": "まだインストーラーのログはありません。インストール、アップデート、アンインストール、バックアップの復元のたびにここに保存されます。",
+    "running": "実行中",
+    "kept": "インストーラーは最新の10件のログを保持します。問題を報告するときは、失敗したときのログを添付してください。",
+    "kind": {
+      "install": "インストール",
+      "usb": "USB インストール",
+      "uninstall": "アンインストール",
+      "restore_backup": "バックアップの復元"
+    },
+    "last_succeeded": "前回のインストール: {{version}}{{how}}{{at}}。",
+    "last_handed_off": "前回のインストール{{how}}{{at}}は QIDI ファームウェアのアップデートに引き継がれました。",
+    "last_stopped": "前回のインストール{{how}}{{at}}は止まりました。",
+    "last_stopped_at": "前回のインストール{{how}}{{at}}は {{step}} で止まりました。"
+  },
+  "status": {
+    "run_in_progress": "別のアップデートがまだ実行中です",
+    "printing": "印刷を実行中または一時停止中です",
+    "invalid_response": "無効な応答",
+    "not_connected": "このプリンターに接続されていません"
+  },
+  "uninstall": {
+    "title": "Valve Oil をアンインストール",
+    "button": "アンインストール",
+    "confirm": "このプリンターから Valve Oil をアンインストールしますか？Valve Oil が QIDI のファイルに加えた変更をすべて元に戻します。対象は QIDI の Fluidd、Klipper、Moonraker のファイルと、QIDI のファームウェアアップデートを再び提供する QIDI のタッチスクリーンアプリです。このページを含む Valve Oil UI を削除し、自動アップデートをオフにします。また、Valve Oil のファームウェアで動作しているツールヘッドボード (THR)、メインボード、USB 接続の Box に QIDI のファームウェアを戻します。QIDI ファームウェアのバージョンは変わりません。実行中は Klipper と Moonraker が何度か再起動するため、最大10分間プリンターを使用できません。完了するまで電源を入れたままにしてください。",
+    "undo_optimizations": "OS の最適化も元に戻す",
+    "undo_optimizations_sub": "スワップ、CPU、ストレージ、パッケージソース、Valve Oil が停止したサービスについて、QIDI の設定に戻します。再起動が必要な場合は、アンインストールの完了後にプリンターが再起動します。",
+    "running_title": "Valve Oil をアンインストール中",
+    "running_body": "プリンターの電源を切らないでください。アンインストール中は Klipper と Moonraker が再起動するため、このページの接続が一時的に切れることがあります。",
+    "done_title": "Valve Oil をアンインストールしました",
+    "done_body": "Valve Oil UI はプリンターから削除されたため、このページはここで終了します。アンインストールは自動的に完了し、OS の最適化を元に戻すのに再起動が必要な場合はプリンターが再起動します。Fluidd はプリンターのアドレスで開けます。アンインストールのログは Fluidd のログにあります。",
+    "open_fluidd": "Fluidd を開く",
+    "failed_title": "アンインストールが完了しませんでした",
+    "failed_body": "アップデート画面の「インストーラーのログ」にあるログに、何が問題だったか、プリンターがどの状態で残されたかが記録されています。",
+    "error": "アンインストールを開始できませんでした: {{error}}",
+    "blocked_now": "アンインストールを開始できませんでした。{{reasons}}",
+    "blocked": {
+      "firmware_update_pending": "QIDI ファームウェアのアップデートが完了していません。先に「今すぐアップデート」で完了させてください。",
+      "installer_missing": "プリンターに Valve Oil のインストーラーがありません。代わりに SSH でアンインストールしてください。"
+    }
+  },
+  "report": {
+    "title": "問題を報告",
+    "needed": "バグ報告にはサポートバンドルが必要です。これがないと、ほとんどの問題は原因を突き止められません。",
+    "downloading": "サポートバンドルをダウンロードしています…",
+    "download_step": "プリンターのログをまとめた zip であるサポートバンドルをダウンロードします。Issue に添付する必要があります。",
+    "download": "サポートバンドルをダウンロード",
+    "saved": "{{name}} をこのブラウザーのダウンロードフォルダーに保存しました。",
+    "open_step": "GitHub で Issue を作成します。プリンターとその詳細は入力済みです。",
+    "attach": "Issue を送信する前に、zip を <b>Logs and files</b> にドラッグしてください。",
+    "reminder": "添付されていない報告には、添付されるまで自動でリマインダーが届きます。",
+    "open": "GitHub で Issue を作成"
+  }
+}

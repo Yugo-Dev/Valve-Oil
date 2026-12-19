@@ -1,0 +1,136 @@
+{
+  "title": "モーション",
+  "tools": "モーションツール",
+  "tool": {
+    "live": "ライブ"
+  },
+  "results": "結果",
+  "mode": {
+    "live": "ライブ",
+    "connecting": "接続中",
+    "offline": "オフライン",
+    "printing": "印刷中",
+    "idle": "一時停止中",
+    "unavailable": "利用不可",
+    "analyzing": "解析中",
+    "calibrating": "キャリブレーション中",
+    "measuring": "測定中",
+    "holding": "保持中",
+    "tap": "タップテスト"
+  },
+  "scope": {
+    "now": "現在",
+    "seconds_ago": "−{{seconds}}秒",
+    "sum": "合計",
+    "overflows_other": "オーバーフロー <b>{{count}}</b> 件",
+    "read_errors_other": "読み取りエラー <b>{{count}}</b> 件",
+    "dropped_other": "欠落 <b>{{count}}</b> 件",
+    "peak_hold": "ピークホールド",
+    "freeze": "静止",
+    "unfreeze": "静止を解除",
+    "spectrum": "スペクトル",
+    "waterfall": "ウォーターフォール",
+    "traces": "軸ごとの信号",
+    "strongest": "最大",
+    "holding": "{{axis}} を保持中",
+    "holding_at": "{{axis}} を {{freq}} Hz で保持中"
+  },
+  "live": {
+    "level": "レベル",
+    "shake": "加振",
+    "hz": "{{value}} Hz",
+    "stop": "停止",
+    "hold": "保持",
+    "tap": "タップテスト",
+    "tap_armed": "ツールヘッドを軽くたたいてください",
+    "tap_recording": "記録中",
+    "tap_none": "たたいた振動を検出できませんでした",
+    "no_peaks": "ピークなし",
+    "rms_unit": "mm/s² RMS",
+    "hold_title": "{{axis}} を加振",
+    "hold_body": "ツールヘッドがテスト位置に移動し、停止するまで（最大2分間）{{axis}} 方向に {{freq}} Hz で加振します。"
+  },
+  "block": {
+    "printing": "印刷を実行中です",
+    "paused": "印刷が一時停止中です",
+    "busy": "プリンターがビジー状態です",
+    "running": "テストを実行中です",
+    "not_homed": "先にプリンターをホーミングしてください",
+    "offline": "ライブビューが動作していません"
+  },
+  "run": {
+    "measuring": "測定中",
+    "shaking": "{{axis}} を加振中",
+    "belt": "ベルト {{belt}}",
+    "speed": "{{angle}}° · {{speed}} mm/s",
+    "moving": "{{axis}} を移動中",
+    "analyzing": "解析中",
+    "seconds_left": "残り{{seconds}}秒",
+    "step_of": "{{step}} / {{steps}}"
+  },
+  "tool_options": {
+    "axes_both": "X と Y",
+    "both": "両方",
+    "confirm_title": "{{tool}}を実行",
+    "confirm_empty": "先にベッドを空にしてください。造形物や固定されていない物はすべて取り除いてください。",
+    "calibrate": "キャリブレーション",
+    "run": "実行",
+    "advanced": "詳細"
+  },
+  "saved": {
+    "title": "保存済み"
+  },
+  "rail": {
+    "stronger": "{{belt}} が強い",
+    "stronger_range": "{{from}}–{{to}} で {{belt}} が強い",
+    "smoothest": "最も滑らか {{from}}–{{to}} mm/s",
+    "no_smooth_range": "滑らかな範囲なし",
+    "axes_matches": "{{map}} · 一致",
+    "axes_differs": "{{map}} · 不一致",
+    "strongest": "{{freq}} Hz · {{axis}}"
+  },
+  "veil": {
+    "connecting": "接続中",
+    "reconnecting": "再接続中",
+    "paused": "ライブビューを一時停止中",
+    "resume": "再開",
+    "printing": "ライブビューは印刷の終了を待っています",
+    "printing_reason": "印刷を実行中、または一時停止中です。",
+    "unavailable": "ライブビューは利用できません"
+  },
+  "result": {
+    "title": "{{tool}} · {{label}}",
+    "stronger": "ベルト {{belt}} が強い",
+    "range_hz": "{{from}}–{{to}} Hz",
+    "no_motion": "動きを検出できませんでした",
+    "from_gravity": "重力から算出",
+    "run": "{{time}} · {{axes}}",
+    "axes_both": "X 軸と Y 軸",
+    "axis_label": "{{axis}} 軸"
+  },
+  "shaper": {
+    "value": "{{type}} {{freq}} Hz",
+    "in_use": "使用中",
+    "not_saved": "未保存",
+    "done": "プリンターはこれらのシェーパーを使用しており、printer.cfg に保存済みです。これ以上の操作は不要です。",
+    "unsaved": "プリンターはこれらのシェーパーを使用していますが、まだ printer.cfg に保存されていません。",
+    "not_used": "プリンターはこのキャリブレーションのシェーパーを使用していません。使用するには、下で各軸ごとに1つ選んでください。",
+    "details": "詳細",
+    "low_hint": "最もきれいな壁面",
+    "perf_hint": "より高速な印刷、リンギングがやや増える",
+    "resonance": "共振 {{freq}} Hz",
+    "damping": "減衰 {{zeta}}",
+    "recommended": "推奨",
+    "max_accel": "最大 {{accel}} mm/s²",
+    "in_use_badge": "使用中",
+    "use": "使用",
+    "now_using": "{{value}} を使用中"
+  },
+  "empty": {
+    "input_shaper": "まだキャリブレーションしていません。キャリブレーションでは X と Y を測定し、それぞれに最適なシェーパーを適用して保存します。",
+    "belts": "まだベルト比較をしていません。実行すると2本のベルトの応答を比較できます。",
+    "vibrations": "まだ振動プロファイルがありません。インプットシェーパーの後に実行すると、最も滑らかな印刷速度がわかります。",
+    "axes_map": "まだ軸マップがありません。ツールヘッドボードや加速度センサーを交換した後に実行してください。",
+    "phase": "キャリブレーションすると各モーターのリップルを測定し、補正をオンにします。その結果がここに表示されます。"
+  }
+}

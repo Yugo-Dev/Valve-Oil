@@ -1,6 +1,7 @@
 # Changelog
 
 ## 26.12.18.1
+- Valve Oil UI is now in Japanese too. Pick **日本語** in **Settings → General → Language**. The VO screen stays as it was.
 - Valve Oil UI and the VO screen are now in Simplified Chinese too. Pick **简体中文** in Valve Oil UI's **Settings → General → Language** or the VO screen's **Settings → Screen → Language**.
 - On the QIDI Q2 and Q2C, a QIDI Box filament change no longer pauses with `QDE_004_013` (Detected wrapping filament) or stalls the new filament in the extruder soon after the print carries on. After the change, the Box stopped feeding the new slot. Valve Oil now ends the change as QIDI's own G-code does, so the Box feeds the new filament as the extruder takes it. Files already sliced with Valve Oil's G-code are fixed too, with nothing new to copy into the slicer.
 - On the QIDI Q2 and Q2C, an `M204` without `S`, or with only one of `P` and `T`, no longer stops the print with `'s' is undefined`. It now leaves the acceleration as it was and says `Invalid M204 command`, as on the other printers. The fault was in QIDI's own `M204` macro, which Valve Oil now leaves out so Klipper's own `M204` runs.

@@ -111,7 +111,7 @@ These hold for Valve Oil UI and the VO screen alike.
 
 ## Translations
 
-Valve Oil UI is in English, Spanish, Hungarian, Russian, and Simplified Chinese. The browser chooses: the language picked in **Settings → General**, kept in this browser as `vo-language`, or else the first of the browser's languages the UI has. The printer only sends English, and text from it (printer warnings, Valve Oil's status service, the installer's steps, QIDI's Box errors, the console) is shown as it arrives.
+Valve Oil UI is in English, Spanish, Hungarian, Japanese, Russian, and Simplified Chinese. The browser chooses: the language picked in **Settings → General**, kept in this browser as `vo-language`, or else the first of the browser's languages the UI has. The printer only sends English, and text from it (printer warnings, Valve Oil's status service, the installer's steps, QIDI's Box errors, the console) is shown as it arrives.
 
 Every message the UI writes is in `src/i18n/locales/<language>/<area>.json`, one file per area of the UI, as nested objects in i18next's JSON format. English is the source; the other languages have the same keys.
 

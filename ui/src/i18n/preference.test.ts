@@ -13,6 +13,8 @@ it.each([
   [['zh-Hant'], 'en'],
   [['zh-MO', 'ru-RU'], 'ru'],
   [['hu-HU'], 'hu'],
+  [['ja-JP'], 'ja'],
+  [['ja'], 'ja'],
 ])('starts a %j browser in %s', (languages, expected) => {
   vi.stubGlobal('navigator', { languages, language: languages[0] })
   expect(browserLanguage()).toBe(expected)

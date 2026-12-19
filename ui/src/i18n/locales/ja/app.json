@@ -1,0 +1,194 @@
+{
+  "details": "詳細",
+  "nav": {
+    "home": "ホーム",
+    "files": "ファイル",
+    "control": "コントロール",
+    "console": "コンソール",
+    "tune": "チューニング",
+    "history": "履歴",
+    "system": "システム",
+    "settings": "設定",
+    "updates": "アップデート",
+    "more": "その他",
+    "open_fluidd": "Fluidd を開く",
+    "updating": "アップデート中"
+  },
+  "conn": {
+    "connecting": "プリンターに接続しています…",
+    "unreachable": "プリンターに接続できません",
+    "trying": "{{url}} に再接続しています。"
+  },
+  "update_banner": {
+    "updating": "Valve Oil がプリンターをアップデートしています。"
+  },
+  "tab_title": {
+    "printing": "{{pct}}% · {{title}}",
+    "paused": "一時停止中 · {{pct}}% · {{title}}"
+  },
+  "status": {
+    "offline": "オフライン",
+    "klipper_startup": "Klipper 起動中",
+    "klipper_error": "Klipper エラー",
+    "klipper_shutdown": "Klipper 停止",
+    "klipper_disconnected": "Klipper 切断",
+    "klipper_unknown": "Klipper 状態不明",
+    "klipper_state": "Klipper {{state}}",
+    "printing": "印刷中 · {{pct}}%",
+    "resuming": "再開中",
+    "box_busy": "Box ビジー",
+    "busy": "ビジー"
+  },
+  "heaters": {
+    "nozzle": "ノズル",
+    "bed": "ベッド",
+    "chamber": "チャンバー",
+    "box": "Box {{n}}",
+    "part_fan": "パーツファン",
+    "aux_fan": "補助ファン",
+    "chamber_exhaust": "チャンバー排気"
+  },
+  "save_config": {
+    "waits": "設定の保存は Klipper を再起動するため、印刷が終わるまで待機します。",
+    "confirm_title": "設定を保存して Klipper を再起動しますか？",
+    "confirm_body": "SAVE_CONFIG は Klipper の保留中の変更を printer.cfg に書き込み、Klipper を再起動します。",
+    "changed": "変更箇所: {{sections}}",
+    "button": "設定を保存"
+  },
+  "topbar": {
+    "switch_theme": "テーマを切り替え",
+    "estop": "緊急停止",
+    "estop_short": "停止",
+    "estop_title": "緊急停止：プリンターを即座に停止します。停止後は Klipper の再起動が必要です。",
+    "estop_confirm_title": "緊急停止しますか？",
+    "estop_confirm_body": "Klipper がプリンターを即座に停止します。停止後は再起動が必要です。",
+    "ssh_console": "SSH コンソール",
+    "printer_screen": "プリンター画面"
+  },
+  "warnings": {
+    "calibrate": "プリンターをキャリブレーション",
+    "support_issue": "サポート Issue を作成"
+  },
+  "klippy": {
+    "starting": "Klipper を起動しています…",
+    "stopped": "Klipper が停止しました",
+    "error": "Klipper がエラーを報告しました",
+    "not_running": "Klipper が動作していません",
+    "firmware_restart": "ファームウェア再起動",
+    "restart": "Klipper を再起動",
+    "edit_config": "設定を編集",
+    "logs": "ログ",
+    "message_all": "すべて表示",
+    "message_less": "折りたたむ"
+  },
+  "notifications": {
+    "title": "通知",
+    "title_count": "通知、{{n}}件",
+    "clear_all": "すべてクリア",
+    "none": "通知はありません",
+    "klipper_warnings": "Klipper の警告",
+    "moonraker_warnings": "Moonraker の警告",
+    "announcements": "お知らせ",
+    "more_info": "詳細情報",
+    "snooze": "スヌーズ",
+    "snooze_hour": "1時間後",
+    "snooze_day": "1日後",
+    "snooze_week": "7日後"
+  },
+  "units": {
+    "g": "{{n}} g",
+    "gb": "{{n}} GB"
+  },
+  "health": {
+    "title": "プリンターの状態",
+    "timers": "タイマー",
+    "host_cpu": "ホスト CPU",
+    "memory": "メモリ",
+    "host_temp": "ホスト温度",
+    "free_space": "空き容量",
+    "up_for": "稼働時間",
+    "mcu_load": "MCU 負荷",
+    "mcu_load_hint": "各マイコンの負荷",
+    "mainboard": "メインボード",
+    "warn": "プリンターの状態：高めの値があります",
+    "bad": "プリンターの状態：高すぎる値があります"
+  },
+  "temps": {
+    "off": "オフ"
+  },
+  "chart": {
+    "title": "温度",
+    "show": "{{name}}を表示",
+    "hide": "{{name}}を非表示",
+    "now": "現在",
+    "minutes_back": "−{{m}}分",
+    "seconds_ago": "{{s}}秒前",
+    "aria": "温度履歴"
+  },
+  "mini_console": {
+    "title": "コンソール",
+    "open": "コンソールを開く"
+  },
+  "file": {
+    "new": "新規",
+    "printed": "印刷済み",
+    "printed_times": "{{n}}回印刷",
+    "cancelled": "キャンセル",
+    "failed": "失敗",
+    "more_for": "{{name}}のその他の操作"
+  },
+  "print": {
+    "started": "{{name}}を印刷中",
+    "hold_delete": "長押しで削除",
+    "start": "印刷を開始",
+    "layers": "{{n}} mm レイヤー",
+    "modified": "{{ago}}に更新",
+    "busy": "印刷を実行中です。終了してから開始してください。",
+    "box_off": "QIDI Box がオフです。Box カードからオンにしてください。",
+    "choose_slots": "ファイル内の各フィラメントに Box のスロットを選ぶか、すべてのフィラメントに外部スプールを選んでください。同じ種類のフィラメントがロードされたスロットだけが表示され、色が最も近いスロットが割り当てられます。",
+    "unnamed": "このファイルには使用するフィラメントが記載されていないため、スライサープロジェクト内のすべてのフィラメントを表示しています。スロットを選ばなかったものは、前回割り当てたスロットのままになります。",
+    "external_spool": "外部スプール",
+    "none_of_type": "Box に {{type}} フィラメントがロードされていません。",
+    "none_matching": "Box に一致するフィラメントがロードされていません。",
+    "map_all": "すべてのフィラメントに Box のスロットか外部スプールを選んでください。",
+    "no_toolhead_filament": "ツールヘッドでフィラメントが検出されません。印刷前に外部スプールをロードしてください。",
+    "no_slots": "フィラメントがロードされた Box のスロットがありません。",
+    "options_sub": "この印刷のみに適用されます。以降の印刷やスライサーから開始した印刷では、プリンターの設定が使われます。",
+    "mesh": "ベッドメッシュ",
+    "mesh_fresh": "印刷範囲を測定",
+    "mesh_load": "{{name}}を読み込む",
+    "mesh_missing": "{{name}}を読み込む（未保存）",
+    "polar_cooler": "Polar cooler",
+    "drying": "ベッド上でフィラメントを乾燥中です。印刷するには乾燥を停止してください。"
+  },
+  "upload": {
+    "progress": "アップロード中 {{pct}}%",
+    "drop": "G-code または .gcode.3mf をドロップ",
+    "click": "またはクリックしてアップロード",
+    "uploading_other": "{{count}}個のファイルをアップロード中",
+    "title": "アップロード",
+    "cancelled": "キャンセル",
+    "failed": "失敗",
+    "cancel_named": "{{name}}をキャンセル"
+  },
+  "moonraker": {
+    "connection_closed": "接続が閉じられました",
+    "not_connected": "Moonraker に接続されていません",
+    "timed_out": "{{method}} がタイムアウトしました",
+    "misread": "送信しませんでした：Klipper が {{command}} の数値を誤って解釈するおそれがあります"
+  },
+  "probe_offset": {
+    "title": "プローブの Z オフセットがリセットされました",
+    "changed_closer": "Valve Oil はプローブの Z オフセットを QIDI の既定値 {{to}} mm に戻しました。以前は {{from}} mm だったため、今後の印刷は以前より {{shift}} mm ベッドに近くなります。",
+    "changed_farther": "Valve Oil はプローブの Z オフセットを QIDI の既定値 {{to}} mm に戻しました。以前は {{from}} mm だったため、今後の印刷は以前より {{shift}} mm ベッドから遠くなります。",
+    "from_now_on": "今後、Z オフセットは印刷の Z オフセットでのみ設定してください。この値は印刷をまたいでプリンターに保存されます。",
+    "adjust": "以前と同じように印刷するには、{{adjust}} mm 変更してください。",
+    "prints_wait": "確認するまで印刷は開始されません。",
+    "understand": "了解しました"
+  },
+  "load_failed": {
+    "title": "このページを表示できませんでした",
+    "detail": "このタブを開いた後に Valve Oil UI がアップデートされた可能性があります。続けるにはページを再読み込みしてください。",
+    "reload": "再読み込み"
+  }
+}
