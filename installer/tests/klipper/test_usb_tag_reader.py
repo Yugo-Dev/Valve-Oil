@@ -362,6 +362,12 @@ class ModuleTest(unittest.TestCase):
         self.assertIsNone(self.module.thread)
         self.assertTrue(self.module.stop.is_set())
 
+    def test_the_stop_join_out_waits_an_exchange(self):
+        """Stopping joins the thread for STOP_WAIT while it finishes the exchange it is inside, and an exchange can
+        hold a USB transfer of TIMEOUT_MS and then its whole reply window, so the join must out-wait one exchange
+        or a stopping thread looks gone while it is still finishing one."""
+        self.assertGreaterEqual(usb_tag_reader.STOP_WAIT, 2 * usb_ccid.TIMEOUT_MS / 1000)
+
     def test_a_search_failure_never_ends_the_thread(self):
         """The search is guarded: whatever it throws is logged and the thread goes on to find the reader. A thread
         that died in the search died silently, and nothing restarts it, because klippy:ready comes once per run."""

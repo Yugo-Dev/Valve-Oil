@@ -171,7 +171,29 @@ class LateReplies(FakeCcid):
     def bulk_read(self, endpoint, size, timeout_ms=1000):
         self.reads += 1
         self.clock[0] += 0.4  # each read takes time the exchange must count against
-        return struct.pack("<BIBBBBB", 0x80, 0, 0, (self.sent_seq + 1) & 0xFF, 0, 0, 0)
+        return struct.pack("<BIBBBBB", 0x81, 0, 0, (self.sent_seq + 1) & 0xFF, 0, 0, 0)
+
+
+class SlowReplies(FakeCcid):
+    """A reader that answers only after two and a half seconds, as this reader did while it was failing to
+    connect: an exchange whose window is shorter takes nothing from it, and the open fails on a reader that
+    answers."""
+
+    def __init__(self):
+        super().__init__()
+        self.clock = [100.]
+        self.ready_at = 0.
+
+    def bulk_write(self, endpoint, data, timeout_ms=1000):
+        self.ready_at = self.clock[0] + 2.5  # the answer takes 2.5 s to arrive
+        return super().bulk_write(endpoint, data, timeout_ms)
+
+    def bulk_read(self, endpoint, size, timeout_ms=1000):
+        self.clock[0] += timeout_ms / 1000.  # a read with nothing to take yet blocks its whole timeout
+        if self.clock[0] < self.ready_at:
+            raise usb_ccid.UsbError("endpoint 0x82: Connection timed out", timed_out=True)
+        reply, self.reply = self.reply, None
+        return reply
 
 
 class SysfsTest(unittest.TestCase):
@@ -278,7 +300,18 @@ class ReaderTest(unittest.TestCase):
             with self.assertRaises(usb_ccid.UsbError) as raised:
                 slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
         self.assertEqual(str(raised.exception), "no CCID reply")
-        self.assertLessEqual(fake.reads, 4)
+        self.assertLessEqual(fake.reads, int(usb_ccid.REPLY_WINDOW / 0.4) + 1)
+
+    def test_a_reply_that_takes_two_and_a_half_seconds_is_still_taken(self):
+        """This reader answered slowly on the day it failed to connect, and valve-tag's reads waited three seconds
+        for each reply on the same reader: a reply that arrives past the old one-second window must be waited for,
+        or the open fails on a reader that would work."""
+        fake = SlowReplies()
+        slot = usb_ccid.CcidSlot(fake, self.device.interfaces[0], 0)
+        with mock.patch("time.monotonic", lambda: fake.clock[0]):
+            status, data = slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
+        self.assertEqual(status & 0x03, usb_ccid.ICC_ABSENT)
+        self.assertEqual(data, b"")
 
     def test_mifare_logins_reselect_after_a_wrong_key(self):
         """A refused login halts a MIFARE Classic tag, so the next key is tried on a card powered on again."""

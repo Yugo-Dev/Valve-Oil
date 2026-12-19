@@ -29,9 +29,10 @@ import struct
 import time
 
 SYSFS_DEVICES = "/sys/bus/usb/devices"
-TIMEOUT_MS = 1000
+TIMEOUT_MS = 3000
 # One exchange waits this long past its write for the reply it wants, so a thread stopping inside the exchange is
-# free within roughly two TIMEOUT_MS, inside vo_usb_tag_reader's STOP_WAIT join.
+# free within roughly two TIMEOUT_MS, inside vo_usb_tag_reader's STOP_WAIT join. A reader that answers slowly, as
+# this one did while it failed to connect, answers within the window rather than past it.
 REPLY_WINDOW = TIMEOUT_MS / 1000
 
 
