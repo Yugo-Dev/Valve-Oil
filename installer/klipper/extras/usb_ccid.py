@@ -224,9 +224,12 @@ class UsbHandle:
 # --------------------------------------------------------------------- CCID
 PC_TO_RDR_ICC_POWER_ON, PC_TO_RDR_ICC_POWER_OFF = 0x62, 0x63
 PC_TO_RDR_GET_SLOT_STATUS, PC_TO_RDR_ESCAPE, PC_TO_RDR_XFR_BLOCK = 0x65, 0x6B, 0x6F
+# The RDR-to-PC kind each request's answer takes (DataBlock 0x80, SlotStatus 0x81, Escape 0x83), so a frame
+# answering another request is never taken for a reply.
+RDR_TO_PC_OF = {PC_TO_RDR_ICC_POWER_ON: 0x80, PC_TO_RDR_ICC_POWER_OFF: 0x81, PC_TO_RDR_GET_SLOT_STATUS: 0x81,
+                PC_TO_RDR_ESCAPE: 0x83, PC_TO_RDR_XFR_BLOCK: 0x80}
 ICC_ABSENT = 2
 REMOVAL_MISSES = 2  # slot polls with no card before a card counts as taken away
-HANDSHAKE_RETRIES = 3  # slot status rounds an open tries, jumping the bSeq past numbers the reader ignored
 PCSC_RID = b"\xa0\x00\x00\x03\x06"
 # PC/SC Part 3 card names: the SAK a card of that type answers with.
 PCSC_CARD_SAK = {0x0001: 0x08, 0x0002: 0x18, 0x0003: 0x00, 0x0026: 0x09, 0x0036: 0x08, 0x0037: 0x18,
@@ -254,18 +257,6 @@ def classify_atr(atr):
 class CcidSlot:
     """One CCID slot on a claimed interface."""
 
-    # The reader answers a bSeq it has not been sent and ignores one it has, and it holds that against the number
-    # for a long while: its tracker survives usbfs closes, so a driver that starts the count over at an open, or
-    # at every process, times out on frames the reader has seen before. The count is shared by every slot and
-    # open and never restarts; a fresh process begins it at a random number, and open() jumps it to another block
-    # of sixty-four numbers when a frame goes unanswered.
-    _seq = os.urandom(1)[0]
-
-    @classmethod
-    def jump_seq(cls):
-        """Move the count to another block of sixty-four numbers, past one the reader did not answer."""
-        cls._seq = ((cls._seq + 64) & 0xC0) | (os.urandom(1)[0] & 0x3F)
-
     def __init__(self, handle, interface, slot):
         self.handle, self.slot, self.seq = handle, slot, 0
         bulk_out, bulk_in = interface.endpoint("bulk", False), interface.endpoint("bulk", True)
@@ -281,8 +272,7 @@ class CcidSlot:
 
     def transact(self, kind, data=b""):
         """(status, data) of one CCID exchange."""
-        CcidSlot._seq = (CcidSlot._seq + 1) & 0xFF
-        self.seq = CcidSlot._seq
+        self.seq = (self.seq + 1) & 0xFF
         self.handle.bulk_write(self.out_ep, struct.pack("<BIBB", kind, len(data), self.slot, self.seq)
                                + b"\0\0\0" + bytes(data))
         deadline = time.monotonic() + REPLY_WINDOW
@@ -293,8 +283,9 @@ class CcidSlot:
             reply = self.handle.bulk_read(self.in_ep, self.read_size, int(remaining * 1000))
             if len(reply) < 10:
                 raise UsbError("short CCID reply")
-            if reply[6] != self.seq or reply[7] >> 6 == 2:
-                continue  # an earlier request's late reply, or a time extension
+            if (reply[6] != self.seq or reply[0] != RDR_TO_PC_OF[kind] or reply[7] >> 6 in (2, 3)
+                    or reply[7] & 0x03 == 0x03):
+                continue  # a late reply, a time extension, or a canned frame answering nothing the slot asked
             return reply[7], reply[10:10 + struct.unpack_from("<I", reply, 1)[0]]
         raise UsbError("no CCID reply")
 
@@ -431,15 +422,8 @@ class CcidReader:
                     self.slots.append(CcidSlot(self.handle, interface, slot))
             if not self.slots:
                 raise UsbError("no CCID interface")
-            for attempt in range(HANDSHAKE_RETRIES):
-                try:
-                    for slot in self.slots:
-                        slot.card_absent()  # a slot status answer shows the reader is ours to use
-                    break
-                except UsbError as exc:
-                    if not exc.timed_out or attempt == HANDSHAKE_RETRIES - 1:
-                        raise
-                    CcidSlot.jump_seq()  # the reader ignored that sequence; send one it hasn't seen
+            for slot in self.slots:
+                slot.card_absent()  # a slot status answer shows the reader is ours to use
         except UsbError:
             self.close()
             raise

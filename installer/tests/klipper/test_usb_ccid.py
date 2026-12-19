@@ -60,14 +60,14 @@ def add_device(root, name, vid=0x072F, pid=0x2224, devnum=5, ccid=True, product=
 class FakeCcid:
     """A CCID reader's bulk endpoints, answering from a card model (test_box_rfid's Tag): PC/SC Part 3 pseudo-APDUs
     as an ACR1552U takes them. A refused MIFARE login halts the card until it is powered on again, and a card that
-    leaves the field after LOST_AFTER APDUs stops answering."""
+    leaves the field after LOST_AFTER APDUs stops answering. It answers every well-formed frame, echoing its bSeq,
+    as this reader did across valve-tag's days of reads on it."""
 
     def __init__(self, tag=None, refuse_long_reads=False):
         self.tag, self.refuse_long_reads = tag, refuse_long_reads
         self.gone = self.busy = False
         self.powered = self.crypto = self.halted = False
         self.key, self.apdus, self.lost_after, self.reply = None, [], None, None
-        self.last_seq = {}  # slot -> the last bSeq the reader was sent; a repeat is ignored
         self.opened = self.closed = self.writes = 0
         self.sent_seq = None  # the bSeq of the last frame the reader was sent
 
@@ -90,13 +90,9 @@ class FakeCcid:
             raise usb_ccid.UsbError("endpoint 0x02: No such device", gone=True)
         kind, length, slot, seq = struct.unpack_from("<BIBB", data)
         self.sent_seq = seq
-        if seq == self.last_seq.get(slot):
-            self.reply = None  # the reader ignores a repeat of the last sequence number it was sent
-        else:
-            self.last_seq[slot] = seq
-            status, payload = self.answer(kind, bytes(data[10:10 + length]))
-            reply_kind = 0x81 if kind in (0x63, 0x65) else 0x80
-            self.reply = struct.pack("<BIBBBBB", reply_kind, len(payload), slot, seq, status, 0, 0) + payload
+        status, payload = self.answer(kind, bytes(data[10:10 + length]))
+        reply_kind = 0x81 if kind in (0x63, 0x65) else 0x80
+        self.reply = struct.pack("<BIBBBBB", reply_kind, len(payload), slot, seq, status, 0, 0) + payload
         return len(data)
 
     def bulk_read(self, endpoint, size, timeout_ms=1000):
@@ -196,6 +192,46 @@ class SlowReplies(FakeCcid):
         return reply
 
 
+class Wedged(FakeCcid):
+    """The reader as it answered while wedged on 2026-12-18, measured live on the printer: every frame got one
+    instant canned reply, ten all-zero bytes (bMessageType 0x00, bSeq 0x00), whatever was sent and whatever
+    sequence it carried, and a read with no reply pending timed out. No sequence scheme matches a canned bSeq of
+    zero, so no host-side retry connects to this reader."""
+
+    def bulk_write(self, endpoint, data, timeout_ms=1000):
+        self.writes += 1
+        self.reply = bytes(10)
+        return len(data)
+
+    def bulk_read(self, endpoint, size, timeout_ms=1000):
+        reply, self.reply = self.reply, None
+        if reply is None:
+            raise usb_ccid.UsbError("endpoint 0x82: Connection timed out", timed_out=True)
+        return reply
+
+
+class WrongKind(FakeCcid):
+    """A reader that answers a slot status with a DataBlock frame, as the wedged reader's echo answered a request
+    it was never sent: a frame that carries our bSeq but is not of the kind the request's answer takes must never
+    be acted on, since the sequence alone matched an all-zero frame in under a millisecond."""
+
+    def __init__(self):
+        super().__init__()
+        self.clock = [0.]
+
+    def bulk_write(self, endpoint, data, timeout_ms=1000):
+        self.writes += 1
+        kind, length, slot, seq = struct.unpack_from("<BIBB", data)
+        self.sent_seq = seq
+        status, payload = self.answer(kind, bytes(data[10:10 + length]))
+        self.reply = struct.pack("<BIBBBBB", 0x80, len(payload), slot, seq, status, 0, 0) + payload
+        return len(data)
+
+    def bulk_read(self, endpoint, size, timeout_ms=1000):
+        self.clock[0] += 0.5  # each canned answer takes time the exchange counts against
+        return self.reply
+
+
 class SysfsTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="usb-ccid-"))
@@ -246,35 +282,40 @@ class ReaderTest(unittest.TestCase):
         reader.finish(reader.poll(), False)
         self.assertIsNotNone(reader.poll())
 
-    def test_a_reopened_reader_gets_a_new_sequence_number(self):
-        """The reader ignores a repeat of the last sequence number it was sent, so a driver that restarts the
-        sequence at every open would time out on an open after one that sent only its probe, and on every open
-        after that."""
+    def test_every_open_probes_at_sequence_one(self):
+        """An open, a reopen, a Klipper restart, and a second process must all work the same, and none can know
+        where some shared count stands: each open starts the sequence over at one and climbs from there, as
+        valve-tag's driver did across days of reads on this reader."""
         fake = FakeCcid(Tag("ntag", bytes(range(64))))
+        probes = []
         for _ in range(3):
             reader = usb_ccid.CcidReader(self.device, fake)
             reader.open()
+            probes.append(fake.sent_seq)  # the open's probe is the only frame sent so far
             reader.close()
-        reader = usb_ccid.CcidReader(self.device, fake)
-        reader.open()
-        self.assertIsNotNone(reader.poll())
-        reader.close()
+        self.assertEqual(probes, [1, 1, 1])
 
-    def test_a_fresh_process_landing_on_a_held_sequence_recovers_within_the_open(self):
-        """A restart of this driver can begin its sequence on a number the reader holds against, since the
-        reader's tracker survives closes and process restarts, and the open must not give up on the reader: the
-        count jumps past the held number and the handshake runs again within the same open."""
-        fake = FakeCcid(Tag("ntag", bytes(range(64))))
-        first = usb_ccid.CcidReader(self.device, fake)
-        first.open()
-        self.assertIsNotNone(first.poll())
-        first.close()
-        usb_ccid.CcidSlot._seq = (fake.last_seq[0] - 1) & 0xFF  # where a fresh process would land on it
-        reader = usb_ccid.CcidReader(self.device, fake)
-        reader.open()
-        self.assertIsNotNone(reader.poll())
-        self.assertEqual(fake.opened, 2)  # the retry stayed inside the open, with no close and no reopen
-        reader.close()
+    def test_a_wedged_reader_fails_one_open_on_one_probe(self):
+        """The wedged reader answers nothing that matches what it was sent, so the open must fail on its first
+        probe and tear the handle down, leaving retries to the search: probing again on the same open cannot
+        connect to a canned reply, and it only stretches every failed open."""
+        fake = Wedged()
+        with self.assertRaises(usb_ccid.UsbError) as raised:
+            usb_ccid.CcidReader(self.device, fake).open()
+        self.assertTrue(raised.exception.timed_out)
+        self.assertEqual(fake.writes, 1)
+        self.assertEqual(fake.closed, 1)
+
+    def test_a_frame_answering_another_request_is_not_taken_for_ours(self):
+        """The sequence alone is not proof that a frame is a reply: the same bSeq rode on the wedged reader's
+        canned answer to a request nobody sent, so a reply must be of the kind the request's answer takes before
+        it is acted on."""
+        fake = WrongKind()
+        slot = usb_ccid.CcidSlot(fake, self.device.interfaces[0], 0)
+        with mock.patch("time.monotonic", lambda: fake.clock[0]):
+            with self.assertRaises(usb_ccid.UsbError) as raised:
+                slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
+        self.assertEqual(str(raised.exception), "no CCID reply")
 
     def test_a_gone_reader_is_not_retried_inside_the_open(self):
         """A reader that answers nothing because it is gone fails the open at once, so the search sees the unplug
