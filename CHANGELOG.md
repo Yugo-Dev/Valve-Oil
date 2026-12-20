@@ -3,6 +3,7 @@
 ## 26.12.19.1
 - On the QIDI Q2 and Q2C, Valve Oil UI now shows the mainboard's temperature, as on the Max 4 and Plus 5. Their mainboards use the same GD32F425 chip, and Klipper's own mainboard sensor stops Klipper on it, so Valve Oil reads it with the chip's datasheet curve.
 - Valve Oil UI's **Settings → Touchscreen** now lets you change the VO screen's brightness, sleep, and screensaver on a printer where none of them had been changed before. They stayed greyed out until one was changed on the VO screen itself. A printer's accent color and icon now load on such a printer too.
+- The USB tag reader now connects on stock printers, where it never became ready, and keeps working after Klipper restarts or the reader is plugged back in. With Spoolman, a tag read on it now gives the external spool the tag's spool too. Before, only the filament and color were set. A spool whose `card_uids` extra lists the tag's UID, as tools that write OpenSpool tags record it, counts as the tag's spool. If the reader was plugged in during the update, unplug it and plug it in again once.
 
 ## 26.12.18.1
 - Valve Oil UI and the VO screen are now in Simplified Chinese too. Pick **简体中文** in Valve Oil UI's **Settings → General → Language** or the VO screen's **Settings → Screen → Language**.
