@@ -520,7 +520,7 @@ pub fn japanese(source: &str) -> &str {
         "Screensaver" => "スクリーンセーバー",
         "Screw" => "ねじ",
         "Set" => "設定",
-        "Set every printer heater target to 0°C first." => "先にプリンターのヒーターの目標をすべて 0° にしてください。",
+        "Set every printer heater target to 0°C first." => "先にプリンターのヒーターの目標をすべて 0 °C にしてください。",
         "Set from the spool’s tag" => "スプールのタグから設定",
         "Settings" => "設定",
         "Shakes the toolhead along X and then Y, measures how the printer resonates, and saves the input shaper that cancels it. Takes about 5 minutes." => "ツールヘッドを X、続いて Y 方向に加振してプリンターの共振を測定し、それを打ち消すインプットシェーパーを保存します。約5分かかります。",

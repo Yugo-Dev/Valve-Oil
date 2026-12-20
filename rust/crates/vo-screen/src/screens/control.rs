@@ -1150,7 +1150,7 @@ fn draw_extruder(ui: &mut Ui<Action>, s: &State, view: &ControlView, r: Rect) {
                 format!("加热至 {} °C", heaters::js_round(control::min_extrude_temp(p)))
             }
             crate::data::i18n::Language::Japanese => {
-                format!("{}° まで加熱", heaters::js_round(control::min_extrude_temp(p)))
+                format!("{} °C まで加熱", heaters::js_round(control::min_extrude_temp(p)))
             }
         };
         let style = TextStyle::new(14.0, SEMIBOLD);

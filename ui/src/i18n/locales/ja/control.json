@@ -56,7 +56,7 @@
     "extrude_speed": "押し出し速度",
     "retract": "リトラクト",
     "extrude": "押し出し",
-    "too_cold": "エクストルーダーは無効です。min_extrude_temp（{{min}}°）未満です。ノズルは {{temp}}° です。",
+    "too_cold": "エクストルーダーは無効です。min_extrude_temp（{{min}} °C）未満です。ノズルは {{temp}} °C です。",
     "detail_setup": "エクストルーダーは <b>{{fil}} mm</b> のフィラメントと <b>{{noz}} mm</b> のノズルに設定されています。",
     "detail_flow": "<b>{{speed}} mm/s</b> で押し出すと、エクストルーダーの吐出量は約 <b>{{flow}} mm³/s</b> になります。",
     "detail_length": "フィラメント {{length}} mm をフロー {{factor}}% で押し出すと、約 <b>{{extruded}} mm</b> の押し出しになります。",
@@ -117,11 +117,11 @@
     "actions": "{{name}}の操作",
     "turn_off": "オフにする",
     "box_locked": "この Box にロードされたフィラメントは加熱できません。",
-    "target_positive": "0° より大きい目標温度を入力してください。",
+    "target_positive": "0 °C より大きい目標温度を入力してください。",
     "breakpoints_error": "0 より大きい数値を入力するか、空欄のままにしてください。",
     "calibrate_title": "{{name}} の {{kind}} キャリブレーション",
     "calibrate": "キャリブレーション",
-    "target_temperature": "目標温度 (°)",
+    "target_temperature": "目標温度 (°C)",
     "fan_breakpoints": "ファンのブレークポイント",
     "calibrate_note": "{{command}} を実行して{{name}}を加熱します。数分かかります。普段印刷する温度に近い目標温度を使ってください。SAVE_CONFIG で結果を保存し、Klipper を再起動します。",
     "calibrate_locked": "印刷中はキャリブレーションを開始できません。",
@@ -133,8 +133,8 @@
   "heaters": {
     "enter_number": "数値を入力してください。",
     "locked": "ロードされているフィラメントでは、このヒーターをオンにできません。",
-    "at_least": "0 または {{min}}° 以上を入力してください。",
-    "at_most": "0 または {{max}}° 以下を入力してください。"
+    "at_least": "0 または {{min}} °C 以上を入力してください。",
+    "at_most": "0 または {{max}} °C 以下を入力してください。"
   },
   "target_stepper": {
     "target": "{{name}} の目標"

@@ -306,7 +306,7 @@ fn step_text(p: &Printer, t: &Task, language: crate::data::i18n::Language, targe
             }
             crate::data::i18n::Language::Japanese => {
                 let body = match target {
-                    Some(temp) => format!("ノズルを {temp}° に加熱"),
+                    Some(temp) => format!("ノズルを {temp} °C に加熱"),
                     None => "ノズルを加熱".to_string(),
                 };
                 if external {
@@ -1015,7 +1015,7 @@ pub fn details(b: &BoxModel, slot: &Slot, language: crate::data::i18n::Language)
             crate::data::i18n::Language::English => format!("Nozzle {min}–{max} °C"),
             crate::data::i18n::Language::Russian => format!("Сопло {min}–{max} °C"),
             crate::data::i18n::Language::Chinese => format!("喷嘴 {min}–{max} °C"),
-            crate::data::i18n::Language::Japanese => format!("ノズル {min}–{max}°"),
+            crate::data::i18n::Language::Japanese => format!("ノズル {min}–{max} °C"),
         });
     }
     if let (true, Some(t)) = (slot.present, slot.box_max_temp.filter(|t| *t > 0.0)) {
@@ -1024,7 +1024,7 @@ pub fn details(b: &BoxModel, slot: &Slot, language: crate::data::i18n::Language)
             crate::data::i18n::Language::English => format!("Heat up to {t} °C"),
             crate::data::i18n::Language::Russian => format!("Нагрев до {t} °C"),
             crate::data::i18n::Language::Chinese => format!("加热到 {t} °C"),
-            crate::data::i18n::Language::Japanese => format!("最大 {t}° まで加熱"),
+            crate::data::i18n::Language::Japanese => format!("最大 {t} °C まで加熱"),
         });
     }
     if slot.reading {
