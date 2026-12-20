@@ -66,9 +66,11 @@ fn button(frame: &Frame<Action>, label: &str, renderer: &Renderer) -> Rect {
 #[test]
 fn full_calibration_actions_fit_in_every_language() {
     let renderer = Renderer::new();
-    for (name, action) in
-        [("calibration-ru", "Calibrate input shaper"), ("calibration-interrupted-ru", "I checked the saved mesh")]
-    {
+    for (name, action) in [
+        ("calibration-ru", "Calibrate input shaper"),
+        ("calibration-interrupted-ru", "I checked the saved mesh"),
+        ("calibration-chopper-ru", "Run chopper tuning"),
+    ] {
         for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
             let (mut state, view) = fixture::load(&path(name)).expect("fixture");
             state.system.prefs.language = language;
@@ -307,6 +309,29 @@ fn resume_confirm_shows_the_whole_safety_check_inside_its_card() {
         let inner = Rect::new(200.0, 0.0, 400.0, back.y);
         check_content(&lines, inner, &renderer, 0.0);
         button(&frame, i18n::text(language, "Resume print"), &renderer);
+    }
+}
+
+#[test]
+fn chopper_tuning_shows_its_motor_stage_and_progress_in_every_language() {
+    let renderer = Renderer::new();
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
+        let (mut state, view) = fixture::load(&path("calibration-chopper-running")).expect("fixture");
+        state.system.prefs.language = language;
+        let look = Look::new(&state.identity);
+        let frame = screens::build(&state, &look, &view, &renderer.fonts, None);
+        let line = format!("stepper_x · {} · 48 / 260", i18n::text(language, "Searching"));
+        let item = frame
+            .items
+            .iter()
+            .find(|item| matches!(&item.step, Step::Text { text, .. } if *text == line))
+            .unwrap_or_else(|| panic!("{line:?} missing"));
+        check_content(std::slice::from_ref(item), screens::frame::CONTENT, &renderer, 0.0);
+        let title = format!("2. {} · {}", i18n::text(language, "Chopper tuning"), i18n::text(language, "Optional"));
+        assert!(
+            frame.items.iter().any(|item| matches!(&item.step, Step::Text { text, .. } if *text == title)),
+            "{title:?}"
+        );
     }
 }
 

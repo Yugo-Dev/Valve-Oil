@@ -30,6 +30,9 @@ from .klipper_cfg import AUTOSAVE_HEADER
 KLIPPER_HEADER = ("\n" + AUTOSAVE_HEADER + "\n#*# DO NOT EDIT THIS BLOCK OR BELOW. The contents are auto-generated.\n"
                   "#*#\n")
 PROFILE_SECTIONS = ("bed_mesh", "skew_correction")
+# The X/Y chopper registers vo_chopper_tuning saves to the SAVE_CONFIG block, by driver section and option.
+CHOPPER_SECTION = re.compile(r"tmc\w+\s+stepper_[xy]$", re.IGNORECASE)
+CHOPPER_OPTIONS = frozenset({"driver_tbl", "driver_toff", "driver_hstrt", "driver_hend", "driver_tpfd"})
 SECTION_LINE = re.compile(r"^\[(?P<name>[^\]]+)\]")
 # Klipper's _strip_duplicates: what a body line's comment and option name are.
 COMMENT = re.compile(r"[#;].*$")
@@ -106,6 +109,45 @@ def restore(config_root: Path, captured: dict, *, protected: set[tuple[str, str]
     result.saved_variables = _restore_saved_variables(config_root / "saved_variables.cfg",
                                                       captured.get("saved_variables"))
     return result
+
+
+def without_chopper_registers(text: str) -> str:
+    """printer.cfg's text without the X/Y chopper registers in its SAVE_CONFIG block, which uninstall takes out. Without
+    vo_chopper_tuning nothing puts the stock registers in place for the sensorless home, so the drivers go back to the
+    stock ones they homed on before. The rest of the block stays, and a driver section left empty goes. Text with no
+    such registers, or a block Klipper couldn't read, comes back as it is."""
+    position = text.find(AUTOSAVE_HEADER)
+    if position < 0:
+        return text
+    try:
+        sections = _sections(_block_contents(text))
+    except ValueError:
+        return text
+    kept: dict[str, dict[str, list[str]]] = {}
+    changed = False
+    for name, options in sections.items():
+        if CHOPPER_SECTION.match(name):
+            left = {option: lines for option, lines in options.items() if option not in CHOPPER_OPTIONS}
+            changed = changed or len(left) != len(options)
+            if not left:
+                continue
+            options = left
+        kept[name] = options
+    if not changed:
+        return text
+    body = text[:position]
+    newline = "\r\n" if "\r\n" in body else "\n"
+    body = body.rstrip()
+    if not kept:
+        return body + newline
+    block = []
+    for name, options in kept.items():
+        block.append(f"[{name}]")
+        for lines in options.values():
+            block.extend(lines)
+        block.append("")
+    block.pop()  # Klipper ends the block with its last option, not with an empty `#*#` line
+    return newline.join([body, *KLIPPER_HEADER.rstrip().split("\n"), *(("#*# " + line).strip() for line in block), ""])
 
 
 def _block_contents(text: str) -> list[str]:

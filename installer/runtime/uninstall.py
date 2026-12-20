@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 from .addons_cli import maybe_remove_addons
-from . import boot_logo, box_config, camera, filament_database, filament_library, klipper_cfg, klipper_tree, messages, patches, touchscreen
+from . import boot_logo, box_config, camera, filament_database, filament_library, klipper_cfg, klipper_tree, messages, patches, saved_calibration, touchscreen
 from .legacy_manual_install import install_started_path
 from .auto_update import (
     auto_updates_configured,
@@ -483,6 +483,7 @@ def _execute_uninstall(
     try:
         touched_files = {*state_paths(state_path), include_line_path, saved_variable_verify_marker_path(paths)}
         touched_files.update(paths.printer_data_root / entry.file for entry in state.patch_ledger)
+        touched_files.update(change.path for change in plan.file_changes)
         for path in touched_files:
             journal.track_file(path)
         for entry in state.source_patches:
@@ -1035,6 +1036,14 @@ def _build_uninstall_file_changes(
     if path.exists():
         text = file_plan.text(path)
         new_text = remove_active_line(text, include_line.line)
+        if new_text != text:
+            file_plan.replace_text(path, new_text)
+    # Chopper tuning's X/Y registers leave printer.cfg's SAVE_CONFIG block with its module, which homed X/Y on the
+    # stock registers.
+    path = paths.printer_data_root / "config/printer.cfg"
+    if path.exists():
+        text = file_plan.text(path)
+        new_text = saved_calibration.without_chopper_registers(text)
         if new_text != text:
             file_plan.replace_text(path, new_text)
     return file_plan.changes()

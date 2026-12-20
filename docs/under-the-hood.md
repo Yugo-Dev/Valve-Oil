@@ -95,6 +95,7 @@ The services listen only on the printer itself, and Moonraker checks every reque
 | `/usr/local/lib/vo-addons/zerotier/load-attempt` | Only on a Q2 with the [ZeroTier](addons.md#zerotier) add-on: the boot that last loaded the `tun` driver, until ZeroTier comes online on a network. While it names an earlier boot, ZeroTier isn't started; delete it as root to try again. |
 | `~/printer_data/config/vo_bed_soak/` | [Bed soak test](tools.md#bed-soak-test) runs. Uninstall keeps them. |
 | `~/printer_data/config/vo_shaketune/` | [Shake&Tune](tools.md#shaketune) results. Uninstall keeps them. |
+| `~/printer_data/config/vo_chopper_tuning/` | [Chopper tuning](tools.md#chopper-tuning)'s previous and default settings and its reports. Uninstall keeps them. |
 | `~/printer_data/config/vo_phase_correction/` | [Phase correction](tools.md#phase-correction)'s profile and reports. Uninstall keeps them. |
 | `~/.cache/valve-oil/phase-correction/` | Working files of a running phase correction measurement, removed when it ends. |
 | `~/printer_data/.vo_qidi_update_folder/` | A copy of QIDI's update folder files for the printer's QIDI firmware, which puts them back after QIDI's Offline Update empties `/home/qidi/update`. See [QIDI's update folder is empty](troubleshooting.md#qidis-update-folder-is-empty). Uninstall removes it. |

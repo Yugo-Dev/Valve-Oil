@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Download, Lightbulb, Play, RotateCcw, ScanLine, Square, Trash2, Waves } from 'lucide-react'
 import { Loading, Spinner, Toggle, confirm, Notice, confirmDelete } from '../../ui'
 import { attempt } from '../../toast'
-import { client, useObject, usePrinter } from '../../../state/printer'
+import { client, useObject } from '../../../state/printer'
 import { useHomedAxes } from '../../control/common'
 import { useFolder } from '../tune-dirs'
 import { PathCache } from './results'
@@ -13,6 +13,7 @@ import { confirmedMove, usePrinterFlags } from '../common'
 import { fmtDateTime } from '../bed-soak-format'
 import { ResultRow } from './ResultScreen'
 import { MovesBody } from './Inspector'
+import { areaWords, useCalibrationArea } from './area'
 import { PhaseReportView } from '../PhaseReport'
 import { HowItWorks } from '../PhaseHowItWorks'
 import { fmtPct, fmtSpeed, fmtUm, seqColor } from '../PhaseCharts'
@@ -71,15 +72,6 @@ function whyMotor(why: string | null) {
   if (!why) return t('tune.phase.motor_why.off')
   const key = why.replace(/ /g, '_')
   return ['not_calibrated', 'setup_changed', 'no_angle', 'steps_lost', 'off'].includes(key) ? t(`tune.phase.motor_why.${key}` as MessageKey) : why
-}
-
-/** The calibration centre and area from [vo_phase_correction], for the confirmation. */
-function useArea() {
-  const s = (usePrinter((st) => st.settings.vo_phase_correction) ?? {}) as Record<string, unknown>
-  const nums = (v: unknown) => (Array.isArray(v) ? v.map(Number) : typeof v === 'string' ? v.split(/[\s,]+/).filter(Boolean).map(Number) : []).filter(Number.isFinite)
-  const center = nums(s.calibration_center)
-  const area = nums(s.calibration_area)
-  return { center: center.length >= 2 ? center : null, area: area.length >= 4 ? area : null }
 }
 
 type Loaded = { path: string; report: PhaseReport | null; error: string | null }
@@ -246,13 +238,9 @@ function Unavailable({ status }: { status: PhaseStatus }) {
 function Controls({ status, busy, profile, hasPrevious, onHow }: { status: PhaseStatus; busy: boolean; profile: Profile | null; hasPrevious: boolean; onHow: () => void }) {
   const { homed } = usePrinterFlags()
   const homedAxes = useHomedAxes()
-  const area = useArea()
+  const { center, where } = areaWords(useCalibrationArea())
   const calibrated = status.motors.some((m) => m.why !== 'not calibrated') && !!profile?.motors.some((m) => hasTables(m.tables))
   const homesFirst = (text: string) => (homed ? text : t('tune.phase.homes_first', { moves: text }))
-  const where = area.area
-    ? t('tune.phase.moves_area', { x0: area.area[0], y0: area.area[1], x1: area.area[2], y1: area.area[3] })
-    : t('tune.phase.moves_no_area')
-  const center = area.center ? t('tune.phase.moves_center', { x: area.center[0], y: area.center[1] }) : t('tune.phase.moves_center_bed')
   const run = async (title: string, moves: string, after: string, label: string, command: string) => {
     const script = await confirmedMove(
       confirm({

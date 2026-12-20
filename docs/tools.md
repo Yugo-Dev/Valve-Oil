@@ -183,9 +183,37 @@ The live view is off during a print, paused or running, and stops when one start
 
 If you installed Shake&Tune yourself, the installer removes it and says so. That covers its folder, its link in QIDI's Klipper, its entry in Moonraker's update manager, its links and `[include]` lines in the config folder, and your `[shaketune]` section. Your earlier results in `config/ShakeTune_results/` stay. Uninstalling Valve Oil doesn't put Shake&Tune back.
 
+## Chopper tuning
+
+A motor's driver holds the current in each coil by switching it on and off many thousand times a second. Five driver settings (`TBL`, `TOFF`, `HSTRT`, `HEND`, and `TPFD`) shape that switching, and they change how much the motor shakes, how much torque it has, and how it sounds. QIDI leaves them at the driver's defaults, which suit no motor in particular. Chopper tuning tries settings on each X and Y motor at the speed where it shakes most, measures the toolhead's vibration with the accelerometer, and keeps the quietest settings that beat the ones you have.
+
+It runs on the Plus 5, the Q2, and the Q2C, whose X and Y motors have TMC2240 drivers. The Max 4's closed-loop motors and the Smart 5's motors have no settings it can change, so their Tune → Motion has no Chopper tuning, and the commands say why they can't run. It also refuses while [TMC autotune](klipper.md#modules-you-added-to-klipper) sets the same settings for X or Y.
+
+Run it from **Chopper tuning** in the list on Valve Oil UI's Tune → Motion screen, or from the console:
+
+| Command | What it does | Takes about |
+|---|---|---|
+| `VO_CHOPPER_TUNING_CALIBRATE [STEPPER=]` | Finds each motor's loudest speed, tries settings there, and saves the winner when it shakes less than your settings every time in both directions. | up to 25 minutes per motor |
+| `VO_CHOPPER_TUNING_VERIFY [STEPPER=]` | Measures the saved and the previous settings in turns and reports whether the saved ones shake less. It changes nothing. | 5 minutes |
+| `VO_CHOPPER_TUNING_RESTORE [STOCK=1]` | Goes back to the settings before the last save, or with `STOCK=1` to the driver's defaults. | |
+| `VO_CHOPPER_TUNING_STOP` | Stops tuning or verification after the current stroke. **Stop** in Tune → Motion does the same. | |
+| `VO_CHOPPER_TUNING_STATUS` | Says whether each motor is on its default, tuned, or kept settings. | |
+
+Home the printer first, from the console. The card homes it for you. The strokes run along each motor's diagonal through the bed centre, in the same area as [phase correction](#phase-correction), so clear the whole bed. Both commands are refused during a print. Tuning stops if a driver runs hot, and says which one.
+
+**What it saves.** The new settings go into the drivers at once and into `printer.cfg`'s saved settings, without restarting Klipper. When tuning finds nothing better for a motor, or finds no clear loud speed, the motor keeps its settings and the report says why. Homing still runs on the driver's defaults, so X and Y home as they did before tuning.
+
+**Run phase correction again after a save.** Phase correction is measured with the driver settings in place, so a motor with new settings shows as setup changed and isn't corrected until you calibrate it again. In Full calibration, chopper tuning is optional, and after a save phase correction asks to be calibrated again before the bed mesh.
+
+**Listen after tuning.** Settings that switch slowly can whine. Tuning prefers settings above about 30 kHz but can still choose a slower one that shakes much less. If the motors whine afterwards, run `VO_CHOPPER_TUNING_RESTORE`.
+
+**Results** are in `config/vo_chopper_tuning/`. `registers.json` holds the previous and default settings, and the newest 10 tuning and verification reports are kept. A QIDI firmware update keeps them. Uninstall leaves the reports and takes the saved settings out of `printer.cfg`, so the drivers go back to their defaults.
+
+**What's different from installing chopper-autotune yourself.** This is [chopper-autotune](https://github.com/anton-vinogradov/chopper-autotune)'s method, built into Valve Oil. The strokes move the toolhead with both motors on, so the printer stays homed and never homes on settings being tried. A second loud speed found in the scan is checked in the same run instead of a separate verify. It doesn't tune the run current, the extruder, or belts.
+
 ## Phase correction
 
-A stepper motor doesn't turn perfectly evenly. Within every 4 full steps (0.78 mm of belt on these printers) it runs a little ahead and a little behind, the same way each time. The toolhead picks that up as vibration at the motor's own frequencies, one cause of fine vertical lines on walls. Phase correction measures each X and Y motor's ripple with the toolhead accelerometer, then lands each step a few microseconds earlier or later to cancel it. Nothing is flashed, and the motors' current and drivers stay as they are.
+A stepper motor doesn't turn perfectly evenly. Within every 4 full steps (0.78 mm of belt on these printers) it runs a little ahead and a little behind, the same way each time. The toolhead picks that up as vibration at the motor's own frequencies, one cause of fine vertical lines on walls. Phase correction measures each X and Y motor's ripple with the toolhead accelerometer, then lands each step a few microseconds earlier or later to cancel it. Nothing is flashed, and the motors' current and drivers stay as they are. On the Plus 5, the Q2, and the Q2C, run [chopper tuning](#chopper-tuning) first, since phase correction is measured with the drivers' settings in place.
 
 It runs on [Valve Oil's Klipper](klipper.md) on the Plus 5, the Max 4, and the Q2. The Smart 5's motors have no driver it can use, so its Tune → Motion has no Phase correction, and the commands say why they can't run. On the Plus 5, with the correction on, motor vibration measured 89% lower on X and 83% lower on Y, and all toolhead vibration above 20 Hz 59% and 46% lower. In a test tower, walls printed at 40 mm/s came out clearly smoother with it on. At 80 mm/s and faster the difference was small.
 
