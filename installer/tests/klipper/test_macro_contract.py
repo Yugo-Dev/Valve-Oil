@@ -545,7 +545,7 @@ class MacroContractTests(unittest.TestCase):
             with self.subTest(printer=printer):
                 self.assertEqual((PRINTER_MACRO_ROOT / printer / "stock_compat.cfg").exists(), printer == "q2")
                 self.assertLessEqual({name for name in names if name.startswith("tmc")}, stock)
-                self.assertEqual(mainboard_sensor <= names, printer not in ("smart5", "q2"))
+                self.assertEqual(mainboard_sensor <= names, printer != "smart5")
                 self.assertEqual(max4_only <= names, printer == "max4")
 
     def test_open_loop_printers_home_sensorless_without_closed_loop_commands(self):

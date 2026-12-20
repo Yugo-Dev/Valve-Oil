@@ -272,7 +272,7 @@ def printer_macro_sections(manifest, printer) -> set[str]:
     """The config sections of `printer`'s macro folder that every printer's folder must define. Driver sections are
     left out: they add options to the printer's own stock driver sections, which differ by printer. So are bed screw
     positions, which only printers with measured screws have, the mainboard temperature sensor, which only the
-    GD32F425 mainboards whose firmware has been checked have (not the Smart 5's or the Q2's), the Max 4's hotend fan
+    GD32F425 mainboards whose firmware has been checked have (not the Smart 5's), the Max 4's hotend fan
     pin and mainboard fan speed settings ([vo_max4_fans]), and the compatibility file's sections."""
     _, printer_source = manifest.managed_tree_sources(printer.firmware[0])
     sections = {
