@@ -99,7 +99,7 @@ class FakeCcid:
         if self.gone:
             raise usb_ccid.UsbError("endpoint 0x82: No such device", gone=True)
         if self.reply is None:
-            raise usb_ccid.UsbError("endpoint 0x82: Connection timed out", timed_out=True)
+            raise usb_ccid.UsbTimeout("endpoint 0x82: Connection timed out")
         reply, self.reply = self.reply, None
         return reply
 
@@ -156,17 +156,17 @@ class FakeCcid:
 
 
 class LateReplies(FakeCcid):
-    """A reader whose every reply is to some earlier request and takes its time arriving: an exchange that never
-    bounds its wait would sit in late replies far past the reader thread's stop join."""
+    """A reader whose replies are to some earlier request and stop arriving after two: an exchange skips them,
+    and once the reader has nothing else its next read times the exchange out."""
 
     def __init__(self):
         super().__init__()
         self.reads = 0
-        self.clock = [100.]
 
     def bulk_read(self, endpoint, size, timeout_ms=1000):
         self.reads += 1
-        self.clock[0] += 0.4  # each read takes time the exchange must count against
+        if self.reads > 2:
+            raise usb_ccid.UsbTimeout("endpoint 0x82: Connection timed out")
         return struct.pack("<BIBBBBB", 0x81, 0, 0, (self.sent_seq + 1) & 0xFF, 0, 0, 0)
 
 
@@ -187,7 +187,7 @@ class SlowReplies(FakeCcid):
     def bulk_read(self, endpoint, size, timeout_ms=1000):
         self.clock[0] += timeout_ms / 1000.  # a read with nothing to take yet blocks its whole timeout
         if self.clock[0] < self.ready_at:
-            raise usb_ccid.UsbError("endpoint 0x82: Connection timed out", timed_out=True)
+            raise usb_ccid.UsbTimeout("endpoint 0x82: Connection timed out")
         reply, self.reply = self.reply, None
         return reply
 
@@ -206,7 +206,7 @@ class Wedged(FakeCcid):
     def bulk_read(self, endpoint, size, timeout_ms=1000):
         reply, self.reply = self.reply, None
         if reply is None:
-            raise usb_ccid.UsbError("endpoint 0x82: Connection timed out", timed_out=True)
+            raise usb_ccid.UsbTimeout("endpoint 0x82: Connection timed out")
         return reply
 
 
@@ -217,7 +217,7 @@ class WrongKind(FakeCcid):
 
     def __init__(self):
         super().__init__()
-        self.clock = [0.]
+        self.reads = 0
 
     def bulk_write(self, endpoint, data, timeout_ms=1000):
         self.writes += 1
@@ -228,7 +228,9 @@ class WrongKind(FakeCcid):
         return len(data)
 
     def bulk_read(self, endpoint, size, timeout_ms=1000):
-        self.clock[0] += 0.5  # each canned answer takes time the exchange counts against
+        self.reads += 1
+        if self.reads > 2:
+            raise usb_ccid.UsbTimeout("endpoint 0x82: Connection timed out")
         return self.reply
 
 
@@ -302,7 +304,7 @@ class ReaderTest(unittest.TestCase):
         fake = Wedged()
         with self.assertRaises(usb_ccid.UsbError) as raised:
             usb_ccid.CcidReader(self.device, fake).open()
-        self.assertTrue(raised.exception.timed_out)
+        self.assertIsInstance(raised.exception, usb_ccid.UsbTimeout)
         self.assertEqual(fake.writes, 1)
         self.assertEqual(fake.closed, 1)
 
@@ -312,10 +314,9 @@ class ReaderTest(unittest.TestCase):
         it is acted on."""
         fake = WrongKind()
         slot = usb_ccid.CcidSlot(fake, self.device.interfaces[0], 0)
-        with mock.patch("time.monotonic", lambda: fake.clock[0]):
-            with self.assertRaises(usb_ccid.UsbError) as raised:
-                slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
-        self.assertEqual(str(raised.exception), "no CCID reply")
+        with self.assertRaises(usb_ccid.UsbTimeout):
+            slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
+        self.assertEqual(fake.reads, 3)  # both wrong-kind frames were skipped before the silence
 
     def test_a_gone_reader_is_not_retried_inside_the_open(self):
         """A reader that answers nothing because it is gone fails the open at once, so the search sees the unplug
@@ -332,16 +333,14 @@ class ReaderTest(unittest.TestCase):
         self.assertTrue(raised.exception.gone)
         self.assertEqual(fake.writes, 1)
 
-    def test_a_transact_stops_waiting_for_late_replies(self):
-        """One exchange must not wait on late replies past a bounded window: a thread stopping inside the exchange
-        can only be joined for so long."""
+    def test_a_transact_skips_late_replies_and_fails_when_the_reader_goes_silent(self):
+        """A reply to an earlier, timed-out request arrives late; the exchange skips it, and once the reader has
+        nothing more to send the exchange fails, which hands the thread back to its stop join."""
         fake = LateReplies()
         slot = usb_ccid.CcidSlot(fake, self.device.interfaces[0], 0)
-        with mock.patch("time.monotonic", lambda: fake.clock[0]):
-            with self.assertRaises(usb_ccid.UsbError) as raised:
-                slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
-        self.assertEqual(str(raised.exception), "no CCID reply")
-        self.assertLessEqual(fake.reads, int(usb_ccid.REPLY_WINDOW / 0.4) + 1)
+        with self.assertRaises(usb_ccid.UsbTimeout):
+            slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
+        self.assertEqual(fake.reads, 3)  # both late replies were skipped before the silence
 
     def test_a_reply_that_takes_two_and_a_half_seconds_is_still_taken(self):
         """This reader answered slowly on the day it failed to connect, and valve-tag's reads waited three seconds
@@ -349,8 +348,7 @@ class ReaderTest(unittest.TestCase):
         or the open fails on a reader that would work."""
         fake = SlowReplies()
         slot = usb_ccid.CcidSlot(fake, self.device.interfaces[0], 0)
-        with mock.patch("time.monotonic", lambda: fake.clock[0]):
-            status, data = slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
+        _, status, _, data = slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
         self.assertEqual(status & 0x03, usb_ccid.ICC_ABSENT)
         self.assertEqual(data, b"")
 

@@ -15,9 +15,15 @@
 # underneath, can't recover a MIFARE Classic tag halted by a wrong key that
 # way, so its MIFARE reads go through the PN532 directly.
 #
+# Each slot keeps its own CCID sequence, and an exchange reads until the
+# reply matching its request arrives or a transfer runs out of TIMEOUT_MS,
+# so a late answer to an earlier request never ends one. An ACR1552U whose
+# firmware has wedged answers every frame with an all-zero canned frame; a
+# slot status of that shape is treated as no answer at all, so the card on
+# the reader is read again at the next real status.
+#
 # Nothing here imports Klipper. vo_usb_tag_reader runs it on a thread of its
-# own; each call blocks on a USB transfer of at most TIMEOUT_MS, and one
-# exchange gives up on a reply after REPLY_WINDOW.
+# own; each call blocks on a USB transfer of at most TIMEOUT_MS.
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
 import contextlib
@@ -26,29 +32,29 @@ import errno
 import fcntl
 import os
 import struct
-import time
 
 SYSFS_DEVICES = "/sys/bus/usb/devices"
 TIMEOUT_MS = 3000
-# One exchange waits this long past its write for the reply it wants, so a thread stopping inside the exchange is
-# free within roughly two TIMEOUT_MS, inside vo_usb_tag_reader's STOP_WAIT join. A reader that answers slowly, as
-# this one did while it failed to connect, answers within the window rather than past it.
-REPLY_WINDOW = TIMEOUT_MS / 1000
 
 
 class UsbError(IOError):
-    """A USB transfer or the device failed; GONE when the device was unplugged, TIMED_OUT when an answer ran out
-    of time."""
+    """A USB transfer or the device failed; GONE when the device was unplugged."""
 
-    def __init__(self, message, gone=False, timed_out=False):
+    def __init__(self, message, gone=False):
         IOError.__init__(self, message)
         self.gone = gone
-        self.timed_out = timed_out
+
+
+class UsbTimeout(UsbError):
+    """A transfer's answer ran out of time."""
 
 
 # usbfs ioctls, encoded as on ARM and x86 (direction << 30 | size << 16 | 'U' << 8 | number).
+_IOC_NONE, _IOC_READ, _IOC_WRITE, _IOC_SIZEBITS = 0, 2, 1, 14
+
+
 def _ioc(direction, number, size):
-    return (direction << 30) | (size << 16) | (ord("U") << 8) | number
+    return (direction << (16 + _IOC_SIZEBITS)) | (size << 16) | (ord("U") << 8) | number
 
 
 class _BulkTransfer(ctypes.Structure):
@@ -60,14 +66,18 @@ class _IoctlRequest(ctypes.Structure):
     _fields_ = [("ifno", ctypes.c_int), ("ioctl_code", ctypes.c_int), ("data", ctypes.c_void_p)]
 
 
-USBDEVFS_BULK = _ioc(3, 2, ctypes.sizeof(_BulkTransfer))
-USBDEVFS_CLAIMINTERFACE = _ioc(2, 15, 4)
-USBDEVFS_RELEASEINTERFACE = _ioc(2, 16, 4)
-USBDEVFS_IOCTL = _ioc(3, 18, ctypes.sizeof(_IoctlRequest))
-USBDEVFS_CLEAR_HALT = _ioc(2, 21, 4)
-USBDEVFS_DISCONNECT = _ioc(0, 22, 0)
+USBDEVFS_BULK = _ioc(_IOC_READ | _IOC_WRITE, 2, ctypes.sizeof(_BulkTransfer))
+USBDEVFS_CLAIMINTERFACE = _ioc(_IOC_READ, 15, 4)
+USBDEVFS_RELEASEINTERFACE = _ioc(_IOC_READ, 16, 4)
+USBDEVFS_IOCTL = _ioc(_IOC_READ | _IOC_WRITE, 18, ctypes.sizeof(_IoctlRequest))
+USBDEVFS_CLEAR_HALT = _ioc(_IOC_READ, 21, 4)
+USBDEVFS_DISCONNECT = _ioc(_IOC_NONE, 22, 0)
 # errnos a transfer to an unplugged device fails with.
 GONE_ERRNOS = (errno.ENODEV, errno.ESHUTDOWN, errno.ENOENT, errno.EPROTO)
+
+
+def _gone(exc):
+    return exc.errno in GONE_ERRNOS
 
 
 # ------------------------------------------------------------------ devices
@@ -171,7 +181,7 @@ class UsbHandle:
         try:
             self.fd = os.open(self.device.node, os.O_RDWR)
         except OSError as exc:
-            raise UsbError("%s: %s" % (self.device.node, exc.strerror), exc.errno == errno.ENOENT)
+            raise UsbError("%s: %s" % (self.device.node, exc.strerror), _gone(exc))
 
     def close(self):
         for number in self.claimed:
@@ -189,14 +199,14 @@ class UsbHandle:
             fcntl.ioctl(self.fd, USBDEVFS_CLAIMINTERFACE, arg)
         except OSError as exc:
             if exc.errno != errno.EBUSY:
-                raise UsbError("claim interface %d: %s" % (number, exc.strerror), exc.errno in GONE_ERRNOS)
+                raise UsbError("claim interface %d: %s" % (number, exc.strerror), _gone(exc))
             # A kernel driver holds it; detach that and claim again. Another program holding it stays EBUSY.
             try:
                 fcntl.ioctl(self.fd, USBDEVFS_IOCTL, _IoctlRequest(number, USBDEVFS_DISCONNECT, None))
                 fcntl.ioctl(self.fd, USBDEVFS_CLAIMINTERFACE, arg)
             except OSError as exc2:
                 raise UsbError("claim interface %d: %s (another program may hold the reader)"
-                               % (number, exc2.strerror), exc2.errno in GONE_ERRNOS)
+                               % (number, exc2.strerror), _gone(exc2))
         self.claimed.append(number)
 
     def bulk_write(self, endpoint, data, timeout_ms=TIMEOUT_MS):
@@ -217,8 +227,9 @@ class UsbHandle:
             if exc.errno == errno.EPIPE:
                 with contextlib.suppress(OSError):
                     fcntl.ioctl(self.fd, USBDEVFS_CLEAR_HALT, struct.pack("I", endpoint))
-            raise UsbError("endpoint 0x%02x: %s" % (endpoint, exc.strerror), exc.errno in GONE_ERRNOS,
-                           exc.errno == errno.ETIMEDOUT)
+            if exc.errno == errno.ETIMEDOUT:
+                raise UsbTimeout("endpoint 0x%02x: %s" % (endpoint, exc.strerror), _gone(exc))
+            raise UsbError("endpoint 0x%02x: %s" % (endpoint, exc.strerror), _gone(exc))
 
 
 # --------------------------------------------------------------------- CCID
@@ -271,29 +282,32 @@ class CcidSlot:
         self.read_size = -(-(max_message + 10) // packet) * packet
 
     def transact(self, kind, data=b""):
-        """(status, data) of one CCID exchange."""
+        """(kind, status, error, data) of one CCID exchange: the reader's reply to this request, skipping
+        replies to earlier ones and time extensions."""
         self.seq = (self.seq + 1) & 0xFF
         self.handle.bulk_write(self.out_ep, struct.pack("<BIBB", kind, len(data), self.slot, self.seq)
-                               + b"\0\0\0" + bytes(data))
-        deadline = time.monotonic() + REPLY_WINDOW
-        for _ in range(64):
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                break  # a thread stopping inside the exchange must stay inside _stop's join
-            reply = self.handle.bulk_read(self.in_ep, self.read_size, int(remaining * 1000))
+                               + b"\0\0\0" + bytes(data), TIMEOUT_MS)
+        while True:
+            reply = self.handle.bulk_read(self.in_ep, self.read_size, TIMEOUT_MS)
             if len(reply) < 10:
                 raise UsbError("short CCID reply")
-            if (reply[6] != self.seq or reply[0] != RDR_TO_PC_OF[kind] or reply[7] >> 6 in (2, 3)
-                    or reply[7] & 0x03 == 0x03):
-                continue  # a late reply, a time extension, or a canned frame answering nothing the slot asked
-            return reply[7], reply[10:10 + struct.unpack_from("<I", reply, 1)[0]]
-        raise UsbError("no CCID reply")
+            if reply[6] != self.seq or reply[0] != RDR_TO_PC_OF[kind]:
+                continue  # a stale reply to an earlier request, or an answer to one nobody sent
+            if reply[7] >> 6 == 2:
+                continue  # time extension requested; the reply follows
+            return reply[0], reply[7], reply[8], reply[10:10 + struct.unpack_from("<I", reply, 1)[0]]
 
-    def card_absent(self):
-        return self.transact(PC_TO_RDR_GET_SLOT_STATUS)[0] & 0x03 == ICC_ABSENT
+    def icc_status(self):
+        return self.transact(PC_TO_RDR_GET_SLOT_STATUS)[1] & 0x03
+
+    def presence(self):
+        """(whether the reader answered with a slot status, whether the slot is empty). A wedged ACR1552U
+        answers every frame with an all-zero canned frame, which is no answer at all."""
+        msg, status = self.transact(PC_TO_RDR_GET_SLOT_STATUS)[:2]
+        return msg == RDR_TO_PC_OF[PC_TO_RDR_GET_SLOT_STATUS], status & 0x03 == ICC_ABSENT
 
     def power_on(self):
-        status, atr = self.transact(PC_TO_RDR_ICC_POWER_ON)
+        _, status, _, atr = self.transact(PC_TO_RDR_ICC_POWER_ON)
         return atr if status >> 6 == 0 else None
 
     def power_off(self):
@@ -301,11 +315,11 @@ class CcidSlot:
             self.transact(PC_TO_RDR_ICC_POWER_OFF)
 
     def apdu(self, command):
-        status, data = self.transact(PC_TO_RDR_XFR_BLOCK, command)
+        _, status, _, data = self.transact(PC_TO_RDR_XFR_BLOCK, bytes(command))
         return data if status >> 6 == 0 else None
 
     def escape(self, command):
-        status, data = self.transact(PC_TO_RDR_ESCAPE, command)
+        _, status, _, data = self.transact(PC_TO_RDR_ESCAPE, bytes(command))
         return data if status >> 6 == 0 else None
 
 
@@ -423,7 +437,7 @@ class CcidReader:
             if not self.slots:
                 raise UsbError("no CCID interface")
             for slot in self.slots:
-                slot.card_absent()  # a slot status answer shows the reader is ours to use
+                slot.icc_status()  # a slot status answer shows the reader is ours to use
         except UsbError:
             self.close()
             raise
@@ -441,7 +455,13 @@ class CcidReader:
 
     def poll(self):
         for slot in self.slots:
-            if slot.card_absent():
+            answered, absent = slot.presence()
+            if not answered:
+                # A wedged reader's canned frame is no answer: whatever was read here is read again once the
+                # reader answers for real.
+                self.present.pop(slot.slot, None)
+                continue
+            if absent:
                 self.misses[slot.slot] = self.misses.get(slot.slot, 0) + 1
                 if self.misses[slot.slot] >= REMOVAL_MISSES:
                     self.present.pop(slot.slot, None)
