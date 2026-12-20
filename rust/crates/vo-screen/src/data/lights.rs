@@ -243,6 +243,11 @@ pub fn set_caselight(value: f64) -> Call {
     commands::set_pin(CASELIGHT, value)
 }
 
+/// `VO_LIGHT_EFFECT` turning the RGB light off, or on again in its last effect.
+pub fn rgb_power(on: bool) -> Call {
+    Call::gcode(effect_gcode(LightChange { effect: Some(if on { "on" } else { "off" }), ..LightChange::default() }))
+}
+
 pub fn toggle_caselight(p: &Printer) -> Call {
     set_caselight(if caselight_on(p) { 0.0 } else { caselight_scale(p) })
 }
@@ -414,6 +419,12 @@ mod tests {
         assert_eq!(toggle_caselight(&p), Call::gcode("SET_PIN PIN=caselight VALUE=255".into()));
         p.merge(&json!({"output_pin caselight": {"value": 1.0}}));
         assert_eq!(toggle_caselight(&p), Call::gcode("SET_PIN PIN=caselight VALUE=0".into()));
+    }
+
+    #[test]
+    fn rgb_power_turns_the_light_off_and_back_to_its_last_effect() {
+        assert_eq!(rgb_power(false), Call::gcode("VO_LIGHT_EFFECT EFFECT=off".into()));
+        assert_eq!(rgb_power(true), Call::gcode("VO_LIGHT_EFFECT EFFECT=on".into()));
     }
 
     #[test]

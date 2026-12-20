@@ -149,12 +149,12 @@ enum Req {
     TimelapsePost,
     /// The webcams, for the timelapse's camera.
     Webcams,
-    /// Persisted caselight-slept state read on connect.
-    CaselightSlept,
-    /// Restoring the case light after standby.
-    CaselightRestore,
-    /// Background caselight sleep command or DB persistence update.
-    CaselightBg,
+    /// A light's persisted slept state, read on connect.
+    LightSlept(system::SleepLight),
+    /// Restoring a light after standby.
+    LightRestore(system::SleepLight),
+    /// Background light sleep command or DB persistence update.
+    LightBg,
 }
 
 /// Runs the VO screen on the touchscreen until it's stopped.
@@ -924,6 +924,9 @@ impl App {
             Action::Control(control::Act::CaselightSleep(enabled)) => {
                 self.settings_act(crate::screens::settings::Act::CaselightSleep(enabled));
             }
+            Action::Control(control::Act::RgbSleep(enabled)) => {
+                self.settings_act(crate::screens::settings::Act::RgbSleep(enabled));
+            }
             Action::Control(a) => {
                 for call in control::act(&mut self.view.control, &self.state, a, Instant::now()) {
                     if control::waits_for(&call) {
@@ -1168,12 +1171,17 @@ impl App {
                 self.request("server.info", Value::Null, Req::Info);
                 self.request("server.files.roots", Value::Null, Req::Roots);
                 self.request_identity();
-                // Only the screen writes it, so it's read once, for a restart while the screen slept.
-                self.request(
-                    "server.database.get_item",
-                    json!({"namespace": "valve_oil_ui", "key": "vo_screen_caselight_slept"}),
-                    Req::CaselightSlept,
-                );
+                // Only the screen writes them, so they're read once, for a restart while the screen slept.
+                for (key, light) in [
+                    ("vo_screen_caselight_slept", system::SleepLight::Case),
+                    ("vo_screen_rgb_slept", system::SleepLight::Rgb),
+                ] {
+                    self.request(
+                        "server.database.get_item",
+                        json!({"namespace": "valve_oil_ui", "key": key}),
+                        Req::LightSlept(light),
+                    );
+                }
                 self.dirty = true;
             }
             Incoming::Disconnected => {
@@ -1186,7 +1194,7 @@ impl App {
                 self.view.control.inflight = 0;
                 self.view.control.forced = None;
                 self.files_reset();
-                self.caselight_disconnected();
+                self.lights_disconnected();
                 self.spools_lost();
                 self.dry_lost();
                 self.dirty = true;
@@ -1261,7 +1269,7 @@ impl App {
         self.listing_ready = known;
         self.subscribed = None;
         self.want = None;
-        self.caselight_klippy_lost();
+        self.lights_klippy_lost();
         self.request("printer.objects.list", Value::Null, Req::Objects);
     }
 
@@ -1302,7 +1310,7 @@ impl App {
         }
         // A command's answer and the case light's background writes change nothing on screen; a refused one says so
         // with a toast, which draws.
-        if !matches!(why, Req::Action | Req::CaselightBg) {
+        if !matches!(why, Req::Action | Req::LightBg) {
             self.dirty = true;
         }
         match why {
@@ -1385,7 +1393,7 @@ impl App {
                 self.state.printer.set_settings(&v["status"]["configfile"]["settings"]);
                 // The extruder's max_temp decides which filaments the pickers offer.
                 self.state.offer_filaments();
-                self.caselight_settings_ready();
+                self.lights_settings_ready();
             }
             Req::TempStore => self.state.printer.load_temperature_store(&v),
             Req::Commands => {
@@ -1407,9 +1415,9 @@ impl App {
             Req::Timelapse => self.timelapse_reply(Some(&v)),
             Req::TimelapsePost => self.timelapse_saved(Some(&v)),
             Req::Webcams => self.state.timelapse.set_cameras(&v),
-            Req::CaselightSlept => self.caselight_slept_loaded(v["value"].as_bool().unwrap_or(false)),
-            Req::CaselightRestore => self.caselight_restore_done(true, None),
-            Req::CaselightBg => {}
+            Req::LightSlept(light) => self.light_slept_loaded(light, v["value"].as_bool().unwrap_or(false)),
+            Req::LightRestore(light) => self.light_restore_done(light, true, None),
+            Req::LightBg => {}
             Req::Roots => {
                 for root in v.as_array().into_iter().flatten() {
                     if let (Some(name), Some(path)) = (root["name"].as_str(), root["path"].as_str()) {
@@ -1556,17 +1564,17 @@ impl App {
             }
             Req::Identity => {}
             Req::Screen => self.screen_prefs(None),
-            Req::CaselightSlept | Req::CaselightBg => {}
+            Req::LightSlept(_) | Req::LightBg => {}
             Req::Settings => {
                 self.note(format_args!("request failed ({code}): {message}"));
-                self.caselight_settings_ready();
+                self.lights_settings_ready();
             }
             Req::Timelapse => self.timelapse_reply(None),
             Req::TimelapsePost => {
                 self.dirty = true;
                 self.timelapse_saved(None);
             }
-            Req::CaselightRestore => self.caselight_restore_done(false, Some(message)),
+            Req::LightRestore(light) => self.light_restore_done(light, false, Some(message)),
             // Klipper isn't ready, or is restarting: asked again in 2 seconds.
             Req::System(_) => {}
             // Without Moonraker's history, the screensavers that need it show the clock until it's asked again.
@@ -1660,9 +1668,15 @@ impl App {
             let status = params.get_mut(0).map(Value::take).unwrap_or_default();
             let caselight =
                 status.get(crate::data::lights::CASELIGHT_PIN).and_then(|o| o.get("value")).and_then(Value::as_f64);
+            let rgb =
+                status.get(crate::data::lights::LIGHT_MACRO).and_then(|o| o.get("effect")).and_then(Value::as_str);
+            let rgb_on = rgb.map(|effect| effect != "off");
             self.state.printer.merge_owned(status);
             if let Some(v) = caselight {
-                self.caselight_status_changed(v);
+                self.light_status_changed(system::SleepLight::Case, v > 0.0);
+            }
+            if let Some(on) = rgb_on {
+                self.light_status_changed(system::SleepLight::Rgb, on);
             }
             self.after_status();
             self.pace.status();
@@ -1682,7 +1696,7 @@ impl App {
                 self.klippy_lost();
                 calibration::interrupted(&mut self.view.settings.calibration);
                 crate::screens::bed_screws::interrupted(&mut self.view.settings.bed_screws);
-                self.caselight_klippy_lost();
+                self.lights_klippy_lost();
                 self.klippy_changed();
                 self.dirty = true;
             }
@@ -2104,12 +2118,13 @@ mod tests {
     }
 
     #[test]
-    fn the_case_lights_saved_sleep_is_read_at_connect_only() {
+    fn the_lights_saved_sleep_is_read_at_connect_only() {
         let mut app = app();
         app.moonraker(Incoming::Connected);
         app.request_identity();
         app.request_identity();
-        assert_eq!(asked(&app, |r| matches!(r, Req::CaselightSlept)), 1);
+        assert_eq!(asked(&app, |r| matches!(r, Req::LightSlept(system::SleepLight::Case))), 1);
+        assert_eq!(asked(&app, |r| matches!(r, Req::LightSlept(system::SleepLight::Rgb))), 1);
     }
 
     /// Klipper ready with the fixture's objects and the awake subscription answered.

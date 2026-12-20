@@ -3,14 +3,16 @@ import { useCheckedItem } from './database'
 // The VO screen's own settings, kept in Moonraker's database in Valve Oil UI's namespace so the VO screen and VO UI
 // read and write the same values: `vo_screen.brightness`, the backlight in percent, `vo_screen.sleep_minutes`, how
 // long without a touch before the VO screen shows its screensaver, 0 for never, `vo_screen.sleep_during_print`, whether
-// it may sleep while a print is active, `vo_screen.screensaver`, which one, and `vo_screen.caselight_sleep`, whether
-// sleeping turns `output_pin caselight` off. A value missing or out of range reads as its default.
+// it may sleep while a print is active, `vo_screen.screensaver`, which one, `vo_screen.caselight_sleep`, whether
+// sleeping turns `output_pin caselight` off, and `vo_screen.rgb_sleep`, whether it turns the RGB light off. A value
+// missing or out of range reads as its default.
 
 export const BRIGHTNESS_KEY = 'vo_screen.brightness'
 export const SLEEP_KEY = 'vo_screen.sleep_minutes'
 export const SLEEP_DURING_PRINT_KEY = 'vo_screen.sleep_during_print'
 export const SCREENSAVER_KEY = 'vo_screen.screensaver'
 export const CASELIGHT_SLEEP_KEY = 'vo_screen.caselight_sleep'
+export const RGB_SLEEP_KEY = 'vo_screen.rgb_sleep'
 /** The lowest brightness offered, so a setting never leaves the touchscreen too dark to read. */
 export const BRIGHTNESS_MIN = 50
 export const BRIGHTNESS_DEFAULT = 100
@@ -20,6 +22,7 @@ export type SleepMinutes = (typeof SLEEP_CHOICES)[number]
 export const SLEEP_DEFAULT: SleepMinutes = 10
 export const SLEEP_DURING_PRINT_DEFAULT = false
 export const CASELIGHT_SLEEP_DEFAULT = true
+export const RGB_SLEEP_DEFAULT = false
 
 /** What the VO screen shows once it sleeps: the backlight off, the clock, one of the moving ones, or the operator's picture. */
 export const SCREENSAVERS = ['off', 'clock', 'logo', 'gallery', 'spools', 'stats', 'rain', 'image'] as const
@@ -52,6 +55,11 @@ export function caselightSleep(value: unknown): boolean {
   return typeof value === 'boolean' ? value : CASELIGHT_SLEEP_DEFAULT
 }
 
+/** Whether sleeping turns the RGB light off (and back on in its last effect on wake). */
+export function rgbSleep(value: unknown): boolean {
+  return typeof value === 'boolean' ? value : RGB_SLEEP_DEFAULT
+}
+
 /** The VO screen's brightness and its setter. */
 export const useVoScreenBrightness = () => useCheckedItem(BRIGHTNESS_KEY, brightness)
 
@@ -66,3 +74,6 @@ export const useVoScreenSaver = () => useCheckedItem(SCREENSAVER_KEY, screensave
 
 /** Whether sleeping turns `output_pin caselight` off and its setter. */
 export const useVoScreenCaselightSleep = () => useCheckedItem(CASELIGHT_SLEEP_KEY, caselightSleep)
+
+/** Whether sleeping turns the RGB light off and its setter. */
+export const useVoScreenRgbSleep = () => useCheckedItem(RGB_SLEEP_KEY, rgbSleep)

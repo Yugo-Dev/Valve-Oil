@@ -487,6 +487,7 @@
     "sleep_during_print": "Сон во время печати",
     "caselight_sleep": "Гасить подсветку камеры при сне",
     "caselight_sleep_sub": "Кроме печати с включённым таймлапсом.",
+    "rgb_sleep": "Гасить RGB-подсветку при сне",
     "screensaver_name": {
       "off": "Выкл.",
       "clock": "Часы",
