@@ -116,7 +116,7 @@ FIND_PATCHED = (
     "",
     "    async def _vo_answer_tag(self, slot: int, tag: str, uid: str) -> None:",
     "        if (",
-    "            type(slot) is not int or not 0 <= slot < 16",
+    "            type(slot) is not int or not 0 <= slot <= 16",
     '            or not isinstance(tag, str) or re.fullmatch(r"[0-9a-f]{8}", tag) is None',
     '            or not isinstance(uid, str) or re.fullmatch(r"(?:[0-9A-F]{2}){4,10}", uid) is None',
     "        ):",
