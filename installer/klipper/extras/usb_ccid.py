@@ -18,9 +18,10 @@
 # Each slot keeps its own CCID sequence, and an exchange reads until the
 # reply matching its request arrives or a transfer runs out of TIMEOUT_MS,
 # so a late answer to an earlier request never ends one. An ACR1552U whose
-# firmware has wedged answers every frame with an all-zero canned frame; a
-# slot status of that shape is treated as no answer at all, so the card on
-# the reader is read again at the next real status.
+# firmware has wedged answers every frame with an all-zero canned frame,
+# which matches no request; its exchanges then fail, vo_usb_tag_reader
+# opens the reader again, and the card on it is read once the reader
+# answers for real.
 #
 # Nothing here imports Klipper. vo_usb_tag_reader runs it on a thread of its
 # own; each call blocks on a USB transfer of at most TIMEOUT_MS.
@@ -300,12 +301,6 @@ class CcidSlot:
     def icc_status(self):
         return self.transact(PC_TO_RDR_GET_SLOT_STATUS)[1] & 0x03
 
-    def presence(self):
-        """(whether the reader answered with a slot status, whether the slot is empty). A wedged ACR1552U
-        answers every frame with an all-zero canned frame, which is no answer at all."""
-        msg, status = self.transact(PC_TO_RDR_GET_SLOT_STATUS)[:2]
-        return msg == RDR_TO_PC_OF[PC_TO_RDR_GET_SLOT_STATUS], status & 0x03 == ICC_ABSENT
-
     def power_on(self):
         _, status, _, atr = self.transact(PC_TO_RDR_ICC_POWER_ON)
         return atr if status >> 6 == 0 else None
@@ -455,13 +450,7 @@ class CcidReader:
 
     def poll(self):
         for slot in self.slots:
-            answered, absent = slot.presence()
-            if not answered:
-                # A wedged reader's canned frame is no answer: whatever was read here is read again once the
-                # reader answers for real.
-                self.present.pop(slot.slot, None)
-                continue
-            if absent:
+            if slot.icc_status() == ICC_ABSENT:
                 self.misses[slot.slot] = self.misses.get(slot.slot, 0) + 1
                 if self.misses[slot.slot] >= REMOVAL_MISSES:
                     self.present.pop(slot.slot, None)
