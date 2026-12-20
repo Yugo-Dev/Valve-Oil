@@ -7,7 +7,6 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 from installer.tests.klipper.test_box_rfid import Tag
 from installer.tests.klipper_fakes import load_extra
