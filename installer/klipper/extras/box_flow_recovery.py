@@ -237,13 +237,17 @@
 # little less than the extruder takes, and while the buffer asks for filament
 # it switches to one that feeds more, but only while BUFFER_MONITORING is on
 # (harness, 2026-12-18, Q2 01.01.03.04). QIDI's Q2 change G-code turns it off
-# after TOOL_CHANGE_START and on before TOOL_CHANGE_END. Valve Oil's didn't,
-# so the buffer ran empty and the new filament stalled in the extruder
-# seconds after the print carried on (issue #795). On a printer whose
-# _vo_printer sets box_buffer_monitoring, it is now turned off after QIDI's
-# TOOL_CHANGE_START and on after QIDI's TOOL_CHANGE_END, which resets the
-# buffer only while it is off. A file sliced with QIDI's change G-code turns
-# it off and on as before.
+# after TOOL_CHANGE_START, and before TOOL_CHANGE_END sends
+# INIT_SYNC_BUFFER_STATE, which resets the buffer and gears the loaded slot
+# to the extruder again, and turns it on. TOOL_CHANGE_END run with monitoring
+# off resets the buffer itself with slot moves that leave the slot's motor
+# off the extruder for the rest of the print, so the Box fed nothing, the
+# new filament stalled in the extruder (issue #795), and with monitoring on
+# QIDI read the empty buffer as a tangled spool, QDE_004_013 (issue #809).
+# On a printer whose _vo_printer sets box_buffer_monitoring, monitoring is
+# now turned off after QIDI's TOOL_CHANGE_START, and INIT_SYNC_BUFFER_STATE
+# and monitoring on are sent before QIDI's TOOL_CHANGE_END unless the change
+# G-code already turned it on, as QIDI's does.
 #
 # Power-loss resume: QIDI's resume (SDCARD_POWER_OFF_CONTINUES_PINT_FILE)
 # cancels the saved cancelled parts again and restarts the file 4 KiB before
@@ -1781,29 +1785,51 @@ class BoxFlowRecovery:
     def cmd_TOOL_CHANGE_END(self, gcmd):
         self._qidi_tool_change = False
         try:
-            result = self.originals["TOOL_CHANGE_END"](gcmd)
+            if self._print_state() == "printing":
+                self._buffer_feed_after_change()
         finally:
-            self._end_filament_change()
-        if self._print_state() == "printing":
-            self._buffer_monitoring(True)
+            # QIDI's end always runs, so its move transform never outlives
+            # the change.
+            try:
+                result = self.originals["TOOL_CHANGE_END"](gcmd)
+            finally:
+                self._end_filament_change()
         return result
 
-    def _buffer_monitoring(self, on):
-        """Turns QIDI's buffer monitoring ON or off on a printer whose Box
-        feeds through it (_vo_printer's box_buffer_monitoring), with the Box
-        on; QIDI's command refuses with it off."""
+    def _buffer_monitored(self):
+        """Whether this printer's Box feeds through QIDI's buffer monitoring
+        (_vo_printer's box_buffer_monitoring) and the Box is on; QIDI's
+        commands refuse with it off."""
         profile = self.printer.lookup_object("gcode_macro _vo_printer", None)
         if not getattr(profile, "variables", {}).get("box_buffer_monitoring"):
-            return
+            return False
         save_variables = self.printer.lookup_object("save_variables", None)
         variables = getattr(save_variables, "allVariables", None) or {}
-        if variables.get("enable_box") != 1 \
-                or not variables.get("box_count", 0) \
-                or "BUFFER_MONITORING" not in getattr(
-                    self.gcode, "ready_gcode_handlers", {}):
+        handlers = getattr(self.gcode, "ready_gcode_handlers", {})
+        return variables.get("enable_box") == 1 \
+            and bool(variables.get("box_count", 0)) \
+            and "BUFFER_MONITORING" in handlers \
+            and "INIT_SYNC_BUFFER_STATE" in handlers
+
+    def _buffer_monitoring(self, on):
+        """Turns QIDI's buffer monitoring ON or off where the Box feeds
+        through it."""
+        if self._buffer_monitored():
+            self.gcode.run_script_from_command(
+                "BUFFER_MONITORING ENABLE=%d" % (int(on),))
+
+    def _buffer_feed_after_change(self):
+        """Before QIDI's TOOL_CHANGE_END, as QIDI's Q2 change G-code does:
+        reset the buffer with the loaded slot geared to the extruder again,
+        and turn monitoring on, which keeps TOOL_CHANGE_END's own reset from
+        ungearing it. Change G-code that already did, QIDI's, is left alone."""
+        if not self._buffer_monitored():
+            return
+        box_extras = self.printer.lookup_object("box_extras", None)
+        if getattr(box_extras, "buffer_enabled", False):
             return
         self.gcode.run_script_from_command(
-            "BUFFER_MONITORING ENABLE=%d" % (int(on),))
+            "INIT_SYNC_BUFFER_STATE\nBUFFER_MONITORING ENABLE=1")
 
     def _handle_reset_file(self):
         """A print starting or a cancel ends a QIDI tool change that never

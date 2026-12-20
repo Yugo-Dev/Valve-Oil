@@ -1,8 +1,8 @@
 //! Bed screws (mockups `bed-screws-*` in `ui/dev/vo-screen/bed-screws.tsx`, approved 2026-12-16): Settings →
-//! Calibration → Bed screws. Its check homes, runs Z tilt where the printer has it, then Klipper's
-//! `SCREWS_TILT_CALCULATE`, and shows how far and which way to turn each screw. Level by hand runs Klipper's
-//! `BED_SCREWS_ADJUST`, and the page opens by itself when that helper starts from anywhere. Valve Oil UI's Tune → Bed
-//! → Bed leveling sends the same commands in the same order and shows the same states.
+//! Calibration → Bed screws. Its check homes where the printer isn't homed, runs Z tilt where the printer has it and
+//! it isn't applied, then Klipper's `SCREWS_TILT_CALCULATE`, and shows how far and which way to turn each screw. The
+//! page opens by itself when Klipper's `BED_SCREWS_ADJUST` helper starts from the console or Valve Oil UI's Tools menu.
+//! Valve Oil UI's Tune → Bed → Bed leveling sends the same commands in the same order and shows the same states.
 
 use super::frame::CONTENT;
 use super::settings::Act as SettingsAct;
@@ -22,7 +22,6 @@ use serde_json::Value;
 use std::rc::Rc;
 
 pub const CHECK: &str = "SCREWS_TILT_CALCULATE";
-pub const BY_HAND: &str = "BED_SCREWS_ADJUST";
 /// Klipper's objects and configuration sections for the check and the by-hand helper.
 pub const TILT: &str = "screws_tilt_adjust";
 pub const HELPER: &str = "bed_screws";
@@ -41,10 +40,9 @@ pub enum Stage {
 pub enum Phase {
     #[default]
     Ready,
-    /// The check this page started; `full` when it homes and runs Z tilt first, not "Again without homing".
-    Running { stage: Stage, full: bool },
-    /// Level by hand's own G28 (`homing`), then `BED_SCREWS_ADJUST` moving to the first screw.
-    StartingByHand { homing: bool },
+    /// The check this page started, and the stage it started at: homing where the printer wasn't homed, else Z tilt
+    /// where it wasn't applied, else probing.
+    Running { stage: Stage, first: Stage },
     /// Klipper refused a command: its message.
     Failed(String),
     /// The connection went while a command ran, so the screen can't say how it ended.
@@ -68,15 +66,10 @@ pub struct BedScrewsView {
 pub enum Act {
     /// Open the page from Calibration.
     Open,
-    /// Ask before the check moves the printer.
+    /// Start the check, asking first when it homes.
     Check,
     /// The question answered: start the check.
     ConfirmCheck,
-    /// Check again without homing or Z tilt.
-    Again,
-    /// Ask before Level by hand moves the printer.
-    ByHand,
-    ConfirmByHand,
     Accept,
     Adjusted,
     Abort,
@@ -86,7 +79,6 @@ pub enum Act {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ask {
     Check,
-    ByHand,
 }
 
 /// A screw from the printer's configuration.
@@ -145,14 +137,9 @@ pub fn has_check(s: &State) -> bool {
     has_command(s, CHECK) && !screws(s, TILT).is_empty()
 }
 
-/// The printer has Klipper's by-hand helper.
-pub fn has_by_hand(s: &State) -> bool {
-    has_command(s, BY_HAND) && !screws(s, HELPER).is_empty()
-}
-
-/// Calibration offers Bed screws where the printer has either tool.
+/// Calibration offers Bed screws where the printer has the check.
 pub fn available(s: &State) -> bool {
-    has_check(s) || has_by_hand(s)
+    has_check(s)
 }
 
 /// Klipper's by-hand helper waits at a screw.
@@ -237,7 +224,7 @@ pub fn blocked(s: &State) -> Option<&'static str> {
 impl BedScrewsView {
     /// A command this page sent is running. The screen stays awake until it ends.
     pub fn busy(&self) -> bool {
-        matches!(self.phase, Phase::Running { .. } | Phase::StartingByHand { .. })
+        matches!(self.phase, Phase::Running { .. })
     }
 
     /// The check probes, so console lines say which screw.
@@ -261,46 +248,48 @@ fn stage_call(stage: Stage) -> Call {
     )
 }
 
-/// Starts the check: from its home when `full`, else Klipper's probing alone.
-pub fn check(s: &State, view: &mut BedScrewsView, full: bool) -> Option<Call> {
-    if view.busy() || blocked(s).is_some() || !has_check(s) || (!full && !homed(s)) {
+/// Where the check starts: homing only where the printer isn't homed, so it never homes again, and Z tilt where the
+/// printer has it and it isn't applied. Klipper clears `applied` when the motors turn off, which unhomes them too.
+pub fn first_stage(s: &State) -> Stage {
+    if !homed(s) {
+        Stage::Homing
+    } else if s.printer.has("z_tilt") && s.printer.get("z_tilt", "applied").as_bool() != Some(true) {
+        Stage::ZTilt
+    } else {
+        Stage::Probing
+    }
+}
+
+/// Whether the check homes, which asks first.
+pub fn check_homes(s: &State) -> bool {
+    first_stage(s) == Stage::Homing
+}
+
+/// Starts the check at [`first_stage`].
+pub fn check(s: &State, view: &mut BedScrewsView) -> Option<Call> {
+    if view.busy() || blocked(s).is_some() || !has_check(s) {
         return None;
     }
     view.command_id = view.command_id.wrapping_add(1);
     view.probed = None;
-    let stage = if full { Stage::Homing } else { Stage::Probing };
-    view.phase = Phase::Running { stage, full };
+    let stage = first_stage(s);
+    view.phase = Phase::Running { stage, first: stage };
     Some(stage_call(stage))
-}
-
-/// Starts Level by hand: its home where the printer isn't homed, else the helper.
-pub fn by_hand(s: &State, view: &mut BedScrewsView) -> Option<Call> {
-    if view.busy() || blocked(s).is_some() || !has_by_hand(s) {
-        return None;
-    }
-    view.command_id = view.command_id.wrapping_add(1);
-    let homing = !homed(s);
-    view.phase = Phase::StartingByHand { homing };
-    Some(Call::gcode(if homing { "G28" } else { BY_HAND }.into()))
 }
 
 /// The running command answered: the next command to send, if any.
 pub fn completed(s: &State, view: &mut BedScrewsView) -> Option<Call> {
     match view.phase {
-        Phase::Running { stage: Stage::Homing, full } => {
+        Phase::Running { stage: Stage::Homing, first } => {
             let stage = if s.printer.has("z_tilt") { Stage::ZTilt } else { Stage::Probing };
-            view.phase = Phase::Running { stage, full };
+            view.phase = Phase::Running { stage, first };
             Some(stage_call(stage))
         }
-        Phase::Running { stage: Stage::ZTilt, full } => {
-            view.phase = Phase::Running { stage: Stage::Probing, full };
+        Phase::Running { stage: Stage::ZTilt, first } => {
+            view.phase = Phase::Running { stage: Stage::Probing, first };
             Some(stage_call(Stage::Probing))
         }
-        Phase::StartingByHand { homing: true } => {
-            view.phase = Phase::StartingByHand { homing: false };
-            Some(Call::gcode(BY_HAND.into()))
-        }
-        Phase::Running { stage: Stage::Probing, .. } | Phase::StartingByHand { homing: false } => {
+        Phase::Running { stage: Stage::Probing, .. } => {
             view.phase = Phase::Ready;
             None
         }
@@ -331,7 +320,7 @@ pub fn report(s: &State, view: &mut BedScrewsView, line: &str) -> bool {
     changed
 }
 
-/// The confirmation each start asks: question and what happens.
+/// The confirmation a check that homes asks: question and what happens.
 pub fn question(s: &State, ask: Ask) -> (&'static str, &'static str) {
     match ask {
         Ask::Check if s.printer.has("z_tilt") => (
@@ -339,9 +328,6 @@ pub fn question(s: &State, ask: Ask) -> (&'static str, &'static str) {
             "The printer homes, levels the bed with Z tilt, then probes beside each screw. Clear the bed first.",
         ),
         Ask::Check => ("Check bed screws?", "The printer homes, then probes beside each screw. Clear the bed first."),
-        Ask::ByHand => {
-            ("Level by hand?", "The printer homes, then lowers the nozzle to each screw in turn. Clear the bed first.")
-        }
     }
 }
 
@@ -401,10 +387,10 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &BedScrewsView) {
         by_hand_side(ui, s, side, &list, current, count.max(0) as usize);
         return;
     }
-    let list = if has_check(s) { screws(s, TILT) } else { screws(s, HELPER) };
-    let turns = if has_check(s) { results(s, list.len()) } else { Vec::new() };
+    let list = screws(s, TILT);
+    let turns = results(s, list.len());
     match &view.phase {
-        Phase::Running { stage, full } => {
+        Phase::Running { stage, first } => {
             let probing = if *stage == Stage::Probing { Some(view.probed.unwrap_or(0)) } else { None };
             let cells: Vec<Cell> = (0..list.len())
                 .map(|i| match probing {
@@ -415,12 +401,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &BedScrewsView) {
                 })
                 .collect();
             bed_map(ui, map, &list, &cells);
-            running_side(ui, s, side, *stage, *full, probing.unwrap_or(0), list.len());
-        }
-        Phase::StartingByHand { homing } => {
-            let list = screws(s, HELPER);
-            bed_map(ui, map, &list, &vec![Cell::Idle; list.len()]);
-            card_text(ui, side, "Level by hand", if *homing { "Homing…" } else { "Moving to the first screw…" });
+            running_side(ui, s, side, *stage, *first, probing.unwrap_or(0), list.len());
         }
         Phase::Failed(_) | Phase::Interrupted => {
             bed_map(ui, map, &list, &vec![Cell::Idle; list.len()]);
@@ -658,27 +639,20 @@ fn buttons(ui: &mut Ui<Action>, side: Rect, list: &[(ButtonKind, &'static str, O
 }
 
 fn ready_side(ui: &mut Ui<Action>, s: &State, side: Rect) {
-    if has_check(s) {
-        let body = if s.printer.has("z_tilt") {
+    let body = match first_stage(s) {
+        Stage::Probing => "Probes beside each screw and shows how far to turn it.",
+        Stage::ZTilt => "Runs Z tilt adjust, then probes beside each screw and shows how far to turn it.",
+        Stage::Homing if s.printer.has("z_tilt") => {
             "Homes, runs Z tilt adjust, then probes beside each screw and shows how far to turn it."
-        } else {
-            "Homes, then probes beside each screw and shows how far to turn it."
-        };
-        card_text(ui, side, "Not checked yet", body);
-    }
+        }
+        Stage::Homing => "Homes, then probes beside each screw and shows how far to turn it.",
+    };
+    card_text(ui, side, "Not checked yet", body);
     if let Some(why) = blocked(s) {
         reason(ui, side, why);
         return;
     }
-    let mut list = Vec::new();
-    if has_check(s) {
-        list.push((ButtonKind::Primary, "Check bed screws", None, 56.0, 16.0, Act::Check));
-    }
-    if has_by_hand(s) {
-        let kind = if has_check(s) { ButtonKind::Plain } else { ButtonKind::Primary };
-        list.push((kind, "Level by hand", Some(Icon::Hand), 48.0, 15.0, Act::ByHand));
-    }
-    buttons(ui, side, &list);
+    buttons(ui, side, &[(ButtonKind::Primary, "Check bed screws", None, 56.0, 16.0, Act::Check)]);
 }
 
 fn results_side(ui: &mut Ui<Action>, s: &State, side: Rect, turns: &[Turn]) {
@@ -726,24 +700,12 @@ fn results_side(ui: &mut Ui<Action>, s: &State, side: Rect, turns: &[Turn]) {
         reason(ui, side, why);
         return;
     }
-    let mut list = vec![(
-        if level { ButtonKind::Plain } else { ButtonKind::Primary },
-        "Check again",
-        None,
-        56.0,
-        16.0,
-        Act::Check,
-    )];
-    if homed(s) {
-        list.push((ButtonKind::Plain, "Again without homing", None, 44.0, 14.0, Act::Again));
-    }
-    if has_by_hand(s) {
-        list.push((ButtonKind::Plain, "Level by hand", Some(Icon::Hand), 48.0, 15.0, Act::ByHand));
-    }
-    buttons(ui, side, &list);
+    let kind = if level { ButtonKind::Plain } else { ButtonKind::Primary };
+    buttons(ui, side, &[(kind, "Check again", None, 56.0, 16.0, Act::Check)]);
 }
 
-/// "Turn 2 screws", with Russian's three plural forms. Hungarian keeps the noun singular after a number.
+/// "Turn 2 screws", with Russian's three plural forms. Hungarian keeps the noun singular after a number, as Chinese
+/// does with its measure word.
 fn turn_screws(lang: Language, n: usize) -> String {
     match lang {
         Language::English if n == 1 => "Turn 1 screw".into(),
@@ -752,26 +714,24 @@ fn turn_screws(lang: Language, n: usize) -> String {
         Language::Russian => {
             format!("Поверните {n} {}", crate::data::i18n::plural(n as u64, "винт", "винта", "винтов"))
         }
+        Language::Chinese => format!("转动 {n} 颗螺丝"),
     }
 }
 
-fn running_side(ui: &mut Ui<Action>, s: &State, side: Rect, stage: Stage, full: bool, probing: usize, count: usize) {
+fn running_side(ui: &mut Ui<Action>, s: &State, side: Rect, stage: Stage, first: Stage, probing: usize, count: usize) {
     let t = ui.theme;
     let (ink, ink_2, ink_3, good, good_tint, accent, accent_tint, accent_ink, inset) =
         (t.ink, t.ink_2, t.ink_3, t.good, t.good_tint, t.accent, t.accent_tint, t.accent_ink, t.inset);
-    let mut stages: Vec<(Stage, &'static str)> = Vec::new();
-    if full {
-        stages.push((Stage::Homing, "Homing"));
-        if s.printer.has("z_tilt") {
-            stages.push((Stage::ZTilt, "Z tilt adjust"));
-        }
-    }
-    stages.push((Stage::Probing, "Probing screws"));
     let order = |st: Stage| match st {
         Stage::Homing => 0,
         Stage::ZTilt => 1,
         Stage::Probing => 2,
     };
+    let stages: Vec<(Stage, &'static str)> =
+        [(Stage::Homing, "Homing"), (Stage::ZTilt, "Z tilt adjust"), (Stage::Probing, "Probing screws")]
+            .into_iter()
+            .filter(|(st, _)| order(*st) >= order(first) && (*st != Stage::ZTilt || s.printer.has("z_tilt")))
+            .collect();
     let at = stages.iter().position(|(st, _)| *st == stage).unwrap_or(0);
     let total = stages.len();
     let row = 30.0;
@@ -873,11 +833,7 @@ fn failed_side(ui: &mut Ui<Action>, s: &State, side: Rect, phase: &Phase) {
         reason(ui, side, why);
         return;
     }
-    if has_check(s) {
-        buttons(ui, side, &[(ButtonKind::Primary, "Try again", None, 56.0, 16.0, Act::Check)]);
-    } else if has_by_hand(s) {
-        buttons(ui, side, &[(ButtonKind::Primary, "Try again", None, 56.0, 16.0, Act::ByHand)]);
-    }
+    buttons(ui, side, &[(ButtonKind::Primary, "Try again", None, 56.0, 16.0, Act::Check)]);
 }
 
 fn by_hand_side(ui: &mut Ui<Action>, s: &State, side: Rect, list: &[Screw], current: usize, count: usize) {
@@ -959,16 +915,14 @@ pub fn entry(ui: &mut Ui<Action>, x: f32, bottom: f32) {
 }
 
 /// From a state file's `view.bed_screws`: `{"open": true, "phase": "probing", "probed": 1}` (see
-/// [`crate::fixture`]). Phases: `homing`, `z_tilt`, `probing`, `again` (probing without homing), `by_hand_homing`,
-/// `by_hand_moving`, `failed` (with `message`), `interrupted`.
+/// [`crate::fixture`]). Phases: `homing`, `z_tilt`, `probing`, `again` (probing a homed printer with Z tilt applied),
+/// `failed` (with `message`), `interrupted`.
 pub fn from_fixture(v: &Value) -> BedScrewsView {
     let phase = match v["phase"].as_str() {
-        Some("homing") => Phase::Running { stage: Stage::Homing, full: true },
-        Some("z_tilt") => Phase::Running { stage: Stage::ZTilt, full: true },
-        Some("probing") => Phase::Running { stage: Stage::Probing, full: true },
-        Some("again") => Phase::Running { stage: Stage::Probing, full: false },
-        Some("by_hand_homing") => Phase::StartingByHand { homing: true },
-        Some("by_hand_moving") => Phase::StartingByHand { homing: false },
+        Some("homing") => Phase::Running { stage: Stage::Homing, first: Stage::Homing },
+        Some("z_tilt") => Phase::Running { stage: Stage::ZTilt, first: Stage::Homing },
+        Some("probing") => Phase::Running { stage: Stage::Probing, first: Stage::Homing },
+        Some("again") => Phase::Running { stage: Stage::Probing, first: Stage::Probing },
         Some("failed") => Phase::Failed(v["message"].as_str().unwrap_or("").to_string()),
         Some("interrupted") => Phase::Interrupted,
         _ => Phase::Ready,
@@ -987,11 +941,7 @@ mod tests {
     use serde_json::json;
 
     fn state(status: Value) -> State {
-        let mut s = State {
-            connected: true,
-            commands: vec![CHECK.into(), BY_HAND.into(), "Z_TILT_ADJUST".into()],
-            ..State::default()
-        };
+        let mut s = State { connected: true, commands: vec![CHECK.into(), "Z_TILT_ADJUST".into()], ..State::default() };
         s.printer.set_objects(
             &json!({"objects": ["webhooks", "print_stats", "toolhead", "idle_timeout", "z_tilt", TILT, HELPER]}),
         );
@@ -1011,7 +961,8 @@ mod tests {
     fn the_check_homes_runs_z_tilt_then_probes() {
         let s = state(json!({}));
         let mut view = BedScrewsView::default();
-        assert_eq!(check(&s, &mut view, true), Some(Call::gcode("G28".into())));
+        assert!(check_homes(&s));
+        assert_eq!(check(&s, &mut view), Some(Call::gcode("G28".into())));
         assert_eq!(completed(&s, &mut view), Some(Call::gcode("Z_TILT_ADJUST".into())));
         assert_eq!(completed(&s, &mut view), Some(Call::gcode("SCREWS_TILT_CALCULATE".into())));
         assert!(view.probing());
@@ -1024,50 +975,56 @@ mod tests {
         let mut s = state(json!({}));
         s.printer.set_objects(&json!({"objects": ["webhooks", "print_stats", "toolhead", "idle_timeout", TILT]}));
         let mut view = BedScrewsView::default();
-        check(&s, &mut view, true);
+        check(&s, &mut view);
         assert_eq!(completed(&s, &mut view), Some(Call::gcode(CHECK.into())));
     }
 
     #[test]
-    fn again_without_homing_needs_a_homed_printer() {
+    fn a_homed_printer_with_z_tilt_applied_only_probes() {
         let mut view = BedScrewsView::default();
-        assert_eq!(check(&state(json!({})), &mut view, false), None);
-        let homed = state(json!({"toolhead": {"homed_axes": "xyz"}}));
-        assert_eq!(check(&homed, &mut view, false), Some(Call::gcode(CHECK.into())));
-        assert_eq!(view.phase, Phase::Running { stage: Stage::Probing, full: false });
+        let homed = state(json!({"toolhead": {"homed_axes": "xyz"}, "z_tilt": {"applied": true}}));
+        assert!(!check_homes(&homed));
+        assert_eq!(check(&homed, &mut view), Some(Call::gcode(CHECK.into())));
+        assert_eq!(view.phase, Phase::Running { stage: Stage::Probing, first: Stage::Probing });
+        assert_eq!(completed(&homed, &mut view), None);
     }
 
     #[test]
-    fn by_hand_homes_only_when_it_must() {
+    fn a_homed_printer_without_z_tilt_applied_runs_it_without_homing() {
         let mut view = BedScrewsView::default();
-        assert_eq!(by_hand(&state(json!({})), &mut view), Some(Call::gcode("G28".into())));
-        assert_eq!(completed(&state(json!({})), &mut view), Some(Call::gcode(BY_HAND.into())));
-        assert_eq!(completed(&state(json!({})), &mut view), None);
-        let mut view = BedScrewsView::default();
-        let homed = state(json!({"toolhead": {"homed_axes": "xyz"}}));
-        assert_eq!(by_hand(&homed, &mut view), Some(Call::gcode(BY_HAND.into())));
+        let homed = state(json!({"toolhead": {"homed_axes": "xyz"}, "z_tilt": {"applied": false}}));
+        assert!(!check_homes(&homed));
+        assert_eq!(check(&homed, &mut view), Some(Call::gcode("Z_TILT_ADJUST".into())));
+        assert_eq!(completed(&homed, &mut view), Some(Call::gcode(CHECK.into())));
+        assert_eq!(view.phase, Phase::Running { stage: Stage::Probing, first: Stage::ZTilt });
+        assert_eq!(completed(&homed, &mut view), None);
+        // A printer without Z tilt only probes.
+        let mut s = state(json!({"toolhead": {"homed_axes": "xyz"}}));
+        s.printer.set_objects(&json!({"objects": ["webhooks", "print_stats", "toolhead", "idle_timeout", TILT]}));
+        s.printer.merge(&json!({"webhooks": {"state": "ready"}, "print_stats": {"state": "standby"}, "toolhead": {"homed_axes": "xyz"}, "idle_timeout": {"state": "Ready"}}));
+        assert_eq!(first_stage(&s), Stage::Probing);
     }
 
     #[test]
     fn nothing_starts_during_a_print_or_while_busy() {
         let mut view = BedScrewsView::default();
-        assert_eq!(check(&state(json!({"print_stats": {"state": "printing"}})), &mut view, true), None);
-        assert_eq!(check(&state(json!({"idle_timeout": {"state": "Printing"}})), &mut view, true), None);
-        assert_eq!(by_hand(&state(json!({HELPER: {"is_active": true}})), &mut view), None);
+        assert_eq!(check(&state(json!({"print_stats": {"state": "printing"}})), &mut view), None);
+        assert_eq!(check(&state(json!({"idle_timeout": {"state": "Printing"}})), &mut view), None);
+        assert_eq!(check(&state(json!({HELPER: {"is_active": true}})), &mut view), None);
         let s = state(json!({}));
-        check(&s, &mut view, true);
-        assert_eq!(check(&s, &mut view, true), None, "one at a time");
+        check(&s, &mut view);
+        assert_eq!(check(&s, &mut view), None, "one at a time");
     }
 
     #[test]
     fn a_refusal_or_a_lost_connection_stops_the_check() {
         let s = state(json!({}));
         let mut view = BedScrewsView::default();
-        check(&s, &mut view, true);
+        check(&s, &mut view);
         failed(&mut view, "Probe triggered prior to movement");
         assert_eq!(view.phase, Phase::Failed("Probe triggered prior to movement".into()));
         assert_eq!(completed(&s, &mut view), None);
-        check(&s, &mut view, true);
+        check(&s, &mut view);
         interrupted(&mut view);
         assert_eq!(view.phase, Phase::Interrupted);
         // Neither touches a page that ran nothing.
@@ -1086,7 +1043,7 @@ mod tests {
         assert_eq!(probed_screw("probe accuracy results: maximum 1", &list), None);
         let mut view = BedScrewsView::default();
         assert!(!report(&s, &mut view, "probe at 345,345 is z=0"), "only while probing");
-        view.phase = Phase::Running { stage: Stage::Probing, full: true };
+        view.phase = Phase::Running { stage: Stage::Probing, first: Stage::Homing };
         assert!(report(&s, &mut view, "// probe at 345.000,345.000 is z=0.5"));
         assert_eq!(view.probed, Some(2));
     }
@@ -1121,7 +1078,7 @@ mod tests {
         let s = state(json!({}));
         let names: Vec<String> = screws(&s, HELPER).into_iter().map(|s| s.name).collect();
         assert_eq!(names, ["Front left", "Front right", "Last right", "Screw 4"]);
-        assert!(available(&s) && has_check(&s) && has_by_hand(&s));
+        assert!(available(&s) && has_check(&s));
     }
 
     #[test]
@@ -1131,5 +1088,7 @@ mod tests {
         assert_eq!(turn_screws(Language::Russian, 5), "Поверните 5 винтов");
         assert_eq!(turn_screws(Language::English, 1), "Turn 1 screw");
         assert_eq!(turn_screws(Language::Hungarian, 3), "Forgass el 3 csavart");
+        assert_eq!(turn_screws(Language::Chinese, 1), "转动 1 颗螺丝");
+        assert_eq!(turn_screws(Language::Chinese, 5), "转动 5 颗螺丝");
     }
 }

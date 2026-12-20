@@ -6,6 +6,7 @@ pub enum Language {
     English,
     Russian,
     Hungarian,
+    Chinese,
 }
 
 impl Language {
@@ -13,6 +14,7 @@ impl Language {
         match self {
             Language::English => english,
             Language::Hungarian => hungarian(english),
+            Language::Chinese => super::i18n_zh::chinese(english),
             Language::Russian => russian,
         }
     }
@@ -21,6 +23,7 @@ impl Language {
         match self {
             Language::English => "en",
             Language::Hungarian => "hu",
+            Language::Chinese => "zh",
             Language::Russian => "ru",
         }
     }
@@ -30,6 +33,7 @@ impl Language {
         match self {
             Language::English => "English",
             Language::Hungarian => "Magyar",
+            Language::Chinese => "简体中文",
             Language::Russian => "Русский",
         }
     }
@@ -37,6 +41,7 @@ impl Language {
     pub fn from_value(value: &serde_json::Value) -> Language {
         match value.as_str() {
             Some("hu") => Language::Hungarian,
+            Some("zh") => Language::Chinese,
             Some("ru") => Language::Russian,
             _ => Language::English,
         }
@@ -66,6 +71,9 @@ pub fn cancel_print(language: Language) -> &'static str {
 pub fn text(language: Language, source: &str) -> &str {
     if language == Language::Hungarian {
         return hungarian(source);
+    }
+    if language == Language::Chinese {
+        return super::i18n_zh::chinese(source);
     }
     if language != Language::Russian {
         return source;
@@ -189,10 +197,7 @@ pub fn text(language: Language, source: &str) -> &str {
         "Level" => "Ровно",
         "Clockwise" => "По часовой",
         "Counterclockwise" => "Против часовой",
-        "Level by hand" => "Выровнять вручную",
-        "Level by hand?" => "Выровнять вручную?",
         "Homing…" => "Базирование…",
-        "Moving to the first screw…" => "Переход к первому винту…",
         "Not checked yet" => "Ещё не проверено",
         "Homes, runs Z tilt adjust, then probes beside each screw and shows how far to turn it." => "Выполняет базирование, выравнивает наклон Z, затем измеряет у каждого винта и показывает, насколько его повернуть.",
         "Homes, then probes beside each screw and shows how far to turn it." => "Выполняет базирование, затем измеряет у каждого винта и показывает, насколько его повернуть.",
@@ -200,10 +205,10 @@ pub fn text(language: Language, source: &str) -> &str {
         "Check bed screws?" => "Проверить винты стола?",
         "The printer homes, levels the bed with Z tilt, then probes beside each screw. Clear the bed first." => "Принтер выполнит базирование, выровняет наклон Z и измерит у каждого винта. Сначала уберите всё со стола.",
         "The printer homes, then probes beside each screw. Clear the bed first." => "Принтер выполнит базирование и измерит у каждого винта. Сначала уберите всё со стола.",
-        "The printer homes, then lowers the nozzle to each screw in turn. Clear the bed first." => "Принтер выполнит базирование и по очереди опустит сопло к каждому винту. Сначала уберите всё со стола.",
         "Bed is level" => "Стол ровный",
         "Turn each screw the way its arrow shows, then check again. 01:15 is one full turn and a quarter." => "Поверните каждый винт по стрелке, затем проверьте снова. 01:15 — это один полный оборот и ещё четверть.",
-        "Again without homing" => "Снова без базирования",
+        "Probes beside each screw and shows how far to turn it." => "Измеряет у каждого винта и показывает, насколько его повернуть.",
+        "Runs Z tilt adjust, then probes beside each screw and shows how far to turn it." => "Выравнивает наклон Z, затем измеряет у каждого винта и показывает, насколько его повернуть.",
         "Checking bed screws…" => "Проверка винтов стола…",
         "Z tilt adjust" => "Выравнивание наклона Z",
         "Probing screws" => "Измерение винтов",
@@ -1570,10 +1575,7 @@ fn hungarian(source: &str) -> &str {
         "Level" => "Vízszintes",
         "Clockwise" => "Jobbra",
         "Counterclockwise" => "Balra",
-        "Level by hand" => "Kézi szintezés",
-        "Level by hand?" => "Kézi szintezés?",
         "Homing…" => "Nullázás…",
-        "Moving to the first screw…" => "Az első csavarhoz áll…",
         "Not checked yet" => "Még nincs ellenőrizve",
         "Homes, runs Z tilt adjust, then probes beside each screw and shows how far to turn it." => "Nulláz, beállítja a Z-dőlést, majd minden csavar mellett mér, és megmutatja, mennyit kell rajta fordítani.",
         "Homes, then probes beside each screw and shows how far to turn it." => "Nulláz, majd minden csavar mellett mér, és megmutatja, mennyit kell rajta fordítani.",
@@ -1581,10 +1583,10 @@ fn hungarian(source: &str) -> &str {
         "Check bed screws?" => "Ellenőrzöd az asztalcsavarokat?",
         "The printer homes, levels the bed with Z tilt, then probes beside each screw. Clear the bed first." => "A gép nulláz, beállítja a Z-dőlést, majd minden csavar mellett mér. Előbb ürítsd ki az asztalt.",
         "The printer homes, then probes beside each screw. Clear the bed first." => "A gép nulláz, majd minden csavar mellett mér. Előbb ürítsd ki az asztalt.",
-        "The printer homes, then lowers the nozzle to each screw in turn. Clear the bed first." => "A gép nulláz, majd sorban minden csavarhoz leengedi a fúvókát. Előbb ürítsd ki az asztalt.",
         "Bed is level" => "Az asztal vízszintes",
         "Turn each screw the way its arrow shows, then check again. 01:15 is one full turn and a quarter." => "Forgasd el a csavarokat a nyilak irányába, majd ellenőrizd újra. A 01:15 egy teljes és egy negyed fordulat.",
-        "Again without homing" => "Újra nullázás nélkül",
+        "Probes beside each screw and shows how far to turn it." => "Minden csavar mellett mér, és megmutatja, mennyit kell rajta fordítani.",
+        "Runs Z tilt adjust, then probes beside each screw and shows how far to turn it." => "Beállítja a Z-dőlést, majd minden csavar mellett mér, és megmutatja, mennyit kell rajta fordítani.",
         "Checking bed screws…" => "Asztalcsavarok ellenőrzése…",
         "Z tilt adjust" => "Z-dőlés beállítása",
         "Probing screws" => "Csavarok mérése",
@@ -1627,6 +1629,18 @@ mod tests {
         assert_eq!(text(lang, "Settings"), "Beállítások");
         assert_eq!(text(lang, "Emergency stop"), "Vészleállítás");
         assert_eq!(text(lang, "Árvíztűrő_42.gcode"), "Árvíztűrő_42.gcode");
+    }
+
+    #[test]
+    fn chinese_roundtrip_and_external_names() {
+        let lang = Language::from_value(&serde_json::json!("zh"));
+        assert_eq!(lang.id(), "zh");
+        assert_eq!(lang.name(), "简体中文");
+        assert_eq!(text(lang, "Settings"), "设置");
+        assert_eq!(text(lang, "Emergency stop"), "急停");
+        assert_eq!(text(lang, "Wait for the printer to finish the last command."), "请等待打印机完成上一条命令。");
+        assert_eq!(text(lang, "打印机_42.gcode"), "打印机_42.gcode");
+        assert_eq!(text(Language::Russian, "Workshop"), "Workshop");
     }
 
     #[test]

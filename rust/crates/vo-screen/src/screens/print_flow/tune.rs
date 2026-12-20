@@ -42,6 +42,7 @@ fn quiet_text(language: Language, speed: f64) -> String {
         Language::English => format!("Quiet hours slow this print to {speed}%."),
         Language::Hungarian => format!("A csendes órák {speed}%-ra lassítják ezt a nyomtatást."),
         Language::Russian => format!("Тихие часы замедляют эту печать до {speed}%."),
+        Language::Chinese => format!("静音时段会将本次打印速度降至 {speed}%。"),
     }
 }
 
@@ -83,6 +84,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &PrintView) {
         crate::data::i18n::Language::Hungarian => format!("lépés {z_step}"),
         crate::data::i18n::Language::English => format!("step {z_step}"),
         crate::data::i18n::Language::Russian => format!("шаг {z_step}"),
+        crate::data::i18n::Language::Chinese => format!("步长 {z_step}"),
     };
     let mut rows: Vec<(Knob, &str, Option<String>)> = vec![(Knob::Speed, "Speed", None), (Knob::Flow, "Flow", None)];
     if p.num("extruder", "pressure_advance").is_some() {
@@ -134,6 +136,8 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &PrintView) {
             (crate::data::i18n::Language::English, _) => format!("{count} on the plate"),
             (crate::data::i18n::Language::Russian, n) if n > 0 => format!("Осталось {} из {count}", count - left_out),
             (crate::data::i18n::Language::Russian, _) => format!("На столе: {count}"),
+            (crate::data::i18n::Language::Chinese, n) if n > 0 => format!("剩余 {} / {count}", count - left_out),
+            (crate::data::i18n::Language::Chinese, _) => format!("热床上 {count} 个"),
         };
         buttons.push(("Objects", sub, PrintAction::Objects));
     }

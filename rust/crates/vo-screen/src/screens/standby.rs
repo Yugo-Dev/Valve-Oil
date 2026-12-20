@@ -45,7 +45,7 @@ pub fn key(s: &State, look: &Look) -> u64 {
 /// The column's parts: the name row, the clock, the temperatures, and "Tap to wake", with the gaps between.
 const NAME_ROW: f32 = 34.0;
 const CLOCK: f32 = 120.0;
-/// AM or PM beside the clock on a 12-hour printer, and the gap before it.
+/// AM or PM beside the clock on a 12-hour printer, and the gap between them.
 const HALF: f32 = 40.0;
 const HALF_GAP: f32 = 12.0;
 const WAKE_GAP: f32 = 28.0;
@@ -58,7 +58,12 @@ fn column_height() -> f32 {
 pub fn room<A: Clone + PartialEq>(ui: &Ui<A>, s: &State, look: &Look) -> (f32, f32) {
     let name_w = ui.measure(s.identity.title(), &TextStyle::new(20.0, SEMIBOLD)).min(600.0)
         + look.mark.as_ref().map_or(0.0, |m| m.width as f32 + 12.0);
-    let half_w = if s.twelve_hour { HALF_GAP + ui.measure("PM", &TextStyle::new(HALF, BOLD)) } else { 0.0 };
+    let half_w = if s.twelve_hour {
+        let widest = format::halves(s.language()).map(|half| ui.measure(half, &TextStyle::new(HALF, BOLD)));
+        HALF_GAP + widest[0].max(widest[1])
+    } else {
+        0.0
+    };
     let clock_w = ui.measure("88:88", &TextStyle::new(CLOCK, BOLD)) + half_w;
     let temps_w = ui.measure(&temperatures(s), &TextStyle::new(17.0, 400));
     let w = name_w.max(clock_w).max(temps_w);
@@ -96,13 +101,16 @@ pub fn draw_at<A: Clone + PartialEq>(ui: &mut Ui<A>, s: &State, look: &Look, dx:
     }
     widgets::text_fit(ui, x, top + (NAME_ROW - lh(20.0)) / 2.0, lh(20.0), name, name_style, ink_2, 600.0);
 
-    // On a 12-hour printer, AM or PM goes beside the digits, smaller, on their baseline.
-    let clock = format::clock(s.now, s.twelve_hour, s.language());
-    let (digits, half) = clock.split_once(' ').unwrap_or((&clock, ""));
-    let runs = [
-        (digits, TextStyle::new(CLOCK, BOLD), ink, 0.0),
-        (half, TextStyle::new(HALF, BOLD), ink_2, if half.is_empty() { 0.0 } else { HALF_GAP }),
-    ];
+    // On a 12-hour printer, AM or PM goes beside the digits, smaller, on their baseline, on the side the language
+    // writes it.
+    let (digits, half) = format::clock_parts(s.now, s.twelve_hour, s.language());
+    let gap = if half.is_empty() { 0.0 } else { HALF_GAP };
+    let (clock_style, half_style) = (TextStyle::new(CLOCK, BOLD), TextStyle::new(HALF, BOLD));
+    let runs = if format::half_first(s.language()) {
+        [(half, half_style, ink_2, 0.0), (digits.as_str(), clock_style, ink, gap)]
+    } else {
+        [(digits.as_str(), clock_style, ink, 0.0), (half, half_style, ink_2, gap)]
+    };
     let w = widgets::runs_width(ui, &runs);
     widgets::text_runs(ui, cx - w / 2.0, baseline(top + NAME_ROW + 12.0, CLOCK, CLOCK), &runs);
 
@@ -140,5 +148,31 @@ mod tests {
         assert_eq!(key(&s, &look), a, "a tenth of a degree and 20 seconds show nothing new");
         s.printer.merge(&json!({"extruder": {"temperature": 26.6}}));
         assert_ne!(key(&s, &look), a);
+    }
+
+    #[test]
+    fn the_half_of_the_day_is_small_on_the_side_the_language_writes_it() {
+        use crate::data::i18n::Language;
+        use crate::gfx::text::Fonts;
+        let fonts = Fonts::new();
+        let look = Look::new(&Identity::default());
+        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
+            let mut s = State { now: 1796589120.0, twelve_hour: true, ..State::default() };
+            s.system.prefs.language = language;
+            let (digits, half) = format::clock_parts(s.now, true, language);
+            let mut ui: Ui<()> = Ui::new(&fonts, &look.theme, None);
+            draw(&mut ui, &s, &look);
+            let items = ui.finish().items;
+            let at = |wanted: &str| {
+                items.iter().find_map(|item| match &item.step {
+                    Step::Text { x, text, style, .. } if text == wanted => Some((*x, style.size)),
+                    _ => None,
+                })
+            };
+            let (digits_x, digits_size) = at(&digits).expect("digits");
+            let (half_x, half_size) = at(half).expect("half of the day");
+            assert_eq!((digits_size, half_size), (CLOCK, HALF), "{language:?}");
+            assert_eq!(half_x < digits_x, format::half_first(language), "{language:?}");
+        }
     }
 }

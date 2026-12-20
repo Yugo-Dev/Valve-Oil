@@ -550,6 +550,9 @@ fn dialog(ui: &mut Ui<Action>, s: &State, local: &Local, ask: &Ask) {
                 crate::data::i18n::Language::Russian => {
                     format!("На накопителе находится Valve Oil {release}. Ничего не изменится, пока вы не нажмёте «Установить».")
                 }
+                crate::data::i18n::Language::Chinese => {
+                    format!("驱动器上有 Valve Oil {release}。在你点击安装前，不会有任何改动。")
+                }
             };
             act = act.icon(Icon::HardDrive, 20.0);
             cancel_label = "Back";

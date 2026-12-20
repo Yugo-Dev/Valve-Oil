@@ -1,6 +1,5 @@
-import { Check, CircleAlert, Hand, Scale } from 'lucide-react'
+import { Check, CircleAlert, Scale } from 'lucide-react'
 import { Card } from '../ui'
-import { attempt } from '../toast'
 import { useObject, usePrinter, runGcode } from '../../state/printer'
 import { createStore, useStore } from '../../lib/store'
 import { errorText } from '../../lib/browser'
@@ -39,14 +38,8 @@ async function runCheck(stages: Stage[]) {
   screwCheck.set({ state: 'idle' })
 }
 
-/** Klipper's BED_SCREWS_ADJUST, homing first when the printer isn't homed. Its dialog opens while it runs. */
-export async function levelByHand(homed: boolean) {
-  if (!homed && (await attempt(() => whileHoming(() => runGcode('G28')))) === undefined) return
-  send('BED_SCREWS_ADJUST')
-}
-
 export function LevelingCard() {
-  const { zTilt, screws, byHand } = useLeveling()
+  const { zTilt, screws } = useLeveling()
   const { busy, homed } = usePrinterFlags()
   const zt = useObject('z_tilt')
   return (
@@ -66,22 +59,8 @@ export function LevelingCard() {
           <p className="m-0 text-[12.5px] text-ink-3">{t('tune.calibrate.z_tilt_hint')}</p>
         </div>
       )}
-      {zTilt && (screws || byHand) && <div className="sep my-3.5" />}
-      {screws ? (
-        <BedScrews zTilt={zTilt} byHand={byHand} />
-      ) : (
-        byHand && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="section-label">{t('tune.calibrate.bed_screws')}</span>
-            <span className="flex-1" />
-            {!busy && (
-              <button className="btn btn-sm" onClick={() => levelByHand(homed)}>
-                <Hand size={14} /> {t('tune.calibrate.level_by_hand')}
-              </button>
-            )}
-          </div>
-        )
-      )}
+      {zTilt && screws && <div className="sep my-3.5" />}
+      {screws && <BedScrews zTilt={zTilt} />}
     </Card>
   )
 }
@@ -99,8 +78,9 @@ function StageRow({ done, now, children, extra }: { done: boolean; now: boolean;
 }
 
 /** The bed screws check: the bed with each screw's turn, and beside it what the check found or where it is. */
-function BedScrews({ zTilt, byHand }: { zTilt: boolean; byHand: boolean }) {
+function BedScrews({ zTilt }: { zTilt: boolean }) {
   const { busy, homed } = usePrinterFlags()
+  const tilted = !!useObject('z_tilt').applied
   const settings = usePrinter((s) => s.settings)
   const sta = useObject('screws_tilt_adjust')
   const check = useStore(screwCheck, (c) => c)
@@ -110,7 +90,10 @@ function BedScrews({ zTilt, byHand }: { zTilt: boolean; byHand: boolean }) {
   const summary = screwSummary(list)
   const running = check.state === 'running' ? check : null
   const probing = running?.stage === 'probing' ? (probingScrew(configScrews(settings.screws_tilt_adjust), consoleLog, running.since) ?? 0) : null
-  const full: Stage[] = zTilt ? ['homing', 'z_tilt', 'probing'] : ['homing', 'probing']
+  // Homes only when the printer isn't homed, so it never homes again, and runs Z tilt unless it's still applied.
+  // Klipper clears applied when the motors turn off, which unhomes the printer too.
+  const tilt = zTilt && !(homed && tilted)
+  const stages: Stage[] = [...(homed ? [] : ['homing' as const]), ...(tilt ? ['z_tilt' as const] : []), 'probing']
   const idle = !busy && !running
 
   const state = (i: number): ScrewState => {
@@ -151,7 +134,7 @@ function BedScrews({ zTilt, byHand }: { zTilt: boolean; byHand: boolean }) {
         </div>
         <p className="m-0 text-[13px] text-ink-2">{check.error}</p>
         {idle && (
-          <button className="btn btn-primary mt-2" onClick={() => runCheck(full)}>
+          <button className="btn btn-primary mt-2" onClick={() => runCheck(stages)}>
             {t('common.try_again')}
           </button>
         )}
@@ -173,14 +156,9 @@ function BedScrews({ zTilt, byHand }: { zTilt: boolean; byHand: boolean }) {
         {!level && <p className="m-0 text-[12.5px] text-ink-2">{t('tune.calibrate.turn_hint')}</p>}
         {idle && (
           <div className="mt-2 grid gap-1.5">
-            <button className={`btn ${level ? '' : 'btn-primary'}`} onClick={() => runCheck(full)}>
+            <button className={`btn ${level ? '' : 'btn-primary'}`} onClick={() => runCheck(stages)}>
               {t('tune.calibrate.check_again')}
             </button>
-            {homed && (
-              <button className="btn btn-ghost" onClick={() => runCheck(['probing'])}>
-                {t('tune.calibrate.again_no_home')}
-              </button>
-            )}
           </div>
         )}
       </div>
@@ -189,9 +167,11 @@ function BedScrews({ zTilt, byHand }: { zTilt: boolean; byHand: boolean }) {
     side = (
       <div className="grid content-start gap-2">
         <div className="text-[16px] font-bold">{t('tune.calibrate.not_checked')}</div>
-        <p className="m-0 text-[12.5px] text-ink-2">{zTilt ? t('tune.calibrate.check_hint') : t('tune.calibrate.check_hint_no_tilt')}</p>
+        <p className="m-0 text-[12.5px] text-ink-2">
+          {homed ? (tilt ? t('tune.calibrate.check_hint_tilt') : t('tune.calibrate.check_hint_homed')) : tilt ? t('tune.calibrate.check_hint') : t('tune.calibrate.check_hint_no_tilt')}
+        </p>
         {idle && (
-          <button className="btn btn-primary mt-2" onClick={() => runCheck(full)}>
+          <button className="btn btn-primary mt-2" onClick={() => runCheck(stages)}>
             {t('tune.calibrate.check_screws')}
           </button>
         )}
@@ -207,14 +187,7 @@ function BedScrews({ zTilt, byHand }: { zTilt: boolean; byHand: boolean }) {
         <div className={wide ? '' : 'mx-auto w-full max-w-[460px]'}>
           <ScrewMap screws={list} state={state} />
         </div>
-        <div className="grid content-start gap-3">
-          {side}
-          {byHand && idle && (
-            <button className="btn" onClick={() => levelByHand(homed)}>
-              <Hand size={15} /> {t('tune.calibrate.level_by_hand')}
-            </button>
-          )}
-        </div>
+        <div className="grid content-start gap-3">{side}</div>
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 // Bed screws on the VO screen: Settings → Calibration → Bed screws, a page of its own with the bed from above.
-// VO_CORNER_BED_SCREW_CHECK (Klipper's SCREWS_TILT_CALCULATE after homing and Z tilt) and Klipper's by-hand
-// BED_SCREWS_ADJUST, as Valve Oil UI's Tune → Bed → Bed leveling runs them.
+// VO_CORNER_BED_SCREW_CHECK (Klipper's SCREWS_TILT_CALCULATE after homing and Z tilt) as Valve Oil UI's Tune → Bed →
+// Bed leveling runs it, and Klipper's by-hand BED_SCREWS_ADJUST when it starts from the console.
 import type { ReactNode } from 'react'
 import { Anchor, Check, ChevronRight, CircleAlert, Hand, Scale, X } from 'lucide-react'
 import { Frame } from './main'
@@ -207,7 +207,6 @@ function Ready({ ask }: { ask?: boolean }) {
           </div>
           <div className="mt-auto flex flex-col gap-2.5">
             <button className="btn btn-primary h-[56px] text-[16px]!">Check bed screws</button>
-            <button className="btn h-[48px] text-[15px]!"><Hand size={18} /> Level by hand</button>
           </div>
         </>
       }
@@ -287,7 +286,6 @@ function Results({ level }: { level?: boolean }) {
           </div>
           <div className="mt-auto flex flex-col gap-2.5">
             <button className={`btn ${level ? '' : 'btn-primary'} h-[56px] text-[16px]!`}>Check again</button>
-            <button className="btn btn-ghost h-[44px] text-[14px]!">Again without homing</button>
           </div>
         </>
       }

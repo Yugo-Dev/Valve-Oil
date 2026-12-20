@@ -323,10 +323,20 @@ ZeroTier is not carried in release bundles either. When the operator installs th
   - `installer/system/touchscreen/touch-ui.bin`, `installer/system/touchscreen/installing.png`, and `installer/system/touchscreen/updating.png`, which carry glyphs that [`scripts/render_touchscreen_images.py`](scripts/render_touchscreen_images.py) rasterizes from it
   - `installer/system/vo_services/vo-services`, whose VO screen carries the font unmodified and draws text from it
 
+## Noto Sans SC
+
+- Source: <https://github.com/google/fonts/tree/main/ofl/notosanssc> (`NotoSansSC[wght].ttf` at commit `2894aab31764f10f29c421bdfd2340d3b382d384`, font version 2.004)
+- Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+- License: SIL Open Font License 1.1
+- License text: [`LICENSES/NotoSansSC-OFL-1.1.txt`](LICENSES/NotoSansSC-OFL-1.1.txt), also beside the subset as `scripts/fonts/OFL-NotoSansSC.txt`
+- Paths:
+  - `scripts/fonts/NotoSansSC-VF.ttf`, a subset made with fontTools 4.61.1 `pyftsubset` and its default options, variable `wght` kept, to build, not shipped on its own. It holds GB2312's symbols (rows 1 to 9) and level 1 hanzi (rows 16 to 55), U+3000 to U+303F, U+FF00 to U+FFEF, and every other CJK character in `rust/crates/vo-screen/src/`. Montserrat draws the Latin text.
+  - `installer/system/vo_services/vo-services`, whose VO screen carries the subset and draws Chinese text from it
+
 ## VO screen
 
 - Source: [`rust/crates/vo-screen/`](rust/crates/vo-screen/), built into `installer/system/vo_services/vo-services` (see "Rust crates in vo-services" above for the crates it links)
-- It carries Montserrat (above) and the path data of the lucide icons in [`rust/crates/vo-screen/src/gfx/icons.rs`](rust/crates/vo-screen/src/gfx/icons.rs), from lucide-react 1.71.0 under the ISC license (some icons MIT, from Feather), with the license text in [`LICENSES/lucide-ISC.txt`](LICENSES/lucide-ISC.txt).
+- It carries Montserrat (above), Noto Sans SC (above), and the path data of the lucide icons in [`rust/crates/vo-screen/src/gfx/icons.rs`](rust/crates/vo-screen/src/gfx/icons.rs), from lucide-react 1.71.0 under the ISC license (some icons MIT, from Feather), with the license text in [`LICENSES/lucide-ISC.txt`](LICENSES/lucide-ISC.txt).
 
 ## Valve Oil UI
 

@@ -37,7 +37,30 @@ The installer SHALL deploy firmware-scoped Klipper source only from validated pr
 - **AND** a post-activation saved-variable mismatch retains its exact authorized expectations and blocks later install or automatic-update work until an exact live Moonraker verification succeeds; dry-run verification preserves the marker, and terminal uninstall removes it only after successful postflight while rollback preserves it
 - **AND** while Klipper is halted on an error, install retains the expectations and verifies them after it restarts Klipper
 
-### Requirement: Package-owned Klipper extra modules
+### Requirement: Heater targets stay within the printer's limits
+Valve Oil's configuration SHALL hold every heater's target, however it is set, to the lowest of the temperature QIDI advertises for that heater (`printer_profile.cfg`), its `target_max_temp`, and its `max_temp`. A higher target SHALL heat to that limit and the console SHALL say so, once for a repeated request. Klipper's `max_temp` and shutdown checks SHALL be unchanged. A macro waiting for a requested temperature above the limit SHALL wait for the limit.
+
+#### Scenario: A print file asks for a hotter bed
+- **WHEN** a print file sends `M140 S125` twice on a Q2, whose bed QIDI advertises up to 120 °C and whose bed `max_temp` is 125 °C
+- **THEN** the bed heats to 120 °C, the console says once that the target is above the printer's 120 °C limit, and the print carries on
+- **AND** on the Max 4, Plus 5, and Smart 5, QIDI's own `M140` holds the bed to the same limit without a message, as on stock
+
+#### Scenario: The console sets a hotter chamber
+- **WHEN** the console sends `SET_HEATER_TEMPERATURE HEATER=chamber TARGET=68` on a Max 4
+- **THEN** the chamber heats to 65 °C and the console says so
+
+#### Scenario: A Box heater above its limit
+- **WHEN** any command sets a QIDI Box heater's target to 70 °C, with its `target_max_temp` of 65 °C
+- **THEN** the Box heats to 65 °C and the console says so
+
+#### Scenario: A filament change for a hotter filament
+- **WHEN** the slicer's filament change sends `M104 S395` and `M109.0 S395` on a printer whose nozzle QIDI advertises up to 370 °C
+- **THEN** the nozzle heats to 370 °C and the change waits for 369 °C before it carries on
+
+#### Scenario: Targets at or below the limit
+- **WHEN** a heater's target is set at or below its limit, or to 0
+- **THEN** the target is set as given and the console says nothing about it
+
 Install and update SHALL place each bundled package-owned Klipper extra module, together with Valve Oil's configuration section that loads it, and uninstall SHALL remove the module only when it still matches the bundled payload.
 
 #### Scenario: Install places and verifies the module

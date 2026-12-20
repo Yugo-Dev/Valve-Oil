@@ -127,8 +127,12 @@ impl HeaterSetup {
                 format!("Fűtés {} °C-ra, {h} órán át", gnum(self.heat_to))
             }
             (crate::data::i18n::Language::English, Some(h)) => format!("Heat to {} °C for {h} h", gnum(self.heat_to)),
+            (crate::data::i18n::Language::Chinese, Some(h)) => {
+                format!("加热到 {} °C，持续 {h} 小时", gnum(self.heat_to))
+            }
             (crate::data::i18n::Language::Hungarian, None) => format!("Fűtés {} °C-ra", gnum(self.heat_to)),
             (crate::data::i18n::Language::English, None) => format!("Heat to {} °C", gnum(self.heat_to)),
+            (crate::data::i18n::Language::Chinese, None) => format!("加热到 {} °C", gnum(self.heat_to)),
             (crate::data::i18n::Language::Russian, Some(h)) => format!("Нагреть до {} °C на {h} ч", gnum(self.heat_to)),
             (crate::data::i18n::Language::Russian, None) => format!("Нагреть до {} °C", gnum(self.heat_to)),
         }
@@ -162,7 +166,7 @@ fn off(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Climat
     readings(ui, Rect::new(inner.x, inner.y, inner.w, 44.0), c);
     let mut y = inner.y + 44.0 + 16.0;
     let limiters = model::heat_limiters(b, h.number);
-    let types = model::list_and(&limit_types(&limiters), s.language());
+    let types = model::list_and(&limit_types(&limiters, s.language()), s.language());
     let where_ = model::list_and(&limiters.iter().map(|sl| sl.label.clone()).collect::<Vec<_>>(), s.language());
     if max <= 0.0 {
         let text = match s.language() {
@@ -171,6 +175,11 @@ fn off(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Climat
             }
             crate::data::i18n::Language::English => {
                 format!("QIDI's filament settings give {types} a Box heating limit of 0 °C, so Heat stays off while it's in {where_}.")
+            }
+            crate::data::i18n::Language::Chinese => {
+                format!(
+                    "QIDI 的耗材设置将 {types} 的 Box 加热上限设为 0 °C，因此当它位于 {where_} 时，加热功能保持关闭。"
+                )
             }
             crate::data::i18n::Language::Russian => {
                 format!("В настройках QIDI для {types} задан предел нагрева Box 0 °C, поэтому нагрев недоступен, пока этот филамент находится в {where_}.")
@@ -189,6 +198,9 @@ fn off(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Climat
             }
             crate::data::i18n::Language::English => {
                 format!("Up to {} °C, QIDI's limit for {types} in {where_}.", gnum(max))
+            }
+            crate::data::i18n::Language::Chinese => {
+                format!("最高 {} °C，这是 QIDI 为 {where_} 中的 {types} 设定的限制。", gnum(max))
             }
             crate::data::i18n::Language::Russian => {
                 format!("До {} °C — предел QIDI для {types} в {where_}.", gnum(max))
@@ -239,6 +251,7 @@ fn running(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Cl
     let title = match s.language() {
         crate::data::i18n::Language::Hungarian => format!("Fűtés {} °C-ra", gnum(target)),
         crate::data::i18n::Language::English => format!("Heating to {} °C", gnum(target)),
+        crate::data::i18n::Language::Chinese => format!("正在加热到 {} °C", gnum(target)),
         crate::data::i18n::Language::Russian => format!("Нагрев до {} °C", gnum(target)),
     };
     widgets::text(ui, p.x + 20.0 + 8.0, y, lh(20.0), &title, TextStyle::new(20.0, BOLD), accent_ink);
@@ -250,6 +263,7 @@ fn running(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Cl
             let time = match s.language() {
                 crate::data::i18n::Language::Hungarian => format!("Még {}", format::duration(l, s.language())),
                 crate::data::i18n::Language::English => format!("{} left", format::duration(l, s.language())),
+                crate::data::i18n::Language::Chinese => format!("剩余 {}", format::duration(l, s.language())),
                 crate::data::i18n::Language::Russian => format!("Осталось {}", format::duration(l, s.language())),
             };
             let ends = match s.language() {
@@ -258,6 +272,9 @@ fn running(ui: &mut Ui<Action>, s: &State, b: &BoxModel, h: &HeaterSetup, c: &Cl
                 }
                 crate::data::i18n::Language::English => {
                     format!(" · ends {}", format::clock(s.now + l, s.twelve_hour, s.language()))
+                }
+                crate::data::i18n::Language::Chinese => {
+                    format!(" · {} 结束", format::clock(s.now + l, s.twelve_hour, s.language()))
                 }
                 crate::data::i18n::Language::Russian => {
                     format!(" · до {}", format::clock(s.now + l, s.twelve_hour, s.language()))
@@ -336,10 +353,13 @@ fn field(ui: &mut Ui<Action>, x: f32, y: f32, label: &'static str) -> f32 {
 }
 
 /// The filament types that set the limit, each once.
-fn limit_types(limiters: &[&crate::data::qbox::Slot]) -> Vec<String> {
+fn limit_types(limiters: &[&crate::data::qbox::Slot], language: crate::data::i18n::Language) -> Vec<String> {
     let mut types: Vec<String> = Vec::new();
     for sl in limiters {
-        let name = sl.kind.clone().or(sl.name.clone()).unwrap_or_else(|| "filament".into());
+        let name = sl.kind.clone().or(sl.name.clone()).unwrap_or_else(|| match language {
+            crate::data::i18n::Language::Chinese => "耗材".into(),
+            _ => "filament".into(),
+        });
         if !types.contains(&name) {
             types.push(name);
         }
@@ -375,6 +395,7 @@ fn turn_off_after(ui: &mut Ui<Action>, x: f32, y: f32, w: f32, h: &HeaterSetup, 
         let text = match ui.locale() {
             crate::data::i18n::Language::Hungarian => format!("{hr} ó"),
             crate::data::i18n::Language::English => format!("{hr} h"),
+            crate::data::i18n::Language::Chinese => format!("{hr} 小时"),
             crate::data::i18n::Language::Russian => format!("{hr} ч"),
         };
         chip(ui, r, &text, h.turn_off == TurnOff::Hours(*hr), BoxAction::TurnOff(TurnOff::Hours(*hr)));
@@ -400,6 +421,7 @@ fn turn_off_after(ui: &mut Ui<Action>, x: f32, y: f32, w: f32, h: &HeaterSetup, 
     let hour = match ui.locale() {
         crate::data::i18n::Language::Hungarian => "ó",
         crate::data::i18n::Language::English => "h",
+        crate::data::i18n::Language::Chinese => "小时",
         crate::data::i18n::Language::Russian => "ч",
     };
     let (nw, uw) = (ui.measure(&n, &num), ui.measure(hour, &unit));
@@ -468,6 +490,7 @@ fn progress(c: &Climate, language: crate::data::i18n::Language) -> (f32, String)
             match language {
                 crate::data::i18n::Language::Hungarian => format!("{} °C-on", gnum(target)),
                 crate::data::i18n::Language::English => format!("At {} °C", gnum(target)),
+                crate::data::i18n::Language::Chinese => format!("已达到 {} °C", gnum(target)),
                 crate::data::i18n::Language::Russian => format!("Достигнуто {} °C", gnum(target)),
             },
         )
@@ -479,6 +502,7 @@ fn progress(c: &Climate, language: crate::data::i18n::Language) -> (f32, String)
             match language {
                 crate::data::i18n::Language::Hungarian => format!("{temp} / {} °C", gnum(target)),
                 crate::data::i18n::Language::English => format!("{temp} of {} °C", gnum(target)),
+                crate::data::i18n::Language::Chinese => format!("{temp} / {} °C", gnum(target)),
                 crate::data::i18n::Language::Russian => format!("{temp} из {} °C", gnum(target)),
             },
         )

@@ -201,6 +201,7 @@ pub fn over(ui: &mut Ui<Action>, s: &State, setup: &Setup) {
                 crate::data::i18n::Language::Hungarian => format!("Betöltés · {p}"),
                 crate::data::i18n::Language::English => format!("Load {p}"),
                 crate::data::i18n::Language::Russian => format!("Загрузить {p}"),
+                crate::data::i18n::Language::Chinese => format!("加载 {p}"),
             };
             (p.clone(), label)
         }));
@@ -209,6 +210,7 @@ pub fn over(ui: &mut Ui<Action>, s: &State, setup: &Setup) {
                 crate::data::i18n::Language::Hungarian => format!("Betöltés · {} (nincs mentve)", i.chosen.mesh),
                 crate::data::i18n::Language::English => format!("Load {} (not saved)", i.chosen.mesh),
                 crate::data::i18n::Language::Russian => format!("Загрузить {} (не сохранено)", i.chosen.mesh),
+                crate::data::i18n::Language::Chinese => format!("加载 {}（未保存）", i.chosen.mesh),
             };
             labels.push((i.chosen.mesh.clone(), label));
         }
@@ -271,6 +273,7 @@ fn left_card(ui: &mut Ui<Action>, s: &State, setup: &Setup, i: &Info, r: Rect) {
                     crate::data::i18n::Language::Hungarian => format!("{h:.2} mm"),
                     crate::data::i18n::Language::English => format!("{h:.2} mm"),
                     crate::data::i18n::Language::Russian => format!("{h:.2} мм"),
+                    crate::data::i18n::Language::Chinese => format!("{h:.2} mm"),
                 })
                 .unwrap_or_else(dash),
         ),
@@ -443,6 +446,9 @@ fn box_card(ui: &mut Ui<Action>, s: &State, setup: &Setup, i: &Info, tools: &[Fi
                                     format!("No {kind} filament is loaded in the Box.")
                                 }
                                 crate::data::i18n::Language::Russian => format!("В Box не загружен филамент {kind}."),
+                                crate::data::i18n::Language::Chinese => {
+                                    format!("Box 中没有加载 {kind} 耗材。")
+                                }
                             }
                         };
                         let r = cell(1);
@@ -595,12 +601,14 @@ fn options_card(ui: &mut Ui<Action>, s: &State, setup: &Setup, i: &Info, r: Rect
             crate::data::i18n::Language::Hungarian => format!("Betöltés · {}", i.chosen.mesh),
             crate::data::i18n::Language::English => format!("Load {}", i.chosen.mesh),
             crate::data::i18n::Language::Russian => format!("Загрузить {}", i.chosen.mesh),
+            crate::data::i18n::Language::Chinese => format!("加载 {}", i.chosen.mesh),
         }
     } else {
         match s.language() {
             crate::data::i18n::Language::Hungarian => format!("Betöltés · {} (nincs mentve)", i.chosen.mesh),
             crate::data::i18n::Language::English => format!("Load {} (not saved)", i.chosen.mesh),
             crate::data::i18n::Language::Russian => format!("Загрузить {} (не сохранено)", i.chosen.mesh),
+            crate::data::i18n::Language::Chinese => format!("加载 {}（未保存）", i.chosen.mesh),
         }
     };
     let style = TextStyle::new(15.0, CONTROL);

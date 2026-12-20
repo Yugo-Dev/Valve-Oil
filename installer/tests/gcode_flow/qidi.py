@@ -18,7 +18,8 @@ installer/package.yaml pins it for the printer's firmware (Vendor.controller_070
 and labels them; builds without them, the Plus 5's and Smart 5's 01.01.02.01, keep the recorded behaviour.
 box_stepper.so's load and unload are unchanged. The Q2 01.01.03.04 multi_color_controller.so and box485_multicolor.so
 are the Max 4 01.01.07.02 builds; its box_extras.so and box_stepper.so are builds no stand-in has been recorded for,
-so they run on the recorded earlier behaviour, with the Q2 box_extras.so's BUFFER_MONITORING added. That build of
+so they run on the recorded earlier behaviour, with the Q2 box_extras.so's BUFFER_MONITORING and
+INIT_SYNC_BUFFER_STATE, and TOOL_CHANGE_END's buffer reset, added. That build of
 box_stepper.so has no sync_unbind_extruder (static, from its function names), which the stand-in still has.
 """
 from __future__ import annotations
@@ -292,6 +293,8 @@ class BoxExtras:
         self.auto_reload_loaded_slot = EMPTY_SLOT
         self.auto_reload_execution_e_pos = None
         self.auto_reload_e_pos_timer = None
+        # The Q2's buffer monitoring, which BUFFER_MONITORING sets (harness, 2026-12-18, Q2 01.01.03.04).
+        self.buffer_enabled = False
 
     @property
     def b_endstop_state(self):
@@ -1674,6 +1677,7 @@ class Vendor:
             gcode.register_command("RELOAD_ALL", self.cmd_RELOAD_ALL)
             if self.box_extras_q2:
                 gcode.register_command("BUFFER_MONITORING", self.cmd_BUFFER_MONITORING)
+                gcode.register_command("INIT_SYNC_BUFFER_STATE", self.cmd_INIT_SYNC_BUFFER_STATE)
             printer.get_reactor().listeners.append(self._clock_moved)
         elif module == "box_config":
             index = int(section.split()[-1][3:])
@@ -1822,13 +1826,31 @@ class Vendor:
         enable_box 1 it sets buffer_enabled, which is False from Klipper's start. Only while it is on does the buffer
         switch asking for filament set the loaded slot's motor, synced to the extruder, to the rotation distance that
         feeds more (low_rotation_distance 10.3 against the 13.8 TOOL_CHANGE_END sets). With enable_box 0 it changes
-        nothing and says `Box disabled, cannot set buffer state.` TOOL_CHANGE_END resets the buffer
-        (box_stepper.init_buffer_state, `Init buffer state successful`) only while it is off; no flow here reads that
-        reset, so the stand-in doesn't make it."""
+        nothing and says `Box disabled, cannot set buffer state.` TOOL_CHANGE_END resets the buffer only while it is
+        off (cmd_TOOL_CHANGE_END)."""
         if self.variables().get("enable_box", 0) != 1:
             self.gcode.respond_info("Box disabled, cannot set buffer state.")
             return
         self.buffer_monitoring.append(bool(gcmd.get_int("ENABLE")))
+        self.box_extras.buffer_enabled = self.buffer_monitoring[-1]
+
+    def cmd_INIT_SYNC_BUFFER_STATE(self, gcmd):
+        """INIT_SYNC_BUFFER_STATE on the Q2's box_extras.so, which QIDI's Q2 change G-code sends before
+        TOOL_CHANGE_END (harness, 2026-12-18, Q2 01.01.03.04): for the slot saved slot_sync names, it ungears the slot
+        from the extruder, resets the buffer with 1 mm and then 3 mm slot moves at 10 mm/s (buffer_init_length_1
+        and _2), says `Init buffer state successful`, and slot_sync(True) gears it to the extruder again. With
+        slot_sync 'slot-1' it says `No slot selected, cannot init buffer state.` and does nothing. The reset's moves
+        aren't made here."""
+        if self.variables().get("enable_box", 0) != 1:
+            raise HarnessGap("QIDI's INIT_SYNC_BUFFER_STATE with the Box off has no stand-in")
+        slot = self.variables().get("slot_sync", "slot-1")
+        if slot == "slot-1":
+            self.gcode.respond_info("No slot selected, cannot init buffer state.")
+            return
+        for stepper in self.steppers.values():
+            stepper.extruder_stepper.sync_to_extruder("")
+        self.gcode.respond_info("Init buffer state successful")
+        self.stepper(slot).extruder_stepper.sync_to_extruder("extruder")
 
     def cmd_TOOL_CHANGE_START(self, gcmd):
         """TOOL_CHANGE_START F=<from> T=<to>, which both slicer packs send before a filament change (harness,
@@ -1856,9 +1878,18 @@ class Vendor:
 
     def cmd_TOOL_CHANGE_END(self, gcmd):
         """ToolChange.tool_change_end: when exclude_tool is set, puts the previous move transform back, resets
-        gcode_move's position to the toolhead's, clears exclude_tool, and turns heater waits back on."""
+        gcode_move's position to the toolhead's, clears exclude_tool, and turns heater waits back on.
+
+        On the Q2 (harness, 2026-12-18, Q2 01.01.03.04) it also sets the rotation distance of the slot saved
+        slot_sync names to 13.8, and with buffer monitoring off resets the buffer (box_stepper.init_buffer_state):
+        1 mm and then 3 mm slot moves that leave the slot's stepper on its own motion queue, off the extruder, for
+        the rest of the print, and `Init buffer state successful`. The reset's moves aren't made here."""
         if self.variables().get("enable_box", 0) != 1:
             return
+        slot = self.variables().get("slot_sync", "slot-1")
+        if self.box_extras_q2 and not self.box_extras.buffer_enabled and slot != "slot-1":
+            self.stepper(slot).extruder_stepper.sync_to_extruder("")
+            self.gcode.respond_info("Init buffer state successful")
         self.is_tool_change = False
         if self.exclude_tool:
             self.tool_change.remove()
@@ -1893,7 +1924,8 @@ class _Status:
 
 
 class _HeaterConfig:
-    """What the stand-in heater reads of a Box heater's config: QIDI's box.cfg limits for it (runtime, 2026-11)."""
+    """What the stand-in heater reads of a Box heater's config: QIDI's box.cfg limits for it (runtime, 2026-11), with
+    the target_max_temp Valve Oil's box_config caps at 65 °C (klipper/klippy/extras/box_config.py)."""
 
     def __init__(self, name):
         self.name = name
@@ -1902,7 +1934,7 @@ class _HeaterConfig:
         return self.name
 
     def getfloat(self, option, default=None):
-        return {"min_temp": -100., "max_temp": 100.}.get(option, default)
+        return {"min_temp": -100., "max_temp": 100., "target_max_temp": 65.}.get(option, default)
 
 
 class _AiFuncManager:

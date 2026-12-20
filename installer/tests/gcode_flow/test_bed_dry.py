@@ -176,13 +176,13 @@ class BedDryTests(checks.FlowTestCase):
 
     def test_the_chamber_holds_within_the_printers_cap_and_a_printer_without_one_heats_only_the_bed(self):
         """A 90 °C dry heats the Max 4's, Plus 5's, and Q2's chamber to 65 °C. The Smart 5 has no chamber heater or
-        auxiliary fan, and its 85 °C bed holds at 82 °C."""
+        auxiliary fan, and its bed holds at the 80 °C QIDI advertises for it."""
         for printer_id in PRINTERS:
             with self.subTest(printer=printer_id):
                 printer = self.printer(printer_id)
                 printer.command("VO_BED_DRY TEMP=90 HOURS=12")
                 checks.assert_no_errors(self, printer)
-                self.assert_drying(printer, 90., bed=82. if printer_id == "smart5" else 90.)
+                self.assert_drying(printer, 90., bed=80. if printer_id == "smart5" else 90.)
                 self.assertEqual(self.fan(printer, EXHAUST), 0.)
 
     # ------------------------------------------------------------- the fan

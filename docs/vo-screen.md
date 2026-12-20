@@ -22,7 +22,7 @@ While an install, a [QIDI firmware update](install.md#qidi-firmware-updates), or
 
 Drag **Settings → Screen** up to reach the printer name and accent color.
 
-Set the VO screen's brightness, from 50% to 100%, **Sleep when idle**, **Sleep during prints**, and **Turn off case light on sleep** in Valve Oil UI's **Settings → Touchscreen**. On the VO screen, **Settings → Screen** also selects **Language** (English, Magyar, or Русский); its other controls match Valve Oil UI, while the case-light setting is on **Control → Lights**. They don't change QIDI's app.
+Set the VO screen's brightness, from 50% to 100%, **Sleep when idle**, **Sleep during prints**, and **Turn off case light on sleep** in Valve Oil UI's **Settings → Touchscreen**. On the VO screen, **Settings → Screen** also selects **Language** (English, Magyar, Русский, or 简体中文); its other controls match Valve Oil UI, while the case-light setting is on **Control → Lights**. They don't change QIDI's app.
 
 After the time chosen in **Sleep when idle** without a touch (10 minutes unless you change it), the VO screen shows its screensaver. It only sleeps between prints unless **Sleep during prints** is on, and a paused print wakes it either way. A touch wakes it and does nothing else, so the touch that wakes it can't press a button. **Never** keeps it awake.
 
@@ -63,7 +63,7 @@ A step that's already done shows **Done**, with **Calibrate again** or **Mesh ag
 
 The screen stays awake while a step runs, even if you leave the tab. If Klipper restarts or the connection drops during a step, the screen won't repeat it. For the bed mesh, check the saved mesh in Valve Oil UI under **Tune → Bed**, then choose **I checked the saved mesh**.
 
-**Bed screws**, at the foot of the page, checks the bed screws and shows how far to turn each one, or levels them by hand with a sheet of paper. See [Bed screws](tools.md#bed-screws).
+**Bed screws**, at the foot of the page, checks the bed screws and shows how far to turn each one. See [Bed screws](tools.md#bed-screws).
 
 ## Time zone
 

@@ -44,7 +44,7 @@ MODULE_ROOT = REPO_ROOT / "installer" / "klipper" / "extras"
 # macros.
 # Prefixes of this project's own names; a call to one is judged even when nothing defines it anywhere.
 OWN_NAME_PREFIXES = ("OPTIMIZED_", "_OPTIMIZED_", "TLTG_", "_TLTG_", "VO_", "_VO_")
-_M204_REASON = "Klipper's acceleration command; the Q2 stock config wraps it in a macro."
+_M204_REASON = "Klipper's acceleration command, as on every printer."
 _SHAPER_CALIBRATE_REASON = "Klipper's input shaper command; the Q2's stock_compat.cfg wraps it in a macro."
 _EXTRUSION_AND_FLUSH_REASON = ("QIDI's multi_color_controller f87e3141 registers it, which this printer's newest stock "
                                 "PRINT_START calls; the Q2 stock config defines it as a macro.")
@@ -61,6 +61,7 @@ NAME_EXCEPTIONS: dict[str, dict[str, str]] = {
               "EXTRUSION_AND_FLUSH": _EXTRUSION_AND_FLUSH_REASON},
     "smart5": {"M204": _M204_REASON, "SHAPER_CALIBRATE": _SHAPER_CALIBRATE_REASON, "BEEP": _BEEP_REASON},
     "q2": {
+        "M204": _M204_REASON,
         "_KM_IDLE_TIMEOUT": "QIDI's stock idle timeout G-code calls it, and nothing on this printer defines it.",
         "EXTRUSION_AND_FLUSH": ("QIDI's multi_color_controller f87e3141 on 01.01.03.04 registers it, which that "
                                 "firmware's stock PRINT_START calls."),

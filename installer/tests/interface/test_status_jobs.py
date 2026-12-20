@@ -416,6 +416,28 @@ class Jobs(StatusCase):
 
     # ---- The support bundle ----
 
+    def test_the_support_bundle_waits_for_the_clock_being_read(self) -> None:
+        """At the start, the clock's thread asks Moonraker for Fluidd's time format. A bundle asked for meanwhile waits
+        for the answer, rather than giving the clock as 24-hour before it's known."""
+        self.installed()
+        self.printer.write(f"{PRINTER_DATA}/.vo_time_zone.json",
+                           '{"original": "Etc/UTC", "source": "lookup", "zone": "America/Chicago"}\n')
+        self.printer.path("/etc").mkdir(parents=True, exist_ok=True)
+        self.printer.path("/etc/localtime").symlink_to("/usr/share/zoneinfo/America/Chicago")
+        self.fluidd_time_format()
+        answer = self.moonraker.routes["GET /server/database/item"]
+
+        def slow(body: bytes):
+            time.sleep(1.0)
+            return answer(body)
+
+        self.moonraker.routes["GET /server/database/item"] = slow
+        self.start()
+        status, _headers, data = self.call("GET", "/api/support-bundle")
+        self.assertEqual(status, 200)
+        details = zipfile.ZipFile(io.BytesIO(data)).read("printer-details.txt").decode()
+        self.assertIn("\nClock: 12-hour, from the time zone (US)\n", details)
+
     def test_the_support_bundle_holds_the_newest_part_of_each_log(self) -> None:
         self.installed()
         self.write_json(MANIFEST, {"SOC": {"version": "01.01.06.02"}})

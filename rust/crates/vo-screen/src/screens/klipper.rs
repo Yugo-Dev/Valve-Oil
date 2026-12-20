@@ -143,6 +143,9 @@ pub fn draw(ui: &mut Ui<Action>, s: &State) {
                     crate::data::i18n::Language::Hungarian => format!("{}/{}. lépés · {name}", p.index, p.steps.len()),
                     crate::data::i18n::Language::English => format!("Step {} of {}: {name}", p.index, p.steps.len()),
                     crate::data::i18n::Language::Russian => format!("Шаг {} из {}: {name}", p.index, p.steps.len()),
+                    crate::data::i18n::Language::Chinese => {
+                        format!("第 {} 步，共 {} 步：{name}", p.index, p.steps.len())
+                    }
                 }
             });
         let text = match step {
@@ -150,6 +153,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State) {
                 crate::data::i18n::Language::Hungarian => format!("A Valve Oil frissül. {step}"),
                 crate::data::i18n::Language::English => format!("Valve Oil is updating. {step}"),
                 crate::data::i18n::Language::Russian => format!("Valve Oil обновляется. {step}"),
+                crate::data::i18n::Language::Chinese => format!("Valve Oil 正在更新。{step}"),
             },
             None => ui.tr("Valve Oil is updating.").to_string(),
         };

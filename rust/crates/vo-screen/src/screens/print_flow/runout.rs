@@ -135,12 +135,14 @@ impl Runout {
                 Language::Hungarian => format!("Folytatás innen: {slot}."),
                 Language::English => format!("Resume carries on from {slot}."),
                 Language::Russian => format!("«Продолжить» продолжит печать с {slot}."),
+                Language::Chinese => format!("继续后将从 {slot} 接着打印。"),
             });
         }
         self.tangled.then(|| match language {
             Language::Hungarian => format!("Szabadítsd ki a szálat ({slot}), majd folytasd."),
             Language::English => format!("Free {slot}'s filament, then Resume carries on from it."),
             Language::Russian => format!("Освободите филамент {slot}, и «Продолжить» продолжит печать с него."),
+            Language::Chinese => format!("先松开 {slot} 的耗材，然后继续即可从该槽位接着打印。"),
         })
     }
 
@@ -166,6 +168,12 @@ fn none_offered(r: &Runout, language: crate::data::i18n::Language) -> String {
             }
             (crate::data::i18n::Language::Russian, family) => {
                 format!("Ни в одном загруженном слоте нет {family}. Вставьте катушку в Box или продолжите с внешней катушки.")
+            }
+            (crate::data::i18n::Language::Chinese, "") => {
+                "Box 槽位均无耗材。请将料盘装入 Box，或从外置料盘继续。".into()
+            }
+            (crate::data::i18n::Language::Chinese, family) => {
+                format!("已加载的槽位中没有 {family}。请将料盘装入 Box，或从外置料盘继续。")
             }
             (_, "") => {
                 "No Box slot holds filament. Load a spool into the Box, or continue from the external spool.".into()
@@ -201,6 +209,14 @@ fn none_offered(r: &Runout, language: crate::data::i18n::Language) -> String {
         }
         (crate::data::i18n::Language::Russian, false, family) => {
             format!("Ни в одном загруженном слоте нет {family}. Загрузите катушку, чтобы продолжить.")
+        }
+        (crate::data::i18n::Language::Chinese, true, "") => "Box 槽位均无耗材。请装入外置料盘，然后继续。".into(),
+        (crate::data::i18n::Language::Chinese, true, family) => {
+            format!("Box 槽位均无 {family}。请装入外置料盘，然后继续。")
+        }
+        (crate::data::i18n::Language::Chinese, false, "") => "Box 槽位均无耗材。请装入料盘以继续。".into(),
+        (crate::data::i18n::Language::Chinese, false, family) => {
+            format!("已加载的槽位中没有 {family}。请装入料盘以继续。")
         }
         (_, true, "") => "No Box slot holds filament. Load the external spool and resume.".into(),
         (_, true, family) => format!("No Box slot holds {family}. Load the external spool and resume."),
@@ -295,6 +311,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &PrintView, r: &Runout) {
                 Language::Hungarian => format!("{slot} újra"),
                 Language::English => format!("Try {slot} again"),
                 Language::Russian => format!("Повторить попытку с {slot}"),
+                Language::Chinese => format!("重试 {slot}"),
             }
         };
         let label = Label::new(&label, 15.0).icon(Icon::RotateCcw, 19.0);
@@ -344,6 +361,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &PrintView, r: &Runout) {
             Language::Hungarian => format!("Folytatás előtt visszahúzza a szálat innen: {}.", qbox::slot_label(r.slot)),
             Language::English => format!("Continuing unloads {} first.", qbox::slot_label(r.slot)),
             Language::Russian => format!("Перед продолжением {} будет выгружен.", qbox::slot_label(r.slot)),
+            Language::Chinese => format!("继续前会先卸载 {}。", qbox::slot_label(r.slot)),
         };
         widgets::text_fit(ui, note.x, note.y, note.h, &text, TextStyle::new(14.0, CONTROL), t.ink_2, note.w);
         area
@@ -373,6 +391,9 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &PrintView, r: &Runout) {
             }
             Language::Russian => {
                 format!("Возможно, катушка запуталась или застряла. Продолжите со слота с {} любого цвета.", r.family)
+            }
+            Language::Chinese => {
+                format!("该料盘可能缠绕或卡住。可从任意颜色的 {} 槽位继续。", r.family)
             }
         };
         widgets::wrap(ui, &text, &TextStyle::new(14.0, CONTROL), width, 3)

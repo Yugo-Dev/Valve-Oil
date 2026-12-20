@@ -71,7 +71,7 @@ fn draw_rows(ui: &mut Ui<Action>, s: &State, look: &Look, scroll: f32) {
     // Language has its own full-width row, matching every other Screen setting.
     let r = row(ui, Rect::new(top.x, top.y + 52.0, top.w, 52.0), "Language", None, false);
     // In VO UI's order, each in its own name.
-    let languages = [Language::English, Language::Hungarian, Language::Russian];
+    let languages = [Language::English, Language::Hungarian, Language::Russian, Language::Chinese];
     let labels: Vec<&str> = languages.iter().map(|language| language.name()).collect();
     let style = TextStyle::new(16.0, CONTROL);
     let widths: Vec<f32> = labels.iter().map(|label| 32.0 + ui.measure(label, &style)).collect();
@@ -92,6 +92,7 @@ fn draw_rows(ui: &mut Ui<Action>, s: &State, look: &Look, scroll: f32) {
             (Language::Hungarian, _) => format!("{m} p"),
             (Language::English, _) => format!("{m} m"),
             (Language::Russian, _) => format!("{m} мин"),
+            (Language::Chinese, _) => format!("{m} 分钟"),
         })
         .collect();
     let widths: Vec<f32> = labels.iter().map(|l| 32.0 + ui.measure(l, &TextStyle::new(16.0, CONTROL))).collect();
@@ -207,7 +208,7 @@ mod tests {
 
     #[test]
     fn the_language_buttons_leave_the_brightness_slider_free() {
-        for language in [Language::English, Language::Russian, Language::Hungarian] {
+        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
             let frame = frame(language, 0.0);
             let (track, _) = frame.hits.iter().find(|(_, a)| *a == Action::Settings(Act::Brightness)).unwrap();
             let mut x = track.x;
@@ -219,7 +220,7 @@ mod tests {
                 );
                 x += 4.0;
             }
-            for language in [Language::English, Language::Russian, Language::Hungarian] {
+            for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
                 assert!(frame.hits.iter().any(|(_, a)| *a == Action::Settings(Act::Language(language))));
             }
         }
@@ -227,10 +228,10 @@ mod tests {
 
     #[test]
     fn language_is_a_full_row_below_brightness() {
-        for language in [Language::English, Language::Russian, Language::Hungarian] {
+        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
             let frame = frame(language, 0.0);
             let brightness = frame.hits.iter().find(|(_, a)| *a == Action::Settings(Act::Brightness)).unwrap().0;
-            for language in [Language::English, Language::Russian, Language::Hungarian] {
+            for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
                 let button =
                     frame.hits.iter().find(|(_, a)| *a == Action::Settings(Act::Language(language))).unwrap().0;
                 assert!(button.y >= brightness.bottom(), "{language:?} overlaps the brightness row");
@@ -246,6 +247,7 @@ mod tests {
             Action::Settings(Act::Language(Language::English)),
             Action::Settings(Act::Language(Language::Russian)),
             Action::Settings(Act::Language(Language::Hungarian)),
+            Action::Settings(Act::Language(Language::Chinese)),
             Action::Settings(Act::Sleep(0)),
             Action::Settings(Act::Sleep(5)),
             Action::Settings(Act::Sleep(10)),
@@ -255,7 +257,7 @@ mod tests {
             Action::Settings(Act::EditName),
         ];
         expected.extend((0..PALETTE.len()).map(|accent| Action::Settings(Act::Accent(accent))));
-        for language in [Language::English, Language::Russian, Language::Hungarian] {
+        for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
             let top = frame(language, 0.0);
             for action in &expected {
                 assert!(top.hits.iter().any(|(_, a)| a == action), "{language:?}: {action:?} is missing");

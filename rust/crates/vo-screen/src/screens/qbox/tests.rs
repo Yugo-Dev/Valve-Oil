@@ -396,6 +396,10 @@ fn openspool_write_says_what_the_box_sets_the_slot_to() {
         tag::ended_toast(1, None, true, english),
         "1B’s spool tag was written, but no filament in the library matches it."
     );
+    assert_eq!(
+        tag::ended_toast(1, None, true, crate::data::i18n::Language::Chinese),
+        "1B 的料盘标签已写入，但耗材库中没有匹配的耗材。"
+    );
 }
 
 fn set_vars(s: &mut State, patch: &[(&str, serde_json::Value)]) {

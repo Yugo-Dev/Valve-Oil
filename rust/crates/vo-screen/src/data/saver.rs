@@ -226,6 +226,7 @@ pub fn local_day(epoch: f64) -> i64 {
 pub fn weekday_letter(day: i64, language: Language) -> &'static str {
     (match language {
         Language::Hungarian => ["Cs", "P", "Szo", "V", "H", "K", "Sze"],
+        Language::Chinese => ["四", "五", "六", "日", "一", "二", "三"],
         Language::English => ["T", "F", "S", "S", "M", "T", "W"],
         Language::Russian => ["Ч", "П", "С", "В", "П", "В", "С"],
     })[day.rem_euclid(7) as usize]
@@ -278,6 +279,8 @@ pub fn month_year(epoch: f64, language: Language) -> String {
     ];
     let (y, m, _, _, _) = format::local_time(epoch);
     let months = match language {
+        // Chinese writes the month as a number between the year and 月.
+        Language::Chinese => return format!("{y}年{}月", m.clamp(1, 12)),
         Language::Hungarian => [
             "január",
             "február",
@@ -602,6 +605,10 @@ mod tests {
         assert_eq!(weekday_letter(0, Language::English), "T");
         assert_eq!(weekday_letter(days_from_civil(2026, 12, 7), Language::English), "M");
         assert_eq!(weekday_letter(days_from_civil(2026, 12, 7), Language::Russian), "П");
+        assert_eq!(weekday_letter(0, Language::Chinese), "四");
+        assert_eq!(weekday_letter(days_from_civil(2026, 12, 7), Language::Chinese), "一");
+        let (y, m, _, _, _) = format::local_time(1_790_000_000.0);
+        assert_eq!(month_year(1_790_000_000.0, Language::Chinese), format!("{y}年{m}月"));
     }
 
     #[test]

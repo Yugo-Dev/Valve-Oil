@@ -655,6 +655,7 @@ class Heater:
         self.printer, self.name, self.kind = printer, name, kind
         self.min_temp = config.getfloat("min_temp", 0.)
         self.max_temp = config.getfloat("max_temp", 300.)
+        self.target_max_temp = config.getfloat("target_max_temp", 999.)
         self.min_extrude_temp = config.getfloat("min_extrude_temp", 170.) if kind == "extruder" else 0.
         self.target_temp = 0.
         # Every target set, in order, however it was set.

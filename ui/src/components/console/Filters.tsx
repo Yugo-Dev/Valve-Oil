@@ -11,7 +11,7 @@ import { t, type MessageKey } from '../../i18n'
 // (`uiSettings.general.hideTempWaits`, `console.consoleFilters`), so a filter set up in either UI works in both.
 
 /** The toolbar's filter button: Hide temp waits and each saved filter, on or off. */
-export function FilterMenu({ onManage }: { onManage: () => void }) {
+export function FilterMenu({ onManage, iconOnly = false }: { onManage: () => void; iconOnly?: boolean }) {
   const s = useConsoleSettings()
   const { open, setOpen, ref } = usePopup()
   const active = (s.hideTempWaits ? 1 : 0) + s.filters.filter((f) => f.enabled).length
@@ -20,7 +20,7 @@ export function FilterMenu({ onManage }: { onManage: () => void }) {
     <div className="relative inline-flex" ref={ref}>
       <button type="button" className={`btn btn-sm ${active ? 'text-accent-ink' : ''}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} title={t('console.filters.filter')}>
         <Filter size={14} />
-        <span className="max-sm:hidden">{t('console.filters.filter')}</span>
+        <span className={iconOnly ? 'sr-only' : 'max-sm:hidden'}>{t('console.filters.filter')}</span>
         {active > 0 && <span className="num text-[11px]">{active}</span>}
       </button>
       {open && (

@@ -285,6 +285,9 @@ fn gallery<A: Clone + PartialEq>(ui: &mut Ui<A>, s: &State) {
         crate::data::i18n::Language::Russian => {
             format!("Напечатано {}", format::ago(item.end_time, s.now, s.language()))
         }
+        crate::data::i18n::Language::Chinese => {
+            format!("{}打印", format::ago(item.end_time, s.now, s.language()))
+        }
     };
     widgets::section_label(ui, tx, y, &when);
     y += lh(11.0) + 6.0;
@@ -319,6 +322,7 @@ fn gallery<A: Clone + PartialEq>(ui: &mut Ui<A>, s: &State) {
         crate::data::i18n::Language::Hungarian => format!("{} / {}", (slide % items.len() as u64) + 1, items.len()),
         crate::data::i18n::Language::English => format!("{} of {}", (slide % items.len() as u64) + 1, items.len()),
         crate::data::i18n::Language::Russian => format!("{} из {}", (slide % items.len() as u64) + 1, items.len()),
+        crate::data::i18n::Language::Chinese => format!("{} / {}", (slide % items.len() as u64) + 1, items.len()),
     };
     let cs = TextStyle::new(14.0, SEMIBOLD);
     let cw = ui.measure(&count, &cs);
@@ -520,6 +524,7 @@ fn stats<A: Clone + PartialEq>(ui: &mut Ui<A>, s: &State) {
             crate::data::i18n::Language::Hungarian => format!("{head} · {} óta", saver::month_year(since, language)),
             crate::data::i18n::Language::English => format!("{head} · since {}", saver::month_year(since, language)),
             crate::data::i18n::Language::Russian => format!("{head} · с {}", saver::month_year(since, language)),
+            crate::data::i18n::Language::Chinese => format!("{head} · 自 {}", saver::month_year(since, language)),
         };
     }
     let hw = ui.measure(&head.to_uppercase(), &widgets::SECTION_LABEL);

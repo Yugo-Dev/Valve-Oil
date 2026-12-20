@@ -229,6 +229,9 @@ pub fn status_line(s: &State) -> String {
                     crate::data::i18n::Language::Russian => {
                         format!("Запуск · {}", now.label(s.language()).to_lowercase())
                     }
+                    crate::data::i18n::Language::Chinese => {
+                        format!("启动中 · {}", now.label(s.language()).to_lowercase())
+                    }
                 },
                 None if !stages.is_empty() => crate::data::i18n::text(s.language(), "Starting").into(),
                 None => printing_line(s, &job, pct),
@@ -252,12 +255,17 @@ pub fn status_line(s: &State) -> String {
                     format!("Продолжение · нагрев сопла до {target:.0}°")
                 }
                 (crate::data::i18n::Language::Russian, false) => "Продолжение · продувка и очистка сопла".into(),
+                (crate::data::i18n::Language::Chinese, true) => {
+                    format!("继续中 · 喷嘴加热至 {target:.0}°")
+                }
+                (crate::data::i18n::Language::Chinese, false) => "继续中 · 排料并擦拭喷嘴".into(),
             }
         }
         JobState::Paused => match s.language() {
             crate::data::i18n::Language::Hungarian => format!("Szünet · {pct}%"),
             crate::data::i18n::Language::English => format!("Paused · {pct}%"),
             crate::data::i18n::Language::Russian => format!("Пауза · {pct}%"),
+            crate::data::i18n::Language::Chinese => format!("已暂停 · {pct}%"),
         },
         _ if !p.get("box_extras", "box_button_state").is_null()
             && p.get("box_extras", "box_button_state").as_bool() != Some(false)
@@ -283,17 +291,22 @@ fn printing_line(s: &State, job: &Job, pct: f64) -> String {
                 crate::data::i18n::Language::Russian => {
                     format!("Печать · {pct}% · до {}", format::clock(s.now + left, s.twelve_hour, s.language()))
                 }
+                crate::data::i18n::Language::Chinese => {
+                    format!("打印中 · {pct}% · 预计 {} 完成", format::clock(s.now + left, s.twelve_hour, s.language()))
+                }
             },
             None => match s.language() {
                 crate::data::i18n::Language::Hungarian => format!("Nyomtatás · {pct}%"),
                 crate::data::i18n::Language::English => format!("Printing · {pct}%"),
                 crate::data::i18n::Language::Russian => format!("Печать · {pct}%"),
+                crate::data::i18n::Language::Chinese => format!("打印中 · {pct}%"),
             },
         },
         _ => match s.language() {
             crate::data::i18n::Language::Hungarian => format!("Nyomtatás · {pct}%"),
             crate::data::i18n::Language::English => format!("Printing · {pct}%"),
             crate::data::i18n::Language::Russian => format!("Печать · {pct}%"),
+            crate::data::i18n::Language::Chinese => format!("打印中 · {pct}%"),
         },
     }
 }
@@ -448,7 +461,6 @@ pub fn build_in(mut ui: Ui<Action>, s: &State, look: &Look, view: &View) -> Fram
             let (question, detail, back, start) = (ui.tr(question), ui.tr(detail), ui.tr("Back"), ui.tr("Start"));
             let confirm = match ask {
                 bed_screws::Ask::Check => bed_screws::Act::ConfirmCheck,
-                bed_screws::Ask::ByHand => bed_screws::Act::ConfirmByHand,
             };
             widgets::confirm_body(
                 &mut ui,

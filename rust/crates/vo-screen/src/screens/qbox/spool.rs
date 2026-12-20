@@ -157,9 +157,11 @@ pub fn title(slot: usize, language: Language) -> String {
     match (slot == EXTERNAL_SLOT, language) {
         (true, Language::Hungarian) => "Külső tekercs · Spoolman".into(),
         (true, Language::English) => "External spool · Spoolman".into(),
+        (true, Language::Chinese) => "外部料盘 · Spoolman".into(),
         (true, Language::Russian) => "Внешняя катушка · Spoolman".into(),
         (false, Language::Hungarian) => format!("Box {} · {} tekercs", slot / 4 + 1, slot_label(slot)),
         (false, Language::English) => format!("Box {} · {} spool", slot / 4 + 1, slot_label(slot)),
+        (false, Language::Chinese) => format!("Box {} · {} 料盘", slot / 4 + 1, slot_label(slot)),
         (false, Language::Russian) => format!("Box {} · катушка {}", slot / 4 + 1, slot_label(slot)),
     }
 }
@@ -433,6 +435,7 @@ fn amounts(sp: &Spool, language: Language) -> (String, Option<String>) {
     let of = sp.initial_weight.map(|w| match language {
         Language::Hungarian => format!("/ {}", format::weight(w, language)),
         Language::English => format!("of {}", format::weight(w, language)),
+        Language::Chinese => format!("/ {}", format::weight(w, language)),
         Language::Russian => format!("из {}", format::weight(w, language)),
     });
     (left, of)
@@ -563,6 +566,7 @@ fn registration_picker(ui: &mut Ui<Action>, s: &State, screen: Rect) {
             (_, Language::Russian) => format!("{grams} г"),
             (_, Language::Hungarian) => format!("{grams} g"),
             (_, Language::English) => format!("{grams} g"),
+            (_, Language::Chinese) => format!("{grams} g"),
         };
         let r = settings::row(ui, weight, "Starting weight", None, false);
         ui.hit(weight, SpoolAct::StartingWeight.into());
@@ -772,6 +776,7 @@ fn row(ui: &mut Ui<Action>, s: &State, r: Rect, sp: &Spool, here: bool, slot: Op
     let used = match (sp.last_used, language) {
         (Some(at), Language::Hungarian) => format!("Utoljára használva {}", format::ago(at, s.now, language)),
         (Some(at), Language::English) => format!("Last used {}", format::ago(at, s.now, language)),
+        (Some(at), Language::Chinese) => format!("上次使用于 {}", format::ago(at, s.now, language)),
         (Some(at), Language::Russian) => format!("Использована {}", format::ago(at, s.now, language)),
         (None, _) => ui.tr("Never used").to_string(),
     };
@@ -878,6 +883,7 @@ pub fn over(ui: &mut Ui<Action>, s: &State, p: &SpoolPage) {
             (Weight::Remaining(id), Language::English) => {
                 (format!("Filament left on spool #{id}"), format!("0 to {max} g"))
             }
+            (Weight::Remaining(id), Language::Chinese) => (format!("料盘 #{id} 的剩余耗材"), format!("0 到 {max} g")),
             (Weight::Remaining(id), Language::Russian) => {
                 (format!("Остаток филамента на катушке #{id}"), format!("От 0 до {max} g"))
             }
@@ -906,5 +912,7 @@ mod tests {
         assert_eq!(title(1, Language::English), "Box 1 · 1B spool");
         assert_eq!(title(EXTERNAL_SLOT, Language::English), "External spool · Spoolman");
         assert_eq!(title(5, Language::Russian), "Box 2 · катушка 2B");
+        assert_eq!(title(1, Language::Chinese), "Box 1 · 1B 料盘");
+        assert_eq!(title(EXTERNAL_SLOT, Language::Chinese), "外部料盘 · Spoolman");
     }
 }

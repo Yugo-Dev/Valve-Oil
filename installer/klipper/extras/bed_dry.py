@@ -20,8 +20,9 @@
 #
 # The chamber holds at the profile's chamber_max_temp where it sets one, else
 # 3 °C under the chamber heater's max_temp, where Klipper shuts down. That's
-# 65 °C on the Max 4, Plus 5, and Q2. The bed holds 3 °C under its own
-# max_temp for the same reason, which only the Smart 5's 85 °C bed reaches.
+# 65 °C on the Max 4, Plus 5, and Q2. The bed holds at the profile's
+# advertised_bed_max_temp, as vo_heater_limits holds every bed target, and 3 °C
+# under its own max_temp. Only the Smart 5's, 80 °C, is below a dry's 100 °C.
 #
 # Like vo_box_heat's timed heat, the dry ends when its time runs out, when
 # VO_BED_DRY_STOP runs, or when any command sets the bed's target to 0, and
@@ -142,7 +143,7 @@ class BedDry:
             raise gcmd.error("This printer's profile has no waste chute "
                              "position to park the toolhead at.")
         self._prepare(*park)
-        bed = min(temp, self.bed.max_temp - HEATER_MARGIN)
+        bed = min(temp, self._bed_cap())
         chamber = None
         if self.chamber is not None:
             chamber = min(temp, self._chamber_cap())
@@ -185,6 +186,14 @@ class BedDry:
     def _variables(self, name):
         macro = self.printer.lookup_object("gcode_macro " + name, None)
         return getattr(macro, "variables", {}) if macro is not None else {}
+
+    def _bed_cap(self):
+        cap = self.bed.max_temp - HEATER_MARGIN
+        try:
+            return min(cap, float(self._variables("_vo_printer").get(
+                "advertised_bed_max_temp", cap)))
+        except (TypeError, ValueError):
+            return cap
 
     def _chamber_cap(self):
         cap = self.chamber.max_temp - HEATER_MARGIN

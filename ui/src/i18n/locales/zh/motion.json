@@ -1,0 +1,137 @@
+{
+  "title": "运动",
+  "tools": "运动工具",
+  "tool": {
+    "live": "实时"
+  },
+  "results": "结果",
+  "mode": {
+    "live": "实时",
+    "connecting": "正在连接",
+    "offline": "离线",
+    "printing": "正在打印",
+    "idle": "已暂停",
+    "unavailable": "不可用",
+    "analyzing": "正在分析",
+    "calibrating": "正在校准",
+    "measuring": "正在测量",
+    "holding": "保持中",
+    "tap": "敲击测试"
+  },
+  "scope": {
+    "now": "现在",
+    "seconds_ago": "−{{seconds}} s",
+    "sum": "总和",
+    "overflows_other": "<b>{{count}}</b> 次溢出",
+    "read_errors_other": "<b>{{count}}</b> 个读取错误",
+    "dropped_other": "<b>{{count}}</b> 个丢失",
+    "peak_hold": "峰值保持",
+    "freeze": "冻结",
+    "unfreeze": "解除冻结",
+    "spectrum": "频谱",
+    "waterfall": "瀑布图",
+    "traces": "各轴信号",
+    "strongest": "最强",
+    "holding": "正在保持 {{axis}}",
+    "holding_at": "正在保持 {{axis}}，{{freq}} Hz"
+  },
+  "live": {
+    "level": "强度",
+    "shake": "振动",
+    "hz": "{{value}} Hz",
+    "stop": "停止",
+    "hold": "保持",
+    "tap": "敲击测试",
+    "tap_armed": "敲击工具头",
+    "tap_recording": "正在录制",
+    "tap_none": "未听到敲击",
+    "no_peaks": "无峰值",
+    "rms_unit": "mm/s² RMS",
+    "hold_title": "振动 {{axis}}",
+    "hold_body": "工具头移动到测试点，并沿 {{axis}} 以 {{freq}} Hz 振动，直到你停止，最长 2 分钟。"
+  },
+  "block": {
+    "printing": "有打印任务正在运行",
+    "paused": "打印已暂停",
+    "busy": "打印机忙",
+    "running": "测试正在运行",
+    "not_homed": "请先回零打印机",
+    "offline": "实时视图未运行"
+  },
+  "run": {
+    "measuring": "正在测量",
+    "shaking": "正在振动 {{axis}}",
+    "belt": "皮带 {{belt}}",
+    "speed": "{{angle}}° · {{speed}} mm/s",
+    "moving": "正在移动 {{axis}}",
+    "analyzing": "正在分析",
+    "seconds_left": "剩余 {{seconds}} 秒",
+    "step_of": "第 {{step}} 步，共 {{steps}} 步"
+  },
+  "tool_options": {
+    "axes_both": "X 和 Y",
+    "both": "两者",
+    "confirm_title": "运行 {{tool}}",
+    "confirm_empty": "请先清空热床。取下所有打印件和松散物品。",
+    "calibrate": "校准",
+    "run": "运行",
+    "advanced": "高级"
+  },
+  "saved": {
+    "title": "已保存"
+  },
+  "rail": {
+    "stronger": "{{belt}} 更强",
+    "stronger_range": "{{belt}} 在 {{from}}–{{to}} 更强",
+    "smoothest": "最平稳 {{from}}–{{to}} mm/s",
+    "no_smooth_range": "无平稳区间",
+    "axes_matches": "{{map}} · 一致",
+    "axes_differs": "{{map}} · 不一致",
+    "strongest": "{{freq}} Hz · {{axis}}"
+  },
+  "veil": {
+    "connecting": "正在连接",
+    "reconnecting": "正在重新连接",
+    "paused": "实时视图已暂停",
+    "resume": "继续",
+    "printing": "实时视图等待打印结束",
+    "printing_reason": "有打印任务正在运行或已暂停。",
+    "unavailable": "实时视图不可用"
+  },
+  "result": {
+    "title": "{{tool}} · {{label}}",
+    "stronger": "皮带 {{belt}} 更强",
+    "range_hz": "{{from}}–{{to}} Hz",
+    "no_motion": "未检测到运动",
+    "from_gravity": "来自重力",
+    "run": "{{time}} · {{axes}}",
+    "axes_both": "X 和 Y 轴",
+    "axis_label": "{{axis}} 轴"
+  },
+  "shaper": {
+    "value": "{{type}} {{freq}} Hz",
+    "in_use": "使用中",
+    "not_saved": "未保存",
+    "done": "你的打印机使用这些整形器，已保存到 printer.cfg。无需其他操作。",
+    "unsaved": "你的打印机使用这些整形器，但尚未保存到 printer.cfg。",
+    "not_used": "你的打印机不使用此校准的整形器。请在下方为每个轴选择一个以使用。",
+    "details": "详情",
+    "low_hint": "最干净的侧壁",
+    "perf_hint": "打印更快，振纹略多",
+    "resonance": "共振 {{freq}} Hz",
+    "damping": "阻尼 {{zeta}}",
+    "recommended": "推荐",
+    "max_accel": "最高 {{accel}} mm/s²",
+    "in_use_badge": "使用中",
+    "use": "使用",
+    "now_using": "正在使用 {{value}}"
+  },
+  "empty": {
+    "input_shaper": "还没有校准。校准会测量 X 和 Y，然后为每个轴使用并保存最佳整形器。",
+    "belts": "还没有皮带对比。运行它以比较两条皮带的响应。",
+    "vibrations": "还没有振动曲线。在输入整形后运行以找到最平稳的打印速度。",
+    "axes_map": "还没有轴映射。更换工具头板或加速度计后运行。",
+    "phase": "校准以测量每个电机的纹波并开启补偿。其报告会显示在这里。",
+    "chopper": "调校以在每个电机的共振速度下找到最安静的斩波设置。报告会显示在这里。"
+  }
+}

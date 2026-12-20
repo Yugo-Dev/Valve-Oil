@@ -542,35 +542,140 @@ fn spark_items(fonts: &Fonts, key: &SparkKey, values: &VecDeque<f32>, first_inde
     Rc::from(items)
 }
 
-/// Text broken into at most `max_lines` lines of `width` at spaces, the last cut with an ellipsis when the text
-/// doesn't fit (CSS `line-clamp`).
+/// Whether `c` is written without spaces, as CJK text is, so a line may break around it.
+fn is_cjk(c: char) -> bool {
+    matches!(c,
+        '\u{3400}'..='\u{4DBF}'
+        | '\u{4E00}'..='\u{9FFF}'
+        | '\u{F900}'..='\u{FAFF}'
+        | '\u{20000}'..='\u{2FA1F}'
+    )
+}
+
+/// Punctuation a Chinese line must not start with. The ones Latin text uses too (’ ” … —) count only beside a CJK
+/// character, so "can’t" and "°C — QIDI" wrap as they always have.
+fn no_line_start(c: char) -> bool {
+    matches!(
+        c,
+        '，' | '。'
+            | '、'
+            | '；'
+            | '：'
+            | '？'
+            | '！'
+            | '）'
+            | '】'
+            | '》'
+            | '」'
+            | '』'
+            | '〉'
+            | '”'
+            | '’'
+            | '…'
+            | '—'
+    )
+}
+
+/// Punctuation a Chinese line must not end with. “ and ‘ count only beside a CJK character, as in [`no_line_start`].
+fn no_line_end(c: char) -> bool {
+    matches!(c, '（' | '【' | '《' | '「' | '『' | '〈' | '“' | '‘')
+}
+
+/// Text broken into at most `max_lines` lines of `width` at spaces for Latin text and between CJK characters, the
+/// last cut with an ellipsis when the text doesn't fit (CSS `line-clamp`). Chinese closing punctuation stays off the
+/// start of a line and opening punctuation off its end.
 pub fn wrap<A: Clone + PartialEq>(ui: &Ui<A>, s: &str, style: &TextStyle, width: f32, max_lines: usize) -> Vec<String> {
+    struct Token {
+        text: String,
+        space: bool,
+    }
+    let mut tokens: Vec<Token> = Vec::new();
+    // Whitespace seen before the next token, and whether the word being collected has a space before it.
+    let mut pending_space = false;
+    let mut word_space = false;
+    let mut word = String::new();
+    let flush_word = |word: &mut String, word_space: &mut bool, tokens: &mut Vec<Token>| {
+        if !word.is_empty() {
+            tokens.push(Token { text: std::mem::take(word), space: std::mem::take(word_space) });
+        }
+    };
+    let chars: Vec<char> = s.chars().collect();
+    for (i, &c) in chars.iter().enumerate() {
+        if c.is_whitespace() {
+            flush_word(&mut word, &mut word_space, &mut tokens);
+            pending_space = true;
+            continue;
+        }
+        let punctuation = no_line_start(c) || no_line_end(c);
+        let shared = matches!(c, '’' | '”' | '…' | '—' | '“' | '‘');
+        let beside_cjk = (i > 0 && is_cjk(chars[i - 1])) || chars.get(i + 1).is_some_and(|&n| is_cjk(n));
+        if is_cjk(c) || (punctuation && (!shared || beside_cjk)) {
+            flush_word(&mut word, &mut word_space, &mut tokens);
+            tokens.push(Token { text: c.to_string(), space: std::mem::take(&mut pending_space) });
+            continue;
+        }
+        if word.is_empty() {
+            word_space = std::mem::take(&mut pending_space);
+        }
+        word.push(c);
+    }
+    flush_word(&mut word, &mut word_space, &mut tokens);
+    // Keep closing punctuation with the token before it, and opening punctuation with the one after it, where no space
+    // already lets the line break between them.
+    let mut i = 0;
+    while i + 1 < tokens.len() {
+        let close = tokens[i + 1].text.chars().next().is_some_and(no_line_start);
+        let open = tokens[i].text.chars().last().is_some_and(no_line_end);
+        if (close || open) && !tokens[i + 1].space {
+            let next = tokens.remove(i + 1);
+            tokens[i].text.push_str(&next.text);
+        } else {
+            i += 1;
+        }
+    }
+    let join = |tokens: &[Token]| {
+        let mut out = String::new();
+        for token in tokens {
+            if token.space && !out.is_empty() {
+                out.push(' ');
+            }
+            out.push_str(&token.text);
+        }
+        out
+    };
     let mut lines: Vec<String> = Vec::new();
     let mut current = String::new();
-    // The line so far with the next word, in one buffer kept for the whole text.
     let mut candidate = String::new();
-    let words: Vec<&str> = s.split_whitespace().collect();
-    for (i, word) in words.iter().enumerate() {
+    for (i, token) in tokens.iter().enumerate() {
         if current.is_empty() {
-            current.push_str(word);
+            current.push_str(&token.text);
             continue;
         }
         candidate.clear();
         candidate.push_str(&current);
-        candidate.push(' ');
-        candidate.push_str(word);
+        if token.space {
+            candidate.push(' ');
+        }
+        candidate.push_str(&token.text);
         if ui.measure(&candidate, style) <= width {
             std::mem::swap(&mut current, &mut candidate);
             continue;
         }
         lines.push(std::mem::take(&mut current));
         if lines.len() == max_lines {
-            let rest = words[i..].join(" ");
             let last = lines.pop().unwrap_or_default();
-            lines.push(ui.fit(&format!("{last} {rest}"), style, width));
+            let rest = join(&tokens[i..]);
+            let combined = if rest.is_empty() || last.is_empty() {
+                format!("{last}{rest}")
+            } else if token.space {
+                format!("{last} {rest}")
+            } else {
+                format!("{last}{rest}")
+            };
+            lines.push(ui.fit(&combined, style, width));
             return lines;
         }
-        current.push_str(word);
+        current.push_str(&token.text);
     }
     if !current.is_empty() {
         lines.push(ui.fit(&current, style, width));
