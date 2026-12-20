@@ -1,5 +1,8 @@
 # Changelog
 
+## 26.12.19.1
+- On the QIDI Q2 and Q2C, Valve Oil UI now shows the mainboard's temperature, as on the Max 4 and Plus 5. Their mainboards use the same GD32F425 chip, and Klipper's own mainboard sensor stops Klipper on it, so Valve Oil reads it with the chip's datasheet curve. Thanks to Jeanger's [Q2 firmware review](https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes/blob/2bb787f/docs/09-electronics.md) for finding where Klipper's sensor fails.
+
 ## 26.12.18.1
 - Valve Oil UI and the VO screen are now in Simplified Chinese too. Pick **简体中文** in Valve Oil UI's **Settings → General → Language** or the VO screen's **Settings → Screen → Language**.
 - On the QIDI Q2 and Q2C, a QIDI Box filament change no longer pauses with `QDE_004_013` (Detected wrapping filament) or stalls the new filament in the extruder soon after the print carries on. After the change, the Box stopped feeding the new slot. Valve Oil now ends the change as QIDI's own G-code does, so the Box feeds the new filament as the extruder takes it. Files already sliced with Valve Oil's G-code are fixed too, with nothing new to copy into the slicer.
