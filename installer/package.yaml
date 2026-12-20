@@ -327,6 +327,7 @@ install:
       - "bed_soak.cfg"
       - "bed_dry.cfg"
       - "shaketune.cfg"
+      - "chopper_tuning.cfg"
       - "phase_correction.cfg"
       - "update_lights.cfg"
       - "quiet_hours.cfg"
@@ -537,6 +538,9 @@ install:
     - id: phase_correction
       source: "klipper/extras/phase_correction.py"
       destination: "klippy/extras/vo_phase_correction.py"
+    - id: chopper_tuning
+      source: "klipper/extras/chopper_tuning.py"
+      destination: "klippy/extras/vo_chopper_tuning.py"
     - id: klipper_switch
       source: "klipper/extras/klipper_switch.py"
       destination: "klippy/extras/vo_klipper.py"

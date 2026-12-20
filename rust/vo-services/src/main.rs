@@ -9,10 +9,12 @@
 //! - `vo-services status`: Valve Oil's status, updates, and settings for Valve Oil UI and Fluidd (vo-status.service).
 //! - `vo-services shaketune analyze <capture> <result>`: analyzes a Shake&Tune recording for Valve Oil's Klipper module.
 //! - `vo-services phase-correction start|next ...`: plans and analyzes phase correction runs for Valve Oil's Klipper module.
+//! - `vo-services chopper-tuning start|next ...`: plans and scores chopper tuning runs for Valve Oil's Klipper module.
 //! - `vo-services screen`: the VO screen, Valve Oil's touchscreen app (vo-screen.service), in `crates/vo-screen`.
 //! - `vo-services --version`: the version and the package marker the installer recognizes this program by.
 
 mod addons;
+mod chopper_tuning;
 mod filaments;
 mod phase_correction;
 mod qidi_agent;
@@ -28,7 +30,7 @@ use std::process::ExitCode;
 pub const MARKER: &str = "vo:services-program";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const USAGE: &str =
-    "usage: vo-services <qidi-block [clear] | remote-screen | qidi-agent | addons | filaments | ssh-console | status | shaketune analyze <capture> <result> | phase-correction start|next ... | screen | --version>";
+    "usage: vo-services <qidi-block [clear] | remote-screen | qidi-agent | addons | filaments | ssh-console | status | shaketune analyze <capture> <result> | phase-correction start|next ... | chopper-tuning start|next ... | screen | --version>";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -46,6 +48,7 @@ fn main() -> ExitCode {
         Some("status") => status::main(&args[1..]),
         Some("shaketune") => shaketune::main(&args[1..]),
         Some("phase-correction") => phase_correction::main(&args[1..]),
+        Some("chopper-tuning") => chopper_tuning::main(&args[1..]),
         Some("screen") => return vo_screen::run(&args[1..]),
         _ => {
             eprintln!("{USAGE}");

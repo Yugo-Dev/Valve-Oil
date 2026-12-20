@@ -134,6 +134,7 @@
     "belts": "Még nincs összehasonlítás. Indítsd el a két szíj válaszának összevetéséhez.",
     "vibrations": "Még nincs rezgésprofil. Rezgéskompenzáció után futtasd a legegyenletesebb sebességek kereséséhez.",
     "axes_map": "Még nincs tengelykiosztás. Fejpanel vagy gyorsulásmérő cseréje után futtasd.",
-    "phase": "A kalibrálás megméri a motorok egyenetlenségét és bekapcsolja a korrekciót. A jelentés itt jelenik meg."
+    "phase": "A kalibrálás megméri a motorok egyenetlenségét és bekapcsolja a korrekciót. A jelentés itt jelenik meg.",
+    "chopper": "Hangold, hogy megtaláld minden motor legcsendesebb chopper-beállítását a rezonanciasebességén. A jelentése itt jelenik meg."
   }
 }

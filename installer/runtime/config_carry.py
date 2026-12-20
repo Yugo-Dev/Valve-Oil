@@ -42,7 +42,7 @@ KEPT_NAMES = frozenset({"timelapse.cfg", "saved_variables.cfg", "MCU_ID.cfg", "f
 REMOVED_FOLDER = "klipper-macros-qd"
 # Valve Oil's own files, which its install writes again, except the results it keeps for the operator.
 VALVE_OIL_PREFIXES = ("vo_", "vo-", "tltg_", "tltg-")
-VALVE_OIL_RESULTS = ("vo_bed_soak", "vo_shaketune", "vo_phase_correction")
+VALVE_OIL_RESULTS = ("vo_bed_soak", "vo_shaketune", "vo_phase_correction", "vo_chopper_tuning")
 # Files the printer's software writes itself: QIDI's Box code and the boards step write box.cfg, Moonraker its backup,
 # Klipper's SAVE_CONFIG its dated backups (which QIDI's app deletes), and earlier releases kept QIDI's originals.
 REGENERATED = frozenset({"box.cfg", ".moonraker.conf.bkp"})

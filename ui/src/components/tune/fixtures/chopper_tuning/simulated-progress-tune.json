@@ -1,0 +1,299 @@
+{
+ "format": "vo-chopper-tuning-progress",
+ "version": 1,
+ "session": "20261218-141500",
+ "mode": "tune",
+ "done": 48,
+ "total": 260,
+ "eta_s": 1250,
+ "current": {
+  "motor": "stepper_x",
+  "stage": "search",
+  "speed": 64.0,
+  "dir": 1,
+  "registers": {
+   "tbl": 1,
+   "toff": 5,
+   "hstrt": 3,
+   "hend": 4,
+   "tpfd": 4
+  }
+ },
+ "scan": {
+  "stepper_x": {
+   "speeds": [
+    20.0,
+    24.0,
+    28.0,
+    32.0,
+    36.0,
+    40.0,
+    44.0,
+    48.0,
+    52.0,
+    56.0,
+    60.0,
+    64.0,
+    68.0,
+    72.0,
+    76.0,
+    80.0,
+    84.0,
+    88.0,
+    92.0,
+    96.0,
+    100.0,
+    104.0,
+    108.0,
+    112.0,
+    116.0,
+    120.0,
+    124.0,
+    128.0,
+    132.0,
+    136.0,
+    140.0
+   ],
+   "magnitude": [
+    303.7,
+    299.4,
+    306.3,
+    292.3,
+    303.7,
+    304.7,
+    292.2,
+    322.8,
+    327.2,
+    422.2,
+    559.9,
+    659.9,
+    566.2,
+    401.2,
+    328.2,
+    305.0,
+    294.7,
+    288.6,
+    296.6,
+    343.0,
+    389.6,
+    464.5,
+    409.5,
+    307.6,
+    303.5,
+    315.8,
+    275.8,
+    296.1,
+    298.7,
+    290.2,
+    306.0
+   ],
+   "peak": 64.0,
+   "checkpoints": [
+    104.0
+   ]
+  }
+ },
+ "candidates": {
+  "stepper_x": [
+   {
+    "registers": {
+     "tbl": 2,
+     "toff": 3,
+     "hstrt": 5,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 742.1,
+    "mean": 742.1
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 3,
+     "hstrt": 5,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 723.6,
+    "mean": 723.6
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 4,
+     "hstrt": 5,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 760.6,
+    "mean": 691.5
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 5,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 850.0,
+    "mean": 680.0
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 4,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 814.8,
+    "mean": 651.9
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 3,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 821.5,
+    "mean": 657.2
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 3,
+     "hend": 3,
+     "tpfd": 4
+    },
+    "score": 848.3,
+    "mean": 678.6
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 4,
+     "hstrt": 4,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 697.2,
+    "mean": 697.2
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 4,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 805.6,
+    "mean": 644.5
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 3,
+     "hend": 2,
+     "tpfd": 4
+    },
+    "score": 855.5,
+    "mean": 684.4
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 3,
+     "hend": 3,
+     "tpfd": 4
+    },
+    "score": 834.4,
+    "mean": 667.5
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 3,
+     "hend": 4,
+     "tpfd": 4
+    },
+    "score": 824.2,
+    "mean": 659.4
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 3,
+     "hend": 3,
+     "tpfd": 4
+    },
+    "score": 791.2,
+    "mean": 632.9
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 2,
+     "hend": 3,
+     "tpfd": 4
+    },
+    "score": 818.2,
+    "mean": 654.6
+   },
+   {
+    "registers": {
+     "tbl": 2,
+     "toff": 5,
+     "hstrt": 2,
+     "hend": 4,
+     "tpfd": 4
+    },
+    "score": 851.5,
+    "mean": 681.2
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 2,
+     "hend": 4,
+     "tpfd": 4
+    },
+    "score": 838.5,
+    "mean": 670.8
+   },
+   {
+    "registers": {
+     "tbl": 1,
+     "toff": 5,
+     "hstrt": 3,
+     "hend": 4,
+     "tpfd": 4
+    },
+    "score": 814.8,
+    "mean": 651.8
+   }
+  ]
+ },
+ "best": {
+  "stepper_x": {
+   "registers": {
+    "tbl": 1,
+    "toff": 4,
+    "hstrt": 4,
+    "hend": 2,
+    "tpfd": 4
+   },
+   "score": 697.2
+  }
+ }
+}

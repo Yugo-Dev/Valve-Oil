@@ -470,6 +470,37 @@ class SourcePatchLifecycleMatrixTests(unittest.TestCase):
         self.assertFalse(installed.exists())
         self.assertEqual((paths.managed_klipper_root / "klippy/extras/homing.py").read_bytes(), stock_source)
 
+    def test_uninstall_takes_the_tuned_chopper_registers_out_of_the_save_config_block(self):
+        # Without vo_chopper_tuning nothing puts the stock chopper registers in place for the X/Y sensorless home, so
+        # the drivers go back to the stock registers they homed on before. The saved input shaper and the tuning
+        # results stay.
+        printer_root, paths, _ = self._fixture("01.01.02.01", source_variant="sync-reset")
+        self._run_install(paths)
+        cfg = printer_root / "config/printer.cfg"
+        text = cfg.read_bytes().decode("utf-8")
+        self.assertIn(klipper_cfg.AUTOSAVE_HEADER, text)
+        tuned = ("#*#\n#*# [tmc2240 stepper_x]\n#*# driver_tbl = 1\n#*# driver_toff = 4\n#*# driver_hstrt = 3\n"
+                 "#*# driver_hend = 2\n#*# driver_tpfd = 4\n#*# driver_semin = 2\n#*#\n#*# [tmc2240 stepper_y]\n"
+                 "#*# driver_tbl = 1\n#*# driver_toff = 5\n#*# driver_hstrt = 2\n#*# driver_hend = 3\n"
+                 "#*# driver_tpfd = 4\n#*#\n#*# [bed_mesh default]\n#*# version = 1\n")
+        cfg.write_bytes((text.rstrip("\r\n") + "\n" + tuned).replace("\r\n", "\n").replace("\n", "\r\n").encode())
+        results = printer_root / "config/vo_chopper_tuning/registers.json"
+        results.parent.mkdir()
+        results.write_text("{}", encoding="utf-8")
+
+        run_uninstall(paths, self.manifest, self.compatibility, PlainReporter(io.StringIO()),
+                      input_stream=io.StringIO("Y\n"), urlopen=self._fixture_urlopen(printer_root))
+
+        data = cfg.read_bytes()
+        self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
+        block = data.decode("utf-8").replace("\r\n", "\n").split(klipper_cfg.AUTOSAVE_HEADER)[1]
+        self.assertEqual(block, "\n#*# DO NOT EDIT THIS BLOCK OR BELOW. The contents are auto-generated.\n#*#\n"
+                                "#*# [input_shaper]\n#*# shaper_type_x = ei\n#*# shaper_freq_x = 54.4\n"
+                                "#*# shaper_type_y = mzv\n#*# shaper_freq_y = 36.2\n#*#\n"
+                                "#*# [tmc2240 stepper_x]\n#*# driver_semin = 2\n#*#\n"
+                                "#*# [bed_mesh default]\n#*# version = 1\n")
+        self.assertTrue(results.is_file())
+
     def test_q2_firmware_is_identified_by_its_soc_file_name(self):
         for key in Q2_FIRMWARES:
             with self.subTest(firmware=key):

@@ -81,6 +81,22 @@ Copyright (C) 2024 Félix Boisselier (Frix_x), distributed under GNU GPLv3. Valv
 
 Copyright (C) tetsu97, distributed under GNU GPLv3. Its correction model and calibration follow Prusa Research's Buddy firmware (<https://github.com/prusa3d/Prusa-Firmware-Buddy>, GPL-3.0). Valve Oil ported its step-timing correction to a filter in Valve Oil's Klipper step generator, its measurement commands to a Klipper module that streams accelerometer samples to a file, and its analysis to Rust, starting 2026-12-08. Each file's header says which upstream files it comes from and what changed.
 
+### chopper-autotune
+
+- Source: <https://github.com/anton-vinogradov/chopper-autotune> (`b569440cba6c5b975436d9fe27467b4ab4621a7b`, v0.3.0)
+- License: MIT
+- Paths:
+  - `rust/vo-services/src/chopper_tuning/`
+  - `scripts/chopper_tuning_reference.py`
+
+Its license file names no copyright holder. The project is Anton Vinogradov's. Valve Oil ported its chopper register search, scoring and verification to Rust, run by a Klipper module that makes the strokes and streams accelerometer samples to a file, starting 2026-12-18. Each ported file's header says which upstream files it comes from and what changed. The MIT license's text:
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 ### WobbleScope
 
 - Source: <https://github.com/mjonuschat/wobblescope> (v0.4.5, commit `eef4b20`)

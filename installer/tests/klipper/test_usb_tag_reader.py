@@ -300,9 +300,10 @@ class ModuleTest(unittest.TestCase):
             self.module._poll(self.reader)
         self.assertEqual(self.variables(), {})
 
-    def test_a_reader_that_cant_be_opened_is_tried_again_later_and_logged_once(self):
+    def test_a_reader_that_cant_be_opened_is_tried_again_later_and_not_forgotten(self):
         """A reader another program holds, or one that keeps failing, mustn't be opened every search or fill the
-        log, and works once it can be opened."""
+        log, and works once it can be opened. Its failure is logged when it starts and again at every tenth
+        failure, so a reader that never comes good stays visible instead of falling silent forever."""
         fake = self.plug()
         fake.busy = True
         with self.assertLogs(level="INFO") as logs:
@@ -310,14 +311,28 @@ class ModuleTest(unittest.TestCase):
             self.printer.reactor.now += 1
             self.assertIsNone(self.module._find())  # waiting
             self.assertEqual(fake.opened, 1)
-            self.printer.reactor.now += 4
-            self.assertIsNone(self.module._find())
-            self.assertEqual(fake.opened, 2)
-        self.assertEqual(len([line for line in logs.output if "can't use" in line]), 1)
+            for _ in range(9):
+                self.printer.reactor.now += 31  # past every wait the ladder can ask for
+                self.assertIsNone(self.module._find())
+            self.assertEqual(fake.opened, 10)
+        self.assertEqual(len([line for line in logs.output if "can't use" in line]), 2)
         fake.busy = False
         self.printer.reactor.now += 60
         self.assertIsNotNone(self.module._find())
         self.assertEqual(self.module.failures, {})
+
+    def test_a_failing_reader_is_retried_within_ten_seconds(self):
+        """A reader that recovers between attempts is missed for as long as its last wait, and this reader went
+        untried for half a minute at a stretch while it answered nothing: the ladder stops at ten seconds, so a
+        window in which the reader would connect is not missed for half a minute at a time."""
+        fake = self.plug()
+        fake.busy = True
+        for _ in range(4):
+            self.printer.reactor.now += 31  # past every wait the ladder can ask for
+            self.module._find()
+        failures = self.module.failures[("1-1", 1, 5)]
+        self.assertEqual(failures[0], 4)
+        self.assertLessEqual(failures[1] - self.printer.reactor.now, 10.0)
 
     def test_the_thread_finds_polls_and_lets_go_of_the_reader(self):
         """The loop Klipper runs on the reader thread: a failure in a poll never ends it, and stopping releases the
@@ -347,6 +362,40 @@ class ModuleTest(unittest.TestCase):
         self.printer.handlers["klippy:disconnect"]()
         self.assertIsNone(self.module.thread)
         self.assertTrue(self.module.stop.is_set())
+
+    def test_the_stop_join_out_waits_a_transfer_and_no_more(self):
+        """Stopping holds Klipper's main loop for up to STOP_WAIT while the thread finishes the USB transfer it is
+        inside, so it waits out one transfer and isn't much longer."""
+        self.assertGreater(usb_tag_reader.STOP_WAIT, usb_ccid.TIMEOUT_MS / 1000)
+        self.assertLessEqual(usb_tag_reader.STOP_WAIT, usb_ccid.TIMEOUT_MS / 1000 + 1)
+
+    def test_a_search_failure_never_ends_the_thread(self):
+        """The search is guarded: whatever it throws is logged and the thread goes on to find the reader. A thread
+        that died in the search died silently, and nothing restarts it, because klippy:ready comes once per run."""
+        fake = self.plug(tag=Tag("ntag", ANYCUBIC))
+        real = self.module.open_reader
+        thrown = []
+
+        def search_twice(device):
+            if not thrown:
+                thrown.append(True)
+                raise RuntimeError("reader bug")
+            return real(device)
+        self.module.open_reader = search_twice
+        steps = []
+
+        def wait(seconds):
+            steps.append(seconds)
+            if len(steps) >= 4:
+                self.module.stop.set()
+            return self.module.stop.is_set()
+        self.module.stop.wait = wait
+        with self.assertLogs(level="ERROR") as logs:
+            self.module._run()
+        self.assertEqual(steps[0], usb_tag_reader.SEARCH_INTERVAL)
+        self.assertIn("reader bug", " ".join(logs.output))
+        self.assertEqual(self.variables()["filament_slot16"], "QFX16")
+        self.assertEqual(fake.closed, 1)
 
 
 if __name__ == "__main__":

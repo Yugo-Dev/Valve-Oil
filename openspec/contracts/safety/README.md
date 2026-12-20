@@ -45,7 +45,7 @@ Each failure prints a replay id. `python3 scripts/check_safety.py --replay <id>`
 - QIDI behavior the stand-ins get wrong. The real-module harness that checks them needs QIDI's binaries and stays off CI.
 - QIDI's Klipper, which runs only before an install and after uninstall. The checks run Valve Oil's Klipper.
 - The Rust services' own file writes, which are atomic and flushed and are reviewed in each change.
-- The resonance sweep, Shake&Tune, and phase correction. They measure through the accelerometer or the closed-loop drivers' encoders, which the harness has no stand-ins for, so the ordering check doesn't run them.
+- The resonance sweep, Shake&Tune, chopper tuning, and phase correction. They measure through the accelerometer or the closed-loop drivers' encoders, which the harness has no stand-ins for, so the ordering check doesn't run them.
 - These shipped rank-1 bugs, which no regression puts back:
   - `/sbin` replaced by QIDI's Format External Storage (PR #334). The state can't start before Valve Oil runs, and only an install repairs it. Uninstall, restore, and the name migration from it leave it unable to start, so S1.1 would fail on QIDI's breakage. The maintainer decides whether those runs repair `/sbin` too.
   - #390, a rollback of a host file patched under the tltg names. The tltg-era start state has this release's host patches, and an earlier release's patched files would need that release's patcher.

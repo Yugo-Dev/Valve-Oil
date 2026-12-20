@@ -11,6 +11,7 @@ import { usePrinterFlags } from '../common'
 import { ShakeTuneResultView } from '../ShakeTuneResults'
 import { holdCommand, parseResultFilename, resultRuns, resultTool, shakeTuneStatus, type ShakeTuneTool } from '../shaketune'
 import { phaseStatus } from '../phase-correction'
+import { chopperStatus } from '../chopper-tuning'
 import { useLiveAccel } from './useLiveAccel'
 import { FrameLoop } from './frame-loop'
 import { Scope, type HudSource } from './Scope'
@@ -25,10 +26,11 @@ import './motion.css'
 
 // Phase correction's code loads only when it's picked.
 const PhaseTool = lazy(() => import('./PhaseTool'))
+const ChopperTool = lazy(() => import('./ChopperTool'))
 import { t, type MessageKey } from '../../../i18n'
 
-/** `phase`: the printer's X/Y drivers can use phase correction, so the rail lists it. */
-export function MotionPanel({ phase = false }: { phase?: boolean }) {
+/** `phase` and `chopper`: the printer's X/Y drivers can use phase correction and chopper tuning, so the rail lists them. */
+export function MotionPanel({ phase = false, chopper = false }: { phase?: boolean; chopper?: boolean }) {
   const status = shakeTuneStatus(useObject('vo_shaketune'))
   const flags = usePrinterFlags()
   // Only the state: the rest of the job (its progress, its time) changes all print long.
@@ -151,6 +153,13 @@ export function MotionPanel({ phase = false }: { phase?: boolean }) {
     setShownPhase([phase, phaseActive])
     if (phase && phaseActive) setTool('phase')
   }
+  // And a chopper tuning session.
+  const chopperActive = chopperStatus(useObject('vo_chopper_tuning')).active
+  const [shownChopper, setShownChopper] = useState<[typeof chopper, boolean] | null>(null)
+  if (shownChopper?.[0] !== chopper || shownChopper?.[1] !== chopperActive) {
+    setShownChopper([chopper, chopperActive])
+    if (chopper && chopperActive) setTool('chopper')
+  }
   // A run started while the live view was paused streams it again, as vo-status does for a viewer still connected.
   const resumeLive = live.resume
   useEffect(() => {
@@ -172,8 +181,9 @@ export function MotionPanel({ phase = false }: { phase?: boolean }) {
   }, [status.lastResult, status.active])
 
   // A tool's screen shows the run opened from its list, or its newest.
-  const { entries } = useResults(tool === 'live' || tool === 'phase' ? 'static_freq' : tool)
-  const runs = useMemo(() => (tool === 'live' || tool === 'phase' ? [] : resultRuns(entries)), [tool, entries])
+  const shakeTool = tool === 'live' || tool === 'phase' || tool === 'chopper' ? null : tool
+  const { entries } = useResults(shakeTool ?? 'static_freq')
+  const runs = useMemo(() => (shakeTool ? resultRuns(entries) : []), [shakeTool, entries])
   const shownRun = (opened && runs.find((r) => r.entries.some((e) => e.path === opened))) || runs[0] || null
 
   const closeResult = useCallback(() => setOpened(null), [])
@@ -212,10 +222,10 @@ export function MotionPanel({ phase = false }: { phase?: boolean }) {
   return (
     <div className="grid min-w-0 gap-3.5">
       <div className="motion dark">
-        <ToolRail tool={tool} onSelect={select} live={liveValue} running={railRunning} phase={phase} />
-        {tool === 'phase' ? (
+        <ToolRail tool={tool} onSelect={select} live={liveValue} running={railRunning} phase={phase} chopper={chopper} />
+        {tool === 'phase' || tool === 'chopper' ? (
           <Suspense fallback={<Loading className="motion-screen py-16" />}>
-            <PhaseTool />
+            {tool === 'phase' ? <PhaseTool /> : <ChopperTool />}
           </Suspense>
         ) : (
           <>

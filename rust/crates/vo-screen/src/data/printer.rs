@@ -218,6 +218,8 @@ const SUBSCRIBE_CALIBRATION: &[(&str, &[&str])] = &[
     ("vo_macro_status", &["input_shaper"]),
     ("vo_printer_warnings", &["warnings"]),
     ("vo_phase_correction", &["supported", "active", "phase", "motors"]),
+    // Chopper tuning's step: whether it applies, each motor's state, and a session's motor, stage and progress.
+    ("vo_chopper_tuning", &["supported", "phase", "stage", "motor", "progress", "motors"]),
     ("bed_mesh", &["profiles"]),
     // Bed screws' results, and whether its check runs Z tilt.
     ("screws_tilt_adjust", &["results"]),

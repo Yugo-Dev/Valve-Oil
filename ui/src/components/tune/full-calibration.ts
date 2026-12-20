@@ -1,5 +1,6 @@
 import type { PrinterState } from '../../state/printer'
 import type { PhaseStatus } from './phase-correction'
+import { chopperReady, type ChopperStatus } from './chopper-tuning'
 import { hasCommand } from '../../state/klipper-commands'
 import { record } from '../../lib/json'
 import { usesShaper, type ShakeTuneResult, type ShaperInUse } from './shaketune'
@@ -37,6 +38,46 @@ export function savedMesh(state: Pick<PrinterState, 'status'>) {
 /** Whether a motor still needs phase correction calibrated: never calibrated, or its driver setup changed since. */
 export function phaseNeeded(status: PhaseStatus) {
   return status.motors.some((m) => m.why === 'not calibrated' || m.why === 'setup changed')
+}
+
+/** The guide's steps that run a command; the print Z offset is done on Home. */
+export type CalibrationStep = 'shaper' | 'chopper' | 'phase' | 'bed'
+
+/** What this page has seen finish since it opened. */
+export type StepsDone = { shaperDone: boolean; chopperDone: boolean; phaseDone: boolean }
+
+/**
+ * A step this page ran to the end. Chopper tuning can save new registers, which phase correction was measured on, so
+ * a phase correction run here before it no longer counts and phase correction shows as needing a run again.
+ */
+export function stepDone<T extends StepsDone>(s: T, step: CalibrationStep): T {
+  if (step === 'shaper') return { ...s, shaperDone: true }
+  if (step === 'chopper') return { ...s, chopperDone: true, phaseDone: false }
+  if (step === 'phase') return { ...s, phaseDone: true }
+  return s
+}
+
+/**
+ * Whether chopper tuning and phase correction count as done: run here, or the printer's status says so (every motor's
+ * chopper tuned or kept, no motor needing phase correction). A step the printer doesn't have counts as done. Chopper
+ * tuning is optional, so nothing waits for it. A save it makes holds the later steps back only through phase
+ * correction, whose motors then show their setup changed.
+ */
+export function motorSteps(o: { chopper: boolean; phase: boolean; done: StepsDone; chopperStatus: ChopperStatus; phaseStatus: PhaseStatus }) {
+  return {
+    chopperReady: !o.chopper || o.done.chopperDone || chopperReady(o.chopperStatus),
+    phaseReady: !o.phase || o.done.phaseDone || !phaseNeeded(o.phaseStatus),
+  }
+}
+
+/** Whether phase correction needs calibrating again because chopper tuning saved new registers for a motor. */
+export function phaseStaleAfterChopper(phase: PhaseStatus, chopper: ChopperStatus) {
+  return phase.motors.some((m) => m.why === 'setup changed') && chopper.motors.some((m) => m.state === 'tuned')
+}
+
+/** Why phase correction can't start yet: input shaper first. */
+export function phaseWaitsFor(shaperReady: boolean): 'shaper_first' | null {
+  return shaperReady ? null : 'shaper_first'
 }
 
 /** A pending save is not ours to silently write along with a new calibration. */
@@ -133,6 +174,7 @@ export function meshLayout(settings: Record<string, unknown> | undefined): { min
  * vibrations shaper and saves it without restarting Klipper, and Motion lists the run.
  */
 export const SHAPER_SCRIPT = 'AXES_SHAPER_CALIBRATION AXIS=ALL'
+export const CHOPPER_SCRIPT = 'VO_CHOPPER_TUNING_CALIBRATE'
 export const PHASE_SCRIPT = 'VO_PHASE_CORRECTION_CALIBRATE'
 /**
  * After the page's home: Z tilt where the printer has it and Z homed again, as print start does, then a full bed mesh

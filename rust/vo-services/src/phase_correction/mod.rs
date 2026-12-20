@@ -11,7 +11,7 @@ mod calibrate;
 mod lockin;
 mod metrics;
 mod models;
-mod num;
+pub(crate) mod num;
 mod plan;
 mod profiles;
 mod report;
