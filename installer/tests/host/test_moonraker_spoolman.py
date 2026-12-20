@@ -168,14 +168,24 @@ class MoonrakerSpoolmanTests(unittest.TestCase):
 
     def test_without_a_spool_from_spoolman_the_read_stands(self):
         """Every way of not getting a spool is answered with SPOOL=0, so the read's message isn't held back. A Spoolman
-        before 0.27 ignores the tag filter and lists every spool, none of which may be taken for the tag's."""
+        before 0.27 ignores the tag filter and lists every spool, none of which may be taken for the tag's. A miss on
+        the tag filter asks for the plain spool list, where card_uids spools are found."""
         for response, connected in ((Response(body=[{"id": 3}, {"id": 4, "tags": []}]), True),
                                     (Response(body=[]), True), (Response(500, {"message": "error"}), True),
                                     (OSError("unreachable"), True), (Response(body=[]), False)):
             with self.subTest(response=response, connected=connected):
                 urls, gcode = self.find(response, connected)
-                self.assertEqual(len(urls), int(connected))
+                self.assertEqual(len(urls), (1 if isinstance(response, Exception) else 2) * int(connected))
                 self.assertEqual(gcode, ["_VO_SPOOLMAN_TAG SLOT=5 TAG=%s SPOOL=0" % TAG])
+
+    def test_a_card_uids_spool_is_found_without_a_tag_link(self):
+        """Tools that provision OpenSpool tags record the UID in the spool's card_uids extra instead of linking a
+        Spoolman tag; the lookup finds the spool there too."""
+        spools = [{"id": 3}, {"id": 15, "extra": {"card_uids": "\"%s,04463391E52A81\"" % UID}}]
+        urls, gcode = self.find(Response(body=spools))
+        self.assertEqual(urls, ["http://spoolman.local:7912/api/v1/spool?tag=" + UID,
+                                "http://spoolman.local:7912/api/v1/spool"])
+        self.assertEqual(gcode, ["_VO_SPOOLMAN_TAG SLOT=5 TAG=%s SPOOL=15" % TAG])
 
     def test_only_a_slot_tag_and_uid_as_klipper_sends_them_reach_spoolman_and_klipper(self):
         for params in ({"uid": "60F20C3B&limit=1"}, {"uid": "60f20c3b"}, {"tag": "1A2B3C4D SPOOL=9"}, {"slot": 17},
@@ -312,6 +322,14 @@ class RegistrationTests(unittest.IsolatedAsyncioTestCase):
         self.current = None
         self.assertIn("SPOOL=0", await self.ask())
         self.assertEqual([p for _, p, _ in self.calls], ["tag/scan"] * 4)
+
+    async def test_a_card_uids_spool_binds_on_a_read_with_no_registration(self):
+        """A card_uids spool binds from the plain spool list with nothing created, whether or not registration
+        would run."""
+        self.server.http_client.response = Response(body=[{"id": 15, "extra": {"card_uids": '"%s"' % UID}}])
+        self.assertIn("SPOOL=15", await self.ask(weight=None))
+        self.assertEqual(self.pending, {})
+        self.assertIn("SPOOL=15", await self.ask())
 
     async def test_another_reader_links_the_tag_while_the_catalog_is_loading(self):
         self.responses = [[], {"id": 3}, {"id": 5}, [self.linked]]

@@ -205,7 +205,32 @@ SCAN_PATCHED = tuple(r'''
                 if not any(isinstance(t, dict) and t.get("uid") == uid for t in tags):
                     continue
                 return self._vo_id(spool)
+        return await self._vo_extra(uid)
+
+    async def _vo_extra(self, uid):
+        """The spool whose card_uids extra lists UID, as tools that provision OpenSpool tags record it without
+        linking a Spoolman tag; 0 for none."""
+        try:
+            response = await self.http_client.get(
+                f"{self.spoolman_url}/v1/spool", connect_timeout=1., request_timeout=3., enable_cache=False
+            )
+            rows = [] if response is None or response.has_error() else response.json()
+        except Exception:
+            rows = []
+        for spool in rows if isinstance(rows, list) else []:
+            if not spool.get("archived") and self._vo_extra_uid(spool, uid):
+                return self._vo_id(spool)
         return 0
+
+    @staticmethod
+    def _vo_extra_uid(spool, uid):
+        extra = spool.get("extra") if isinstance(spool, dict) else None
+        value = extra.get("card_uids") if isinstance(extra, dict) else None
+        if not isinstance(value, str):
+            return False
+        if len(value) >= 2 and value[0] == '"' and value[-1] == '"':
+            value = value[1:-1]  # a JSON string of the list, as provisioning tools write it
+        return uid in value.replace(":", "").replace(" ", "").upper().split(",")
 
     @staticmethod
     def _vo_id(row):
@@ -259,6 +284,9 @@ SCAN_PATCHED = tuple(r'''
                 return spool["id"], ""
             if match["matched_filament_id"] is not None or match.get("filament") or match.get("spool"):
                 return 0, " CHECK=1"
+            spool = await self._vo_extra(uid)
+            if spool:
+                return spool, ""
             if link is None and weight is None:
                 return 0, ""
         # Recheck both kinds of owner without generating a second reader event.
