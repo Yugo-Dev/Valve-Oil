@@ -5,7 +5,6 @@ from __future__ import annotations
 import ast
 import shutil
 import tempfile
-import threading
 import types
 import unittest
 from pathlib import Path
@@ -16,7 +15,7 @@ from installer.tests.klipper.test_box_rfid import (ANYCUBIC, BAMBU_BLOCKS, BLANK
                                                    QIDI_SPOOL_FF, TIGERTAG, Library, Query, Tag, entry, ntag215,
                                                    opentag3d)
 from installer.tests.klipper.test_usb_ccid import FakeCcid, add_device, usb_ccid
-from installer.tests.klipper_fakes import NEVER, load_extra
+from installer.tests.klipper_fakes import load_extra
 
 box_rfid = box_tests.box_rfid
 extras = types.ModuleType("extras")
@@ -101,8 +100,6 @@ class SaveVariables:
 
 
 class Reactor:
-    NEVER = NEVER
-
     def __init__(self):
         self.now = 100.
 
@@ -111,12 +108,6 @@ class Reactor:
 
     def register_async_callback(self, callback):
         callback(self.now)
-
-    def register_timer(self, callback, waketime=None):
-        return types.SimpleNamespace(callback=callback, waketime=waketime)
-
-    def update_timer(self, timer, waketime):
-        timer.waketime = waketime
 
 
 class Box:
@@ -372,11 +363,11 @@ class ModuleTest(unittest.TestCase):
         self.assertIsNone(self.module.thread)
         self.assertTrue(self.module.stop.is_set())
 
-    def test_the_stop_join_out_waits_an_exchange(self):
-        """Stopping joins the thread for STOP_WAIT while it finishes the exchange it is inside, and an exchange can
-        hold a USB transfer of TIMEOUT_MS and then its whole reply window, so the join must out-wait one exchange
-        or a stopping thread looks gone while it is still finishing one."""
-        self.assertGreaterEqual(usb_tag_reader.STOP_WAIT, 2 * usb_ccid.TIMEOUT_MS / 1000)
+    def test_the_stop_join_out_waits_a_transfer_and_no_more(self):
+        """Stopping holds Klipper's main loop for up to STOP_WAIT while the thread finishes the USB transfer it is
+        inside, so it waits out one transfer and isn't much longer."""
+        self.assertGreater(usb_tag_reader.STOP_WAIT, usb_ccid.TIMEOUT_MS / 1000)
+        self.assertLessEqual(usb_tag_reader.STOP_WAIT, usb_ccid.TIMEOUT_MS / 1000 + 1)
 
     def test_a_search_failure_never_ends_the_thread(self):
         """The search is guarded: whatever it throws is logged and the thread goes on to find the reader. A thread
@@ -405,56 +396,6 @@ class ModuleTest(unittest.TestCase):
         self.assertIn("reader bug", " ".join(logs.output))
         self.assertEqual(self.variables()["filament_slot16"], "QFX16")
         self.assertEqual(fake.closed, 1)
-        self.assertIsNone(self.status()["last_error"])
-
-    def test_ready_replaces_a_dead_thread(self):
-        """klippy:ready comes once per run, so ready must treat a thread that died as absent and start another;
-        keeping the dead handle meant the reader stayed dead until Klipper restarted."""
-        dead = threading.Thread(target=lambda: None)
-        dead.start()
-        dead.join()
-        self.module.thread = dead
-        self.printer.handlers["klippy:ready"]()
-        self.assertIsNot(self.module.thread, dead)
-        self.assertTrue(self.module.thread.is_alive())
-        self.module._stop()
-        self.assertIsNone(self.module.thread)
-
-    def test_the_watchdog_restarts_a_dead_thread(self):
-        """The watchdog is the in-process safety net for a thread that died without a stop: it is logged loudly,
-        replaced, and keeps watch afterwards."""
-        dead = threading.Thread(target=lambda: None)
-        dead.start()
-        dead.join()
-        self.module.thread = dead
-        with self.assertLogs(level="ERROR") as logs:
-            self.assertEqual(self.module._watchdog(100.), 100. + usb_tag_reader.WATCHDOG_INTERVAL)
-        self.assertTrue(self.module.thread.is_alive())
-        self.assertIn("died", " ".join(logs.output))
-        self.module._stop()
-
-    def test_the_watchdog_leaves_a_live_thread_alone(self):
-        thread = types.SimpleNamespace(is_alive=lambda: True)
-        self.module.thread = thread
-        self.assertEqual(self.module._watchdog(100.), 100. + usb_tag_reader.WATCHDOG_INTERVAL)
-        self.assertIs(self.module.thread, thread)
-
-    def test_status_reports_failures_and_the_last_error_while_the_reader_fails(self):
-        """A stuck reader shows in the status instead of only in the log, so the next failure is visible without
-        the journal."""
-        fake = self.plug()
-        fake.busy = True
-        self.module._find()
-        status = self.status()
-        self.assertEqual(status["failures"], 1)
-        self.assertIn("busy", status["last_error"])
-        self.assertFalse(status["thread_alive"])
-        fake.busy = False
-        self.printer.reactor.now += 60
-        self.assertIsNotNone(self.module._find())
-        self.assertEqual(self.status()["reader"], "ACS ACR1552U (072f:2224)")
-        self.assertEqual(self.status()["failures"], 0)
-        self.assertIsNone(self.status()["last_error"])
 
 
 if __name__ == "__main__":

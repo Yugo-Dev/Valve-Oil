@@ -14,8 +14,8 @@
 # again and again, or that another program holds, is tried again after a wait
 # that doubles up to MAX_BACKOFF, logged when that starts and again at every
 # tenth failure until it works. Nothing ends the thread: whatever the search
-# throws is logged and it goes on, and a timer on Klipper's main loop starts
-# a new thread if this one ever dies, because klippy:ready comes once per run.
+# throws is logged and it goes on, because klippy:ready comes once per run
+# and a thread that ended would stay gone until Klipper restarted.
 #
 # Each finished read goes to Klipper's main loop. There, between prints, a
 # recognized tag sets the external spool's filament and colors with
@@ -26,10 +26,8 @@
 # paused changes nothing. A tag is read once each time it comes to the reader.
 #
 # The status (printer.vo_usb_tag_reader) gives the reader's name, or None
-# while none is open, the last read since Klipper started, whether the
-# reader's thread is alive, the reader failures in a row, and the last error;
-# Valve Oil UI and the VO screen show the reader and the last read on the
-# external spool's card.
+# while none is open, and the last read since Klipper started; Valve Oil UI
+# and the VO screen show both on the external spool's card.
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
 import logging
@@ -46,8 +44,9 @@ SLOT = 16
 SEARCH_INTERVAL = 2.0
 POLL_INTERVAL = 0.3
 MAX_BACKOFF = 10.0
-STOP_WAIT = 7.0  # out-waits one exchange: a USB transfer of TIMEOUT_MS plus the whole reply window
-WATCHDOG_INTERVAL = 5.0  # how often Klipper's main loop checks the reader thread is still alive
+# Out-waits the USB transfer in flight. A thread still inside a stuck exchange lets go of the reader once that ends,
+# and the next search finds it again.
+STOP_WAIT = usb_ccid.TIMEOUT_MS / 1000.0 + 0.5
 LOG_EVERY = 10  # an open failure is logged when it starts and again at every tenth
 PRINTING = ("printing", "paused")
 
@@ -97,40 +96,27 @@ class UsbTagReader:
         self.sysfs = config.get("sysfs_devices", usb_ccid.SYSFS_DEVICES)
         self.dev_root = config.get("dev_root", "/dev/bus/usb")
         self.open_reader = usb_ccid.CcidReader  # tests give a fake
-        self.reader_name, self.last, self.last_error = None, None, None
+        self.reader_name, self.last = None, None
         self.stop = threading.Event()
         self.thread = None
         self.failures = {}  # device key -> [failures in a row, monotonic time to try again]
-        self.watchdog_timer = self.reactor.register_timer(self._watchdog)
         self.printer.register_event_handler("klippy:ready", self._ready)
         self.printer.register_event_handler("klippy:disconnect", self._stop)
         self.printer.register_event_handler("klippy:shutdown", self._stop)
 
     # ---------------------------------------------------------------- thread
     def _ready(self):
-        thread = self.thread
-        if thread is not None and thread.is_alive():
+        if self.thread is not None:
             return
         self.stop.clear()
-        self.reactor.update_timer(self.watchdog_timer, self.reactor.monotonic() + WATCHDOG_INTERVAL)
         self.thread = threading.Thread(target=self._run, name="vo_usb_tag_reader", daemon=True)
         self.thread.start()
 
     def _stop(self):
         self.stop.set()
-        self.reactor.update_timer(self.watchdog_timer, self.reactor.NEVER)
         thread, self.thread = self.thread, None
         if thread is not None and thread is not threading.current_thread():
             thread.join(STOP_WAIT)
-
-    def _watchdog(self, eventtime):
-        """Start the reader thread again if it died without a stop, on Klipper's main loop: klippy:ready comes
-        once per run, so a dead thread would otherwise stay dead until Klipper restarted."""
-        thread = self.thread
-        if thread is not None and not thread.is_alive():
-            logging.error("vo_usb_tag_reader: the reader thread died; starting another")
-            self._ready()
-        return eventtime + WATCHDOG_INTERVAL
 
     def _post(self, callback, *args):
         """Run CALLBACK(*ARGS) on Klipper's main loop."""
@@ -159,7 +145,6 @@ class UsbTagReader:
                     # klippy:ready comes once per run. The reader in hand was already let go, and a search that
                     # raised had none, so it is dropped either way.
                     reader = None
-                    self.last_error = "%s: %s" % (type(exc).__name__, exc)
                     logging.exception("vo_usb_tag_reader: the reader search failed; trying again")
                     self.stop.wait(SEARCH_INTERVAL)
         finally:
@@ -185,7 +170,6 @@ class UsbTagReader:
                 self._failed(device, exc)
                 continue
             self.failures.pop(device.key, None)
-            self.last_error = None
             logging.info("vo_usb_tag_reader: %s opened", device.describe())
             self._post(self._connected, device.describe())
             return reader
@@ -195,7 +179,6 @@ class UsbTagReader:
         failure = self.failures.setdefault(device.key, [0, 0.])
         failure[0] += 1
         failure[1] = self.reactor.monotonic() + min(SEARCH_INTERVAL * 2 ** failure[0], MAX_BACKOFF)
-        self.last_error = "%s: %s" % (device.describe(), exc)
         if failure[0] == 1 or failure[0] % LOG_EVERY == 0:
             logging.info("vo_usb_tag_reader: can't use %s: %s; trying again", device.describe(), exc)
 
@@ -300,11 +283,7 @@ class UsbTagReader:
         save_vars.cmd_SAVE_VARIABLE(gcmd)
 
     def get_status(self, eventtime):
-        thread = self.thread
-        return {"reader": self.reader_name, "last": self.last,
-                "thread_alive": thread is not None and thread.is_alive(),
-                "failures": sum(count for count, _ in self.failures.values()),
-                "last_error": self.last_error}
+        return {"reader": self.reader_name, "last": self.last}
 
 
 def load_config(config):
