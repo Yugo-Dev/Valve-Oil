@@ -59,7 +59,9 @@ export function stepDone<T extends StepsDone>(s: T, step: CalibrationStep): T {
 
 /**
  * Whether chopper tuning and phase correction count as done: run here, or the printer's status says so (every motor's
- * chopper tuned or kept, no motor needing phase correction). A step the printer doesn't have counts as done.
+ * chopper tuned or kept, no motor needing phase correction). A step the printer doesn't have counts as done. Chopper
+ * tuning is optional, so nothing waits for it. A save it makes holds the later steps back only through phase
+ * correction, whose motors then show their setup changed.
  */
 export function motorSteps(o: { chopper: boolean; phase: boolean; done: StepsDone; chopperStatus: ChopperStatus; phaseStatus: PhaseStatus }) {
   return {
@@ -68,11 +70,14 @@ export function motorSteps(o: { chopper: boolean; phase: boolean; done: StepsDon
   }
 }
 
-/** Why phase correction can't start yet: input shaper first, then chopper tuning where the printer has it. */
-export function phaseWaitsFor(shaperReady: boolean, chopperReady: boolean): 'shaper_first' | 'chopper_first' | null {
-  if (!shaperReady) return 'shaper_first'
-  if (!chopperReady) return 'chopper_first'
-  return null
+/** Whether phase correction needs calibrating again because chopper tuning saved new registers for a motor. */
+export function phaseStaleAfterChopper(phase: PhaseStatus, chopper: ChopperStatus) {
+  return phase.motors.some((m) => m.why === 'setup changed') && chopper.motors.some((m) => m.state === 'tuned')
+}
+
+/** Why phase correction can't start yet: input shaper first. */
+export function phaseWaitsFor(shaperReady: boolean): 'shaper_first' | null {
+  return shaperReady ? null : 'shaper_first'
 }
 
 /** A pending save is not ours to silently write along with a new calibration. */

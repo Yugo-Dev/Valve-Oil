@@ -203,7 +203,7 @@ Home the printer first, from the console. The card homes it for you. The strokes
 
 **What it saves.** The new settings go into the drivers at once and into `printer.cfg`'s saved settings, without restarting Klipper. When tuning finds nothing better for a motor, or finds no clear loud speed, the motor keeps its settings and the report says why. Homing still runs on the driver's defaults, so X and Y home as they did before tuning.
 
-**Run phase correction again after a save.** Phase correction is measured with the driver settings in place, so a motor with new settings shows as setup changed and isn't corrected until you calibrate it again. Full calibration runs it next.
+**Run phase correction again after a save.** Phase correction is measured with the driver settings in place, so a motor with new settings shows as setup changed and isn't corrected until you calibrate it again. In Full calibration, chopper tuning is optional, and after a save phase correction asks to be calibrated again before the bed mesh.
 
 **Listen after tuning.** Settings that switch slowly can whine. Tuning prefers settings above about 30 kHz but can still choose a slower one that shakes much less. If the motors whine afterwards, run `VO_CHOPPER_TUNING_RESTORE`.
 

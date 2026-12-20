@@ -9,13 +9,13 @@ import { printer, runGcode, useObject, usePrinter } from '../../state/printer'
 import { toast } from '../toast'
 import { whileHoming } from '../control/common'
 import { phaseStatus } from './phase-correction'
-import { chopperReady as chopperTuned, chopperStatus } from './chopper-tuning'
+import { chopperStatus } from './chopper-tuning'
 import { progressLine } from './motion/chopper-text'
 import { resultRuns, shakeTuneStatus } from './shaketune'
 import { useResults, useRunResults } from './motion/results'
 import { consoleLines } from './calibrate'
 import { meshColor } from './mesh'
-import { bedScript, calibrationBlock, CHOPPER_SCRIPT, meshLayout, meshPoints, motorSteps, PHASE_SCRIPT, phaseWaitsFor, savedMesh, savedShaper, SHAPER_SCRIPT, shaperSweep, shaperTiles, shaperWarningActive, stepDone, type CalibrationStep } from './full-calibration'
+import { bedScript, calibrationBlock, CHOPPER_SCRIPT, meshLayout, meshPoints, motorSteps, PHASE_SCRIPT, phaseStaleAfterChopper, phaseWaitsFor, savedMesh, savedShaper, SHAPER_SCRIPT, shaperSweep, shaperTiles, shaperWarningActive, stepDone, type CalibrationStep } from './full-calibration'
 
 type Operation = CalibrationStep
 type BedResult = 'not-run' | 'confirmed' | 'unconfirmed'
@@ -80,16 +80,9 @@ async function run(step: Operation, allowed: () => boolean) {
   }
 }
 
-/** Chopper tuning still counts as done when phase correction is about to start, in case it was run again meanwhile. */
-function chopperStillReady(chopper: boolean) {
-  if (!chopper) return true
-  const state = printer.get()
-  return progress.get().chopperDone || chopperTuned(chopperStatus(state.status.vo_chopper_tuning))
-}
-
 type StepState = { tone: 'done' | 'running' | 'todo' | 'warn'; label: string }
 
-function Step({ n, title, icon, detail, state, children }: { n: number; title: string; icon: ReactNode; detail: string; state: StepState; children?: ReactNode }) {
+function Step({ n, title, icon, detail, state, tag, children }: { n: number; title: string; icon: ReactNode; detail: string; state: StepState; tag?: string; children?: ReactNode }) {
   const tone = { done: 'tone-good', running: 'tone-info', todo: 'tone-muted', warn: 'tone-warn' }[state.tone]
   const badge = state.label && (
     <span role="status" aria-live="polite" className={`pill inline-flex items-center gap-1 ${tone}`}>
@@ -98,8 +91,9 @@ function Step({ n, title, icon, detail, state, children }: { n: number; title: s
       {state.label}
     </span>
   )
+  const aside = tag ? <span className="inline-flex flex-wrap items-center justify-end gap-1.5"><span className="pill tone-info">{tag}</span>{badge}</span> : badge
   return (
-    <Card title={`${n}. ${title}`} icon={icon} aside={badge} className={state.tone === 'done' ? 'shadow-[inset_0_0_0_1.5px_var(--green)]' : ''}>
+    <Card title={`${n}. ${title}`} icon={icon} aside={aside} className={state.tone === 'done' ? 'shadow-[inset_0_0_0_1.5px_var(--green)]' : ''}>
       <div className="grid gap-3">
         <p className="m-0 text-ink-2">{detail}</p>
         {children}
@@ -201,7 +195,8 @@ export function FullCalibration({ phase, chopper = false }: { phase: boolean; ch
   const { shaperDone, chopperDone, phaseDone, bedResult, active, homing, shaperFrom, bedFrom, error } = useStore(progress, (state) => state)
   const shaperReady = shaperDone || saved
   const { chopperReady, phaseReady } = motorSteps({ chopper, phase, done: { shaperDone, chopperDone, phaseDone }, chopperStatus: chopperState, phaseStatus: phaseState })
-  const phaseWait = phaseWaitsFor(shaperReady, chopperReady)
+  const phaseWait = phaseWaitsFor(shaperReady)
+  const phaseStale = phase && chopper && !phaseReady && phaseStaleAfterChopper(phaseState, chopperState)
   // A saved "default" mesh counts, as a saved shaper does. One this page couldn't confirm still asks for a check.
   const meshSaved = usePrinter(savedMesh)
   const bedReady = bedResult === 'confirmed' || (bedResult === 'not-run' && meshSaved)
@@ -210,8 +205,8 @@ export function FullCalibration({ phase, chopper = false }: { phase: boolean; ch
   const running = (step: Operation): StepState | null => (active === step ? { tone: 'running', label: homing ? t('tune.full.homing') : t(`tune.full.${step}_running`) } : null)
   const done: StepState = { tone: 'done', label: t('tune.full.done') }
   const todo = (label: string): StepState => ({ tone: 'todo', label })
-  const button = (label: string, onClick: () => void) => (
-    <button type="button" className="btn btn-primary justify-self-start" onClick={onClick}>{label}</button>
+  const button = (label: string, onClick: () => void, primary = true) => (
+    <button type="button" className={`btn ${primary ? 'btn-primary ' : ''}justify-self-start`} onClick={onClick}>{label}</button>
   )
   let n = 0
 
@@ -234,11 +229,12 @@ export function FullCalibration({ phase, chopper = false }: { phase: boolean; ch
             n={++n}
             title={t('tune.full.chopper')}
             icon={<SlidersHorizontal size={14} />}
-            detail={t('tune.full.chopper_detail')}
+            detail={`${t('tune.full.chopper_detail')} ${t('tune.full.chopper_optional')}`}
+            tag={t('tune.full.optional')}
             state={running('chopper') ?? (chopperState.active ? { tone: 'running', label: t('tune.full.chopper_running') } : chopperReady ? done : todo(t('tune.full.not_tuned')))}
           >
             {chopperState.active && <p className="m-0 text-lg font-bold text-accent-ink tabular-nums">{progressLine(chopperState)}</p>}
-            {!busy && shaperReady && !block && button(chopperReady ? t('tune.full.chopper_again') : t('tune.full.chopper_start'), () => run('chopper', () => savedShaper(printer.get()) || progress.get().shaperDone))}
+            {!busy && shaperReady && !block && button(chopperReady ? t('tune.full.chopper_again') : t('tune.full.chopper_start'), () => run('chopper', () => savedShaper(printer.get()) || progress.get().shaperDone), false)}
             <Note text={shaperReady ? blockText(block) : t('tune.full.shaper_first')} />
           </Step>
         )}
@@ -248,9 +244,10 @@ export function FullCalibration({ phase, chopper = false }: { phase: boolean; ch
             title={t('tune.full.phase')}
             icon={<AudioWaveform size={14} />}
             detail={t('tune.full.phase_detail')}
-            state={running('phase') ?? (phaseState.active ? { tone: 'running', label: t('tune.full.phase_running') } : phaseReady ? done : todo(t('tune.full.not_calibrated')))}
+            state={running('phase') ?? (phaseState.active ? { tone: 'running', label: t('tune.full.phase_running') } : phaseReady ? done : phaseStale ? { tone: 'warn', label: t('tune.full.again') } : todo(t('tune.full.not_calibrated')))}
           >
-            {!busy && !phaseWait && !block && button(phaseReady ? t('tune.full.again') : t('tune.full.phase_start'), () => run('phase', () => (savedShaper(printer.get()) || progress.get().shaperDone) && chopperStillReady(chopper)))}
+            {phaseStale && !phaseState.active && <p className="m-0 font-semibold text-ink">{t('tune.full.phase_after_chopper')}</p>}
+            {!busy && !phaseWait && !block && button(phaseReady ? t('tune.full.again') : t('tune.full.phase_start'), () => run('phase', () => (savedShaper(printer.get()) || progress.get().shaperDone)))}
             <Note text={phaseWait ? t(`tune.full.${phaseWait}`) : blockText(block)} />
           </Step>
         )}
@@ -258,7 +255,7 @@ export function FullCalibration({ phase, chopper = false }: { phase: boolean; ch
           n={++n}
           title={t('tune.full.bed')}
           icon={<Grid3x3 size={14} />}
-          detail={[...(zTilt ? [t('tune.full.bed_tilt')] : []), t('tune.full.bed_detail'), t(chopper && phase ? 'tune.full.bed_order_chopper_phase' : chopper ? 'tune.full.bed_order_chopper' : phase ? 'tune.full.bed_order_phase' : 'tune.full.bed_order')].join(' ')}
+          detail={[...(zTilt ? [t('tune.full.bed_tilt')] : []), t('tune.full.bed_detail'), t(phase ? 'tune.full.bed_order_phase' : 'tune.full.bed_order')].join(' ')}
           state={running('bed') ?? (bedReady ? done : bedResult === 'unconfirmed' ? { tone: 'warn', label: t('tune.full.not_confirmed_short') } : todo(t('tune.full.not_run')))}
         >
           {bedFrom != null && <MeshPoints from={bedFrom} />}
@@ -269,9 +266,9 @@ export function FullCalibration({ phase, chopper = false }: { phase: boolean; ch
               {connected && <button type="button" className="btn btn-sm" onClick={() => progress.set((s) => ({ ...s, bedResult: 'confirmed' }))}>{t('tune.full.checked_mesh')}</button>}
             </div>
           )}
-          {!busy && bedResult !== 'unconfirmed' && shaperReady && chopperReady && phaseReady && !block &&
+          {!busy && bedResult !== 'unconfirmed' && shaperReady && phaseReady && !block &&
             button(bedReady ? t('tune.full.bed_again') : t('tune.full.bed_start'), () => run('bed', () => !shaperWarningActive(printer.get())))}
-          <Note text={shaperReady && chopperReady && phaseReady ? blockText(block) : null} />
+          <Note text={shaperReady && phaseReady ? blockText(block) : null} />
         </Step>
         <Step n={++n} title={t('tune.full.offset')} icon={<ArrowDownToLine size={14} />} detail={t('tune.full.offset_detail')} state={{ tone: 'todo', label: '' }}>
           {!bedReady && <Note text={t('tune.full.bed_first')} />}

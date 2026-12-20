@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PrinterState } from '../../state/printer'
-import { bedScript, calibrationBlock, CHOPPER_SCRIPT, meshLayout, meshPoints, motorSteps, PHASE_SCRIPT, phaseNeeded, phaseWaitsFor, savedMesh, savedShaper, SHAPER_SCRIPT, shaperSweep, shaperTiles, shaperWarning, stepDone } from './full-calibration'
+import { bedScript, calibrationBlock, CHOPPER_SCRIPT, meshLayout, meshPoints, motorSteps, PHASE_SCRIPT, phaseNeeded, phaseStaleAfterChopper, phaseWaitsFor, savedMesh, savedShaper, SHAPER_SCRIPT, shaperSweep, shaperTiles, shaperWarning, stepDone } from './full-calibration'
 import { parseResult } from './shaketune'
 import { phaseStatus } from './phase-correction'
 import { chopperStatus } from './chopper-tuning'
@@ -47,10 +47,9 @@ describe('full printer calibration', () => {
     // A Max 4 or Smart 5 has no chopper step.
     expect(steps(false, 'stock', 'stock').chopperReady).toBe(true)
   })
-  it('lets phase correction start only after input shaper and then chopper tuning', () => {
-    expect(phaseWaitsFor(false, false)).toBe('shaper_first')
-    expect(phaseWaitsFor(true, false)).toBe('chopper_first')
-    expect(phaseWaitsFor(true, true)).toBeNull()
+  it('lets phase correction start after input shaper without waiting for the optional chopper tuning', () => {
+    expect(phaseWaitsFor(false)).toBe('shaper_first')
+    expect(phaseWaitsFor(true)).toBeNull()
   })
   it('asks for phase correction again after chopper tuning saves new registers', () => {
     const done = stepDone(stepDone({ shaperDone: true, chopperDone: false, phaseDone: false }, 'phase'), 'chopper')
@@ -60,6 +59,12 @@ describe('full printer calibration', () => {
     const tuned = chopperStatus({ available: true, motors: { stepper_x: { state: 'tuned' }, stepper_y: { state: 'kept' } } })
     expect(motorSteps({ chopper: true, phase: true, done, chopperStatus: tuned, phaseStatus: afterSave })).toEqual({ chopperReady: true, phaseReady: false })
     expect(stepDone(done, 'phase').phaseDone).toBe(true)
+    // Only then does the page say chopper tuning is why phase correction needs calibrating again.
+    expect(phaseStaleAfterChopper(afterSave, tuned)).toBe(true)
+    const kept = chopperStatus({ available: true, motors: { stepper_x: { state: 'kept' }, stepper_y: { state: 'kept' } } })
+    expect(phaseStaleAfterChopper(afterSave, kept)).toBe(false)
+    const neverCalibrated = phaseStatus({ available: true, motors: { stepper_x: { corrected: false, why: 'not calibrated' }, stepper_y: { corrected: false, why: 'not calibrated' } } })
+    expect(phaseStaleAfterChopper(neverCalibrated, tuned)).toBe(false)
   })
   it('blocks prints, other commands, offline Klipper, heating, and unsaved changes', () => {
     expect(calibrationBlock({ ...ready(), conn: 'closed' }, true)).toBe('offline')

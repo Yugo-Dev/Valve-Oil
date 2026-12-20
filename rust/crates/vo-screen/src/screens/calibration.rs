@@ -197,10 +197,26 @@ fn phase_ready(s: &State, view: &CalibrationView) -> bool {
     !has_phase(s) || view.phase_done || !needs_phase(s)
 }
 
+/// Phase correction needs calibrating again because chopper tuning saved new registers for a motor, as Valve Oil UI
+/// tells it.
+fn phase_stale_after_chopper(s: &State) -> bool {
+    let phase = s.printer.get(PHASE_OBJECT, "motors");
+    let chopper = s.printer.get(CHOPPER_OBJECT, "motors");
+    phase.as_object().is_some_and(|m| m.values().any(|v| v["why"].as_str() == Some("setup changed")))
+        && chopper.as_object().is_some_and(|m| m.values().any(|v| v["state"].as_str() == Some("tuned")))
+}
+
+/// The step the page offers next. Chopper tuning is optional, so it is next only while this page runs it or after
+/// this page's run was interrupted. A save it makes holds the later steps back through phase correction.
 pub fn step(s: &State, view: &CalibrationView) -> Step {
     if view.phase == Phase::Interrupted(Step::InputShaper) || !shaper_ready(s, view) {
         Step::InputShaper
-    } else if has_chopper(s) && (view.phase == Phase::Interrupted(Step::Chopper) || !chopper_ready(s, view)) {
+    } else if has_chopper(s)
+        && matches!(
+            view.phase,
+            Phase::Homing(Step::Chopper) | Phase::Running(Step::Chopper) | Phase::Interrupted(Step::Chopper)
+        )
+    {
         Step::Chopper
     } else if has_phase(s) && (view.phase == Phase::Interrupted(Step::Phase) || !phase_ready(s, view)) {
         Step::Phase
@@ -364,7 +380,7 @@ pub fn question(step: Step) -> (&'static str, &'static str) {
         ),
         Step::Chopper => (
             "Run chopper tuning?",
-            "The printer homes, then moves the toolhead fast and loud across the bed, one motor at a time. Clear the bed first.",
+            "The printer homes, then moves the toolhead fast and loud across the bed, one motor at a time. Clear the bed first. If it saves new settings, calibrate phase correction again after.",
         ),
         Step::Phase => (
             "Calibrate phase correction?",
@@ -423,10 +439,13 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &CalibrationView, motion: &Mot
     });
     // While a session measures, its motor, stage and progress replace the words.
     let chopper_live = (chopper_active(s) && chopper_status == "Tuning the motors…").then(|| chopper_progress(ui, s));
+    let phase_stale = phase && chopper && !phase_ready(s, view) && phase_stale_after_chopper(s);
     let phase_status = running(view, Step::Phase, "Measuring motor ripple…").unwrap_or(if phase_active(s) {
         "Measuring motor ripple…"
     } else if phase_ready(s, view) {
         "Done"
+    } else if phase_stale {
+        "Calibrate again"
     } else {
         "Not calibrated"
     });
@@ -451,27 +470,15 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &CalibrationView, motion: &Mot
 
     // Five steps fit in tighter rows, so the step's text and button keep their room.
     let (height, pitch) = if rows.len() > 4 { (46.0, 50.0) } else { (50.0, 56.0) };
-    let inset = (height - 38.0) / 2.0;
     let mut y = area.y;
     for (index, (row, title, status)) in rows.into_iter().enumerate() {
         let r = Rect::new(area.x, y, area.w, height);
         widgets::card(ui, r);
-        if row != current && status == "Done" && can_run(s, view, row) {
-            let label = match row {
-                Step::Bed => "Mesh again",
-                Step::Chopper => "Tune again",
-                _ => "Calibrate again",
-            };
-            widgets::button(
-                ui,
-                Rect::new(r.right() - 216.0, r.y + inset, 210.0, 38.0),
-                ButtonKind::Plain,
-                Label::new(ui.tr(label), 14.0),
-                action(Act::Again(row)),
-                true,
-            );
-        }
-        let title = format!("{}. {}", index + 1, ui.tr(title));
+        let title = if row == Step::Chopper {
+            format!("{}. {} · {}", index + 1, ui.tr(title), ui.tr("Optional"))
+        } else {
+            format!("{}. {}", index + 1, ui.tr(title))
+        };
         let top = (height - 36.0) / 2.0;
         widgets::text(ui, r.x + 14.0, r.y + top, 20.0, &title, TextStyle::new(16.0, BOLD), ui.theme.ink);
         let color = if status == "Done" {
@@ -486,6 +493,24 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &CalibrationView, motion: &Mot
             _ => ui.tr(status),
         };
         widgets::text(ui, r.x + 14.0, r.y + top + 21.0, 16.0, text, TextStyle::new(13.0, CONTROL), color);
+        // Optional chopper tuning keeps its own button on its row, since it is never the step the page offers next.
+        let optional = row == Step::Chopper && row != current && !chopper_active(s);
+        if row != current && (status == "Done" || optional) && can_run(s, view, row) {
+            let label = match row {
+                Step::Bed => "Mesh again",
+                Step::Chopper if status == "Done" => "Tune again",
+                Step::Chopper => "Run chopper tuning",
+                _ => "Calibrate again",
+            };
+            widgets::button(
+                ui,
+                Rect::new(r.right() - 216.0, r.y + (height - 44.0) / 2.0, 210.0, 44.0),
+                ButtonKind::Plain,
+                Label::new(ui.tr(label), 14.0),
+                action(Act::Again(row)),
+                true,
+            );
+        }
         y += pitch;
     }
     y += 4.0;
@@ -502,6 +527,7 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &CalibrationView, motion: &Mot
             .tr(match current {
                 Step::InputShaper => "Shakes the toolhead along X and then Y, measures how the printer resonates, and saves the input shaper that cancels it. Takes about 5 minutes.",
                 Step::Chopper => "Runs each X and Y motor across a range of speeds, then tries the driver's chopper settings at its loudest speed and saves settings only when they measure quieter. Takes up to about 25 minutes a motor.",
+                Step::Phase if phase_stale => "Chopper tuning changed the motor settings, so calibrate phase correction again.",
                 Step::Phase => "Moves the toolhead along each X and Y motor's diagonal at a range of speeds, measures each motor's ripple, and saves a correction that cancels it. Takes about 12 minutes.",
                 Step::Bed => "",
                 Step::ZOffset => "Start a print and watch the first layer. If it's too high or too low, adjust Z offset in Print → Tune while it prints. The printer keeps the new offset when the print ends.",
@@ -519,11 +545,10 @@ pub fn draw(ui: &mut Ui<Action>, s: &State, view: &CalibrationView, motion: &Mot
         parts.push(
             ui.tr("Takes a full bed mesh and saves it as a bed profile named \"default\". Takes about 7 minutes."),
         );
-        parts.push(ui.tr(match (chopper, phase) {
-            (true, true) => "Run input shaper, chopper tuning and phase correction first.",
-            (true, false) => "Run input shaper and chopper tuning first.",
-            (false, true) => "Run input shaper and phase correction first.",
-            (false, false) => "Run input shaper first.",
+        parts.push(ui.tr(if phase {
+            "Run input shaper and phase correction first."
+        } else {
+            "Run input shaper first."
         }));
         parts.join(" ")
     } else {
@@ -722,18 +747,24 @@ mod tests {
     }
 
     #[test]
-    fn chopper_tuning_comes_before_phase_correction_and_is_done_when_tuned_or_kept() {
-        let mut s = idle(chopper("stock", "kept"));
+    fn optional_chopper_tuning_holds_nothing_back_and_keeps_its_own_button() {
+        let mut s = idle(chopper("stock", "stock"));
         s.printer.merge(&json!({"vo_phase_correction":{"motors":{"stepper_x":{"why":"not calibrated"}}}}));
-        let view = CalibrationView::default();
-        assert_eq!(step(&s, &view), Step::Chopper);
-        assert!(!can_run(&s, &view, Step::Phase), "phase correction waits for chopper tuning");
+        let mut view = CalibrationView::default();
+        assert_eq!(step(&s, &view), Step::Phase, "a printer never tuned goes on to phase correction");
+        assert!(can_run(&s, &view, Step::Phase));
+        assert!(can_run(&s, &view, Step::Chopper), "chopper tuning can still run from its row");
         s.printer.merge(&chopper("changed", "kept"));
+        assert_eq!(step(&s, &view), Step::Phase);
+        // Started here, it is the page's step until it ends, and after an interruption.
+        s.printer.merge(&json!({"toolhead":{"homed_axes":"xyz"}}));
+        assert_eq!(run(&s, &mut view, Step::Chopper), Some(Call::gcode(CHOPPER_SCRIPT.into())));
         assert_eq!(step(&s, &view), Step::Chopper);
-        s.printer.merge(&chopper("tuned", "kept"));
-        assert_eq!(step(&s, &view), Step::Phase);
-        s.printer.merge(&chopper("kept", "kept"));
-        assert_eq!(step(&s, &view), Step::Phase);
+        interrupted(&mut view);
+        assert_eq!(step(&s, &view), Step::Chopper);
+        // Before input shaper, nothing after it runs.
+        let s = idle(json!({"vo_printer_warnings":{"warnings":[{"id":"input_shaper_after_thr_firmware"}]}}));
+        assert!(!can_run(&s, &CalibrationView::default(), Step::Chopper));
     }
 
     #[test]
@@ -756,8 +787,14 @@ mod tests {
         assert_eq!(completed(&s, &mut view), None);
         assert!(view.chopper_done && !view.phase_done);
         // Phase correction reports the new registers as a setup change.
-        let s = idle(json!({"vo_phase_correction":{"motors":{"stepper_x":{"why":"setup changed"}}}}));
+        let mut s = idle(json!({"vo_phase_correction":{"motors":{"stepper_x":{"why":"setup changed"}}}}));
+        s.printer.merge(&chopper("tuned", "kept"));
         assert_eq!(step(&s, &view), Step::Phase);
+        assert!(!can_run(&s, &view, Step::Bed), "the bed mesh waits for phase correction");
+        assert!(phase_stale_after_chopper(&s));
+        // A setup change with no tuned motor isn't chopper tuning's.
+        s.printer.merge(&chopper("kept", "kept"));
+        assert!(!phase_stale_after_chopper(&s));
     }
 
     #[test]

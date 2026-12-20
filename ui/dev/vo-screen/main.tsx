@@ -252,6 +252,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   'calibration-running': () => <Calibration step="running" />,
   'calibration-chopper': () => <Calibration step="chopper" />,
   'calibration-chopper-running': () => <Calibration step="chopper-running" />,
+  'calibration-phase-again': () => <Calibration step="phase-again" />,
   'calibration-interrupted': () => <Calibration step="interrupted" />,
   'calibration-print': () => <Calibration step="print" />,
   printing: Printing,

@@ -327,7 +327,7 @@ fn chopper_tuning_shows_its_motor_stage_and_progress_in_every_language() {
             .find(|item| matches!(&item.step, Step::Text { text, .. } if *text == line))
             .unwrap_or_else(|| panic!("{line:?} missing"));
         check_content(std::slice::from_ref(item), screens::frame::CONTENT, &renderer, 0.0);
-        let title = format!("2. {}", i18n::text(language, "Chopper tuning"));
+        let title = format!("2. {} · {}", i18n::text(language, "Chopper tuning"), i18n::text(language, "Optional"));
         assert!(
             frame.items.iter().any(|item| matches!(&item.step, Step::Text { text, .. } if *text == title)),
             "{title:?}"

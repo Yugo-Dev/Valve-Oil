@@ -487,7 +487,7 @@ Tune SHALL use the page's full width. Full calibration, Bed, Probe and Motion SH
 - **THEN** the ordered steps explain their effects and risks without requiring the operator to open a separate help panel
 
 ### Requirement: Guided full calibration follows the printer's safe sequence
-Valve Oil UI and the VO touchscreen SHALL offer a full calibration path, including after installation, in the order input shaper, chopper tuning and phase correction where supported, a full bed mesh, and print Z offset. Input shaper SHALL run Shake&Tune's calibration of both axes. The bed step SHALL run Z tilt where the printer has it, then a full mesh saved as the `default` profile, and SHALL NOT run QIDI's `M4029` or change the print Z offset. Existing individual tools SHALL remain available.
+Valve Oil UI and the VO screen SHALL offer a full calibration path, including after installation, in the order input shaper, optional chopper tuning and phase correction where supported, a full bed mesh, and print Z offset. Input shaper SHALL run Shake&Tune's two-axis calibration. The bed step SHALL run Z tilt where the printer has it, then a full mesh saved as the `default` profile, and SHALL NOT run QIDI's `M4029` or change the print Z offset. Existing individual tools SHALL remain available.
 
 #### Scenario: Finding and following calibration
 - **WHEN** an operator opens Settings → Calibration on the VO screen or Tune → Full calibration in the browser
@@ -502,10 +502,10 @@ Valve Oil UI and the VO touchscreen SHALL offer a full calibration path, includi
 - **WHEN** the printer has a saved input shaper with no recalibration warning, motors whose chopper was tuned or kept for their current setup, motors that need no phase correction, and a saved `default` mesh
 - **THEN** those steps show as done, each with a way to run it again, and the path leads to print Z offset
 
-#### Scenario: Chopper tuning comes before phase correction
-- **WHEN** the printer supports both chopper tuning and phase correction, and chopper tuning hasn't run for the motors' current setup
-- **THEN** phase correction can't start until chopper tuning has run, and the guide says chopper tuning comes first
-- **AND** after chopper tuning saves new registers, phase correction shows as needing a run
+#### Scenario: Chopper tuning is optional
+- **WHEN** the printer supports chopper tuning and it hasn't run for the motors' current setup
+- **THEN** the guide marks it optional and says a save means calibrating phase correction again, and phase correction and the bed mesh can run without it
+- **AND** after chopper tuning saves new registers, phase correction shows as needing a run, says chopper tuning changed the motor settings, and the bed mesh waits for it
 
 #### Scenario: Following measurements
 - **WHEN** input shaper sweeps, chopper tuning measures, or the bed mesh probes during full calibration
