@@ -382,6 +382,37 @@ SCAN_PATCHED = tuple(r'''
 
 '''.splitlines()[1:]) + FIND_STOCK
 SCAN_REMOTE = REMOTE_PATCHED + ("        self._vo_registration = asyncio.Lock()",)
+# The card_uids lookup this generation adds, which the one release 26.12.17.2 installed does not have, and the
+# _vo_id definition its removal leaves behind.
+_VO_EXTRA_METHODS = '''    async def _vo_extra(self, uid):
+        """The spool whose card_uids extra lists UID, as tools that provision OpenSpool tags record it without
+        linking a Spoolman tag; 0 for none."""
+        try:
+            response = await self.http_client.get(
+                f"{self.spoolman_url}/v1/spool", connect_timeout=1., request_timeout=3., enable_cache=False
+            )
+            rows = [] if response is None or response.has_error() else response.json()
+        except Exception:
+            rows = []
+        for spool in rows if isinstance(rows, list) else []:
+            if not spool.get("archived") and self._vo_extra_uid(spool, uid):
+                return self._vo_id(spool)
+        return 0
+
+    @staticmethod
+    def _vo_extra_uid(spool, uid):
+        extra = spool.get("extra") if isinstance(spool, dict) else None
+        value = extra.get("card_uids") if isinstance(extra, dict) else None
+        if not isinstance(value, str):
+            return False
+        if len(value) >= 2 and value[0] == '"' and value[-1] == '"':
+            value = value[1:-1]  # a JSON string of the list, as provisioning tools write it
+        return uid in value.replace(":", "").replace(" ", "").upper().split(",")
+
+    @staticmethod
+    def _vo_id(row):'''
+_VO_ID_DEF = '''    @staticmethod
+    def _vo_id(row):'''
 # Patched by releases before 26.12.06.1, which had no tag lookup.
 EARLIER_BLOCKS = (
     (IMPORT_STOCK, IMPORT_PATCHED),
@@ -414,9 +445,43 @@ def patch_spoolman(text: str) -> str:
     # Normalize a current install to the previous version for the same exact checks.
     scans = newline.join(SCAN_PATCHED) + newline
     remote = newline.join(SCAN_REMOTE) + newline
-    if scans in text and remote in text:
-        text = text.replace(scans, newline.join(FIND_PATCHED) + newline, 1)
-        text = text.replace(remote, newline.join(REMOTE_PATCHED) + newline, 1)
+    # The scan generations earlier releases installed, each this one with the card_uids lookup taken out:
+    # 26.12.17.2's own still accepts slot 16, and 26.12.14.1 through 26.12.17.1 reject it. Recognizing both lets
+    # an install written by any of those releases upgrade instead of being refused.
+    scans_lf = "\n".join(SCAN_PATCHED) + "\n"
+    scans_17_2_lf = (
+        scans_lf.replace(_VO_EXTRA_METHODS, _VO_ID_DEF, 1)
+        .replace("        return await self._vo_extra(uid)\n", "        return 0\n", 1)
+        .replace(
+            "            spool = await self._vo_extra(uid)\n"
+            "            if spool:\n"
+            '                return spool, ""\n'
+            "            if link is None and weight is None:\n",
+            "            if link is None and weight is None:\n",
+            1,
+        )
+    )
+    scans_pre_17_2_lf = (
+        scans_17_2_lf.replace("not 0 <= slot <= 16", "not 0 <= slot < 16", 1)
+        .replace('-{\'usb\' if slot == 16 else slot // 2}"', '-{slot // 2}"', 1)
+        .replace('        name = "External spool" if slot == 16 else f"QIDI Box {slot // 4 + 1} {pair}"\n', "", 1)
+        .replace(
+            '        scan = {"uid": uid, "reader_id": reader, "name": name}\n',
+            '        scan = {"uid": uid, "reader_id": reader, "name": f"QIDI Box {slot // 4 + 1} {pair}"}\n',
+            1,
+        )
+        .replace(', "tigertag", "opentag3d", "openspool")', ', "tigertag", "opentag3d")', 1)
+    )
+    earlier_scans = (
+        (scans, remote),
+        (scans_17_2_lf[:-1].replace("\n", newline) + newline, remote),
+        (scans_pre_17_2_lf[:-1].replace("\n", newline) + newline, remote),
+    )
+    for installed_scans, installed_remote in earlier_scans:
+        if installed_scans in text and installed_remote in text:
+            text = text.replace(installed_scans, newline.join(FIND_PATCHED) + newline, 1)
+            text = text.replace(installed_remote, newline.join(REMOTE_PATCHED) + newline, 1)
+            break
     for boundary in (len(BLOCKS), len(PREVIOUS_BLOCKS), len(EARLIER_BLOCKS), 0):
         if recognized and all((is_patched if i < boundary else is_stock)(*block)
                               for i, block in enumerate(blocks)):

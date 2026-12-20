@@ -217,6 +217,18 @@ class MoonrakerSpoolmanTests(unittest.TestCase):
         with self.assertRaises(moonraker_spoolman.MoonrakerSpoolmanError):
             moonraker_spoolman.patch_spoolman(partial)
 
+    def test_an_install_written_by_a_recent_release_upgrades_to_this_generation(self):
+        """Release 26.12.17.2 wrote a lookup without card_uids, and releases back to 26.12.14.1 wrote one that
+        also refused slot 16; an install written by either is recognized and upgraded, not refused."""
+        for fixture in ("moonraker_spoolman_26_12_17_2_installed",
+                        "moonraker_spoolman_pre_26_12_17_2_installed"):
+            with self.subTest(fixture=fixture):
+                installed = (FIXTURES_ROOT / (fixture + ".py")).read_text()
+                patched = moonraker_spoolman.patch_spoolman(installed)
+                self.assertIn("_vo_extra", patched)
+                self.assertIn("0 <= slot <= 16", patched)
+                load(patched)  # the upgraded file compiles and imports
+
 
 class RegistrationTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
