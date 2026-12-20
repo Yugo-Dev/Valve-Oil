@@ -219,12 +219,19 @@ class MoonrakerSpoolmanTests(unittest.TestCase):
 
     def test_an_install_written_by_a_recent_release_upgrades_to_this_generation(self):
         """Release 26.12.17.2 wrote a lookup without card_uids, and releases back to 26.12.14.1 wrote one that
-        also refused slot 16; an install written by either is recognized and upgraded, not refused."""
-        for fixture in ("moonraker_spoolman_26_12_17_2_installed",
-                        "moonraker_spoolman_pre_26_12_17_2_installed"):
+        also refused slot 16; the lookup region each release installs, carried verbatim from its shipped file
+        over the stock source with the earlier patches applied, is recognized and upgraded, not refused."""
+        installed = STOCK
+        for stock_lines, change in (moonraker_spoolman.EARLIER_BLOCKS
+                                    + ((moonraker_spoolman.REMOTE_STOCK, moonraker_spoolman.SCAN_REMOTE),)):
+            installed = installed.replace("\n".join(stock_lines) + "\n", "\n".join(change) + "\n", 1)
+        for fixture in ("moonraker_spoolman_26_12_17_2_lookup", "moonraker_spoolman_pre_26_12_17_2_lookup"):
             with self.subTest(fixture=fixture):
-                installed = (FIXTURES_ROOT / (fixture + ".py")).read_text()
-                patched = moonraker_spoolman.patch_spoolman(installed)
+                as_installed = installed.replace(
+                    "\n".join(moonraker_spoolman.FIND_STOCK) + "\n",
+                    (FIXTURES_ROOT / (fixture + ".py")).read_text()
+                    + "\n".join(moonraker_spoolman.FIND_STOCK) + "\n", 1)
+                patched = moonraker_spoolman.patch_spoolman(as_installed)
                 self.assertIn("_vo_extra", patched)
                 self.assertIn("0 <= slot <= 16", patched)
                 load(patched)  # the upgraded file compiles and imports
