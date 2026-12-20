@@ -319,7 +319,7 @@ fn resume_confirm_shows_the_whole_safety_check_inside_its_card() {
 #[test]
 fn chopper_tuning_shows_its_motor_stage_and_progress_in_every_language() {
     let renderer = Renderer::new();
-    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese] {
+    for language in [Language::English, Language::Russian, Language::Hungarian, Language::Chinese, Language::Japanese] {
         let (mut state, view) = fixture::load(&path("calibration-chopper-running")).expect("fixture");
         state.system.prefs.language = language;
         let look = Look::new(&state.identity);

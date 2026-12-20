@@ -487,6 +487,7 @@
     "screensaver_sub": "スリープ時に VO screen が表示する内容です。オフにするとバックライトが消えます。",
     "caselight_sleep": "スリープ時にケースライトを消す",
     "caselight_sleep_sub": "タイムラプスがオンの印刷中を除きます。",
+    "rgb_sleep": "スリープ時に RGB ライトを消す",
     "screensaver_name": {
       "off": "オフ",
       "clock": "時計",
