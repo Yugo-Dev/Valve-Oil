@@ -989,9 +989,7 @@ def _collect_install_patch_results(
     for patch in _active_install_patches(manifest, detected_firmware):
         path = paths.printer_data_root / patch.file
         text = klipper_cfg.read_text(path)
-        current = klipper_cfg.option_value(
-            text, patch.section, patch.option, absent_ok=patches.expects_absent(patch)
-        )
+        current = patches.live_option_value(text, patch)
         results.append(
             patches.classify_install_patch(
                 current, patch, detected_firmware, prior_state

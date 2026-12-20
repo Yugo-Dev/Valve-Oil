@@ -822,6 +822,74 @@ class SourcePatchLifecycleMatrixTests(unittest.TestCase):
                                  [(section, "user_modified")])
                 self.assertEqual(snapshot_tree(printer_root / "config"), before)
 
+    def test_q2_install_keeps_a_hotend_fan_the_operator_rewired_or_moved(self):
+        # Issue #827: a 2510 or 3010 hotend fan swap drops the tachometer lines or moves [heater_fan hotend_fan] to
+        # an include. The tachometer patch is kept as user-modified, and the rest of the install goes on.
+        patch_id = "hotend_fan_tachometer_poll_interval"
+        section = "heater_fan hotend_fan"
+        fan_mod = "[heater_fan hotend_fan]\npin: THR:PA11\nheater: extruder\nheater_temp: 50.0\n"
+
+        def no_tachometer(config: Path) -> None:
+            cfg = config / "printer.cfg"
+            text = cfg.read_text(encoding="utf-8")
+            body = klipper_cfg.resolve_unique_section(text, section).text
+            kept = "".join(line for line in body.splitlines(keepends=True) if not line.startswith("tachometer_"))
+            cfg.write_text(text.replace(body, kept, 1), encoding="utf-8")
+
+        def moved_to_include(config: Path) -> None:
+            cfg = config / "printer.cfg"
+            text = cfg.read_text(encoding="utf-8")
+            body = klipper_cfg.resolve_unique_section(text, section).text
+            cfg.write_text(text.replace(body, "[include fan_mod.cfg]\n\n", 1), encoding="utf-8")
+            (config / "fan_mod.cfg").write_text(fan_mod, encoding="utf-8")
+
+        for firmware in Q2_FIRMWARES:
+            for name, modify, after_install, shown in (
+                ("no tachometer", no_tachometer, False, "(not set)"),
+                ("moved to include", moved_to_include, False, "(section not in this file)"),
+                ("moved after an earlier install", moved_to_include, True, "(section not in this file)"),
+            ):
+                with self.subTest(firmware=firmware, case=name):
+                    printer_root, paths, _ = self._fixture(firmware)
+                    config = printer_root / "config"
+                    if after_install:
+                        self._run_install(paths)
+                    modify(config)
+                    fan_text = {path.name: path.read_text(encoding="utf-8") for path in (config / "printer.cfg",
+                                                                                          config / "fan_mod.cfg")
+                                if path.exists()}
+
+                    output = io.StringIO()
+                    run_install(paths, self.manifest, PlainReporter(output),
+                                urlopen=moonraker_urlopen(saved_variables_path=config / "saved_variables.cfg"))
+
+                    text = (config / "printer.cfg").read_text(encoding="utf-8")
+                    if klipper_cfg.has_section(text, section):
+                        self.assertEqual(klipper_cfg.resolve_unique_section(text, section).text,
+                                         klipper_cfg.resolve_unique_section(fan_text["printer.cfg"], section).text)
+                    if "fan_mod.cfg" in fan_text:
+                        self.assertEqual((config / "fan_mod.cfg").read_text(encoding="utf-8"), fan_mod)
+                    self.assertEqual(klipper_cfg.option_value(text, "controller_fan board_fan", "stepper"),
+                                     "stepper_x,stepper_y,stepper_z,stepper_z1")
+                    ledger = {entry.id: entry for entry in
+                              load_installed_state(paths.config_root / "vo_state.yaml").patch_ledger}
+                    self.assertEqual(ledger[patch_id].install_result, "user_modified")
+                    self.assertEqual(ledger[patch_id].expected, "0.0005")
+                    self.assertIn(f"{patch_id} | config/printer.cfg | [{section}] | tachometer_poll_interval | {shown}",
+                                  output.getvalue())
+
+                    run_uninstall(paths, self.manifest, self.compatibility, PlainReporter(io.StringIO()),
+                                  input_stream=io.StringIO("Y\n"), urlopen=self._fixture_urlopen(printer_root))
+                    text = (config / "printer.cfg").read_text(encoding="utf-8")
+                    if "fan_mod.cfg" in fan_text:
+                        self.assertFalse(klipper_cfg.has_section(text, section))
+                        self.assertEqual((config / "fan_mod.cfg").read_text(encoding="utf-8"), fan_mod)
+                    else:
+                        self.assertEqual(klipper_cfg.resolve_unique_section(text, section).text,
+                                         klipper_cfg.resolve_unique_section(fan_text["printer.cfg"], section).text)
+                    self.assertEqual(klipper_cfg.option_value(text, "controller_fan board_fan", "stepper"),
+                                     "stepper_z,stepper_z1")
+
     def test_plus5_update_replaces_earlier_release_values_and_uninstall_restores_the_originals(self):
         firmware = "01.01.02.01"
         printer_root, paths, _ = self._fixture(firmware, source_variant="sync-reset")
