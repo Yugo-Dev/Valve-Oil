@@ -64,7 +64,7 @@ T4 not run: QIDI's tool change runs only during a print. To load a slot, use Loa
 
 ## Box heater
 
-Box heater targets can be set from Fluidd, up to 65 °C, the Box's advertised maximum.
+Box heater targets go up to 65 °C, the Box's advertised maximum. A higher target from the console, a macro, or a print file heats to 65 °C, and the console says so.
 
 ### Drying
 

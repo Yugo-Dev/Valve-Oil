@@ -641,6 +641,7 @@ class SourcePatchLifecycleMatrixTests(unittest.TestCase):
                 ("gcode_macro_shaper_calibrate", "gcode_macro SHAPER_CALIBRATE"),
                 ("gcode_macro_m603", "gcode_macro M603"),
                 ("gcode_macro_m604", "gcode_macro M604"),
+                ("gcode_macro_m204", "gcode_macro M204"),
             )},
         }
 

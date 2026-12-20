@@ -389,7 +389,7 @@ Valve Oil UI and the VO screen SHALL limit a QIDI Box's heater target to the low
 - **THEN** the limit comes from the slots with filament present, or from the heater's configured limit when none has a Box maximum
 
 ### Requirement: Heater targets stay within the printer's advertised maximums
-Valve Oil UI, its temperature presets, and the VO screen SHALL keep the nozzle's, bed's, and chamber's targets within the temperatures QIDI advertises for the printer (`installer/klipper/printers/<printer>/printer_profile.cfg`) and the heater's Klipper limits. G-code and the console SHALL still set any target Klipper accepts.
+Valve Oil UI, its temperature presets, and the VO screen SHALL keep the nozzle's, bed's, and chamber's targets within the temperatures QIDI advertises for the printer (`installer/klipper/printers/<printer>/printer_profile.cfg`) and the heater's Klipper limits. Klipper holds targets from G-code and the console to the same maximums (klipper spec, Heater targets stay within the printer's limits).
 
 #### Scenario: Highest bed and chamber targets
 - **WHEN** an operator raises the bed's and chamber's targets on a Max 4, whose Klipper limits are 125 °C and 68 °C
@@ -399,10 +399,6 @@ Valve Oil UI, its temperature presets, and the VO screen SHALL keep the nozzle's
 - **WHEN** an operator enters a 125 °C bed in a preset on a Max 4
 - **THEN** the preset can't be saved until the bed is at most 120 °C
 - **AND** a preset saved before with a 125 °C bed heats the bed to 120 °C, applied from Valve Oil UI or heated unchanged from the VO screen's Preheat
-
-#### Scenario: G-code sets a higher target
-- **WHEN** the console sends `SET_HEATER_TEMPERATURE HEATER=chamber TARGET=68` on a Max 4
-- **THEN** the chamber heats to 68 °C, and − in Valve Oil UI or on the VO screen lowers it to 65 °C
 
 ### Requirement: Heater target − and + step through fixed stops
 
@@ -575,7 +571,7 @@ Home SHALL let operators move and resize panels, and fit a panel to its contents
 - **AND** a long list stays scrollable at the height limit, and later readings do not undo a manual resize
 
 ### Requirement: Home widgets can be added, grouped and configured
-Home SHALL let operators add missing widgets, remove optional ones individually or together, combine eligible panels into tabs and separate them again. A widget SHALL offer only its applicable display settings, with a reset that affects only that widget.
+Home SHALL let operators add missing widgets, remove optional ones individually or together, combine eligible panels into tabs and separate them again. A widget SHALL offer only its applicable display settings, with a reset that affects only that widget. Home's Console SHALL have the Console screen's controls, which are search, filters, Flip, Copy, Clear, and the command list, acting on the lines it shows.
 
 #### Scenario: Remove and restore widgets
 - **WHEN** an operator removes several optional panels and adds a missing widget back
@@ -594,6 +590,10 @@ Home SHALL let operators add missing widgets, remove optional ones individually 
 - **WHEN** an operator selects Console in a group and opens its settings
 - **THEN** the operator can limit the messages shown on Home without changing the full Console
 - **AND** a widget without display choices offers no empty settings form
+
+#### Scenario: Home's Console has the Console screen's controls
+- **WHEN** an operator flips Home's Console so the newest line is on top, searches it, and copies its lines
+- **THEN** the Console screen is flipped too, and the copy holds only the matching lines Home shows
 
 #### Scenario: Equipment changes
 - **WHEN** an integration becomes unavailable and later returns

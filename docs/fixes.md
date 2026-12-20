@@ -206,6 +206,10 @@ An eject that only needs the Box to pull filament back no longer homes and parks
 
 On the Q2, QIDI's `PAUSE` ends by switching the Box feeder off under a name Klipper doesn't know, so every pause while a Box slot fed the extruder ended in this error. Valve Oil's Q2 `PAUSE` is QIDI's without that step. The feeder stays powered while the print is paused, as it did when the step failed.
 
+## `'s' is undefined` from `M204`
+
+On the Q2, QIDI's `M204` macro stopped the print with this error when it got no `S`, or only one of `P` and `T`. Valve Oil leaves QIDI's macro out, so Klipper's own `M204` runs as on the other printers. It sets the same acceleration, and an incomplete `M204` leaves the acceleration as it was and says `Invalid M204 command`.
+
 ## Cancelled parts printing again after a power loss
 
 When a print resumes after a power loss, parts you cancelled before the power went off stay skipped. Before, a resume that landed inside a cancelled part printed the rest of it in the air. A filament change inside a cancelled part finishes as [usual](qidi-box.md#filament-changes-inside-a-cancelled-part).

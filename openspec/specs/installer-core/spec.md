@@ -524,7 +524,7 @@ The installer SHALL admit QIDI Q2 firmware `01.01.03.04` under firmware key `q2-
 - **WHEN** installation starts on firmware `01.01.03.04` whose firmware manifest SOC file starts with `QD_Q2_SOC_`
 - **THEN** the Q2 stock snapshot, the Q2 variant of every guarded patch, the Q2 `homing.py` source patch, and `installer/klipper/printers/q2/` are used
 - **AND** a guarded patch with no Q2 variant leaves the Q2's value unchanged
-- **AND** QIDI's Q2 `RESUME`, `PAUSE`, `CANCEL_PRINT`, `CUT_FILAMENT_1`, `MOVE_TO_TRASH`, `M106`, `M107`, `M84`, `homing_override`, `_lazy_home_inner`, `save_zoffset`, `set_zoffset`, `SHAPER_CALIBRATE`, `M603`, and `M604` are removed from `gcode_macro.cfg` by guarded deletions and provided by Valve Oil's macros and the Q2 compatibility file, its `filament_switch_sensor` is removed from `printer.cfg` as on the other printers, and uninstall puts them back
+- **AND** QIDI's Q2 `RESUME`, `PAUSE`, `CANCEL_PRINT`, `CUT_FILAMENT_1`, `MOVE_TO_TRASH`, `M106`, `M107`, `M84`, `homing_override`, `_lazy_home_inner`, `save_zoffset`, `set_zoffset`, `SHAPER_CALIBRATE`, `M603`, and `M604` are removed from `gcode_macro.cfg` by guarded deletions and provided by Valve Oil's macros and the Q2 compatibility file, its `M204` is removed by a guarded deletion so Klipper's own `M204` runs as on the other printers, its `filament_switch_sensor` is removed from `printer.cfg` as on the other printers, and uninstall puts them back
 
 #### Scenario: Q2C firmware selects the Q2C baseline
 - **WHEN** installation starts on firmware `01.01.03.04` whose firmware manifest SOC file starts with `QD_Q2C_SOC_`

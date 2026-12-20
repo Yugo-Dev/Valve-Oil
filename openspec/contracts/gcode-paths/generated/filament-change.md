@@ -322,7 +322,7 @@ Forbidden patterns:
 
 Condition: `right after a slicer filament change's T[n]; QIDI's flow returned without moving the toolhead from where the cut was handed to it (Box off, no Box, or the same slot kept)`
 
-Source: `installer/klipper/macros/heaters.cfg:93-110`
+Source: `installer/klipper/macros/heaters.cfg:95-112`
 
 Direct visible macro calls in branch slice:
 

@@ -648,7 +648,6 @@ Source: `installer/klipper/printers/q2/nozzle_motion.cfg:49-68`
 Direct visible macro calls in branch slice:
 
 - `_VO_KNOWN_FRAME`
-- `M204`
 
 Ordered invariants:
 
@@ -693,7 +692,6 @@ Source: `installer/klipper/printers/q2/nozzle_motion.cfg:72-84`
 Direct visible macro calls in branch slice:
 
 - `_VO_KNOWN_FRAME`
-- `M204`
 
 Ordered invariants:
 
@@ -762,7 +760,6 @@ Source: `installer/klipper/printers/q2/nozzle_motion.cfg:88-96`
 Direct visible macro calls in branch slice:
 
 - `_VO_KNOWN_FRAME`
-- `M204`
 - `OPTIMIZED_MOVE_TO_TRASH`
 
 Ordered invariants:
@@ -795,7 +792,6 @@ Source: `installer/klipper/printers/q2/nozzle_motion.cfg:10-45`
 Direct visible macro calls in branch slice:
 
 - `OPTIMIZED_MOVE_TO_TRASH`
-- `M204`
 - `M106`
 
 Ordered invariants:

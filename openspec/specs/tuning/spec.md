@@ -556,7 +556,7 @@ Tune's Bed tab SHALL load the newest matching bed-soak run needed by Setup and S
 - **AND** closing Past runs does not stop live progress or Setup's latest-run guidance
 
 ### Requirement: Bed screw check in both UIs
-Between prints, on printers with `[screws_tilt_adjust]`, Valve Oil UI's Tune → Bed and the VO screen's Settings → Calibration SHALL offer the bed screw check: home, Z tilt where the printer has it, then `SCREWS_TILT_CALCULATE`. Both SHALL show the bed from above, the stage running, and the screw being probed. Results SHALL show each screw's turn and direction, its height against the base screw, and whether it is level, within 6 minutes of a turn.
+Between prints, on printers with `[screws_tilt_adjust]`, Valve Oil UI's Tune → Bed and the VO screen's Settings → Calibration SHALL offer the bed screw check: home only when the printer isn't homed, Z tilt where it isn't applied, then `SCREWS_TILT_CALCULATE`. Both SHALL show the bed from above, the stage running, and the screw being probed. Results SHALL show each screw's turn and direction, its height against the base screw, and whether it is level, within 6 minutes of a turn.
 
 #### Scenario: Screws to turn
 - **WHEN** the check finishes with screws more than 6 minutes of a turn from the base screw
@@ -567,8 +567,13 @@ Between prints, on printers with `[screws_tilt_adjust]`, Valve Oil UI's Tune →
 - **THEN** both UIs say the bed is level
 
 #### Scenario: Checking again after turning screws
-- **WHEN** the printer is still homed after a check
-- **THEN** both UIs offer the check again without homing or Z tilt
+- **WHEN** the operator starts the check while the printer is still homed and Z tilt is still applied
+- **THEN** both UIs run only `SCREWS_TILT_CALCULATE`, without homing or Z tilt
+- **AND** neither UI offers a check that homes a homed printer
+
+#### Scenario: Homed without Z tilt
+- **WHEN** the operator starts the check on a homed printer with Z tilt that Klipper doesn't report applied
+- **THEN** both UIs run Z tilt, then `SCREWS_TILT_CALCULATE`, without homing
 
 #### Scenario: A command fails or the connection drops
 - **WHEN** Klipper refuses one of the check's commands, or the connection drops while one runs
@@ -578,13 +583,13 @@ Between prints, on printers with `[screws_tilt_adjust]`, Valve Oil UI's Tune →
 - **WHEN** a print runs or is paused
 - **THEN** neither UI offers the check
 
-### Requirement: Level by hand in both UIs
-Between prints, on printers with `[bed_screws]`, both UIs SHALL offer Level by hand, which homes first when the printer isn't homed and then runs `BED_SCREWS_ADJUST`. While Klipper's helper waits at a screw, both SHALL show the bed from above with that screw, the screws accepted, and Accept, Adjusted, and Abort. Printers without `[screws_tilt_adjust]` or `[bed_screws]` SHALL show only the tool they have, and a printer with neither SHALL show no bed screws.
+### Requirement: Klipper's by-hand helper in both UIs
+Neither UI SHALL offer a button that starts `BED_SCREWS_ADJUST`, since the bed screw check measures the screws with the probe. While Klipper's helper waits at a screw, started from the console, a macro, or another client, both SHALL show the bed from above with that screw, the screws accepted, and Accept, Adjusted, and Abort. A printer without `[screws_tilt_adjust]` SHALL show no bed screws.
 
 #### Scenario: Helper started from the console
 - **WHEN** `BED_SCREWS_ADJUST` starts from the console, a macro, or another client
 - **THEN** the VO screen opens its Bed screws page at the screw the nozzle waits at, and Valve Oil UI opens its helper dialog where its setting asks it to
 
-#### Scenario: Printer with neither
-- **WHEN** the printer has neither `[screws_tilt_adjust]` nor `[bed_screws]`
+#### Scenario: Printer without the check
+- **WHEN** the printer has no `[screws_tilt_adjust]`
 - **THEN** Valve Oil UI's Tune → Bed and the VO screen's Settings → Calibration show no bed screws

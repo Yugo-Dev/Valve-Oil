@@ -14,23 +14,19 @@ impl App {
         match act {
             Act::Open if bed_screws::available(&self.state) => view.open = true,
             Act::Open => {}
-            Act::Check if !view.busy() && bed_screws::blocked(&self.state).is_none() => {
+            // Only a check that homes asks first; on a homed printer it just probes the screws again.
+            Act::Check
+                if !view.busy()
+                    && bed_screws::blocked(&self.state).is_none()
+                    && bed_screws::check_homes(&self.state) =>
+            {
                 self.view.dialog = Some(Dialog::BedScrews(Ask::Check));
             }
-            Act::ByHand if !view.busy() && bed_screws::blocked(&self.state).is_none() => {
-                self.view.dialog = Some(Dialog::BedScrews(Ask::ByHand));
-            }
-            Act::Check | Act::ByHand => {}
-            Act::ConfirmCheck | Act::ConfirmByHand | Act::Again => {
-                if matches!(act, Act::ConfirmCheck | Act::ConfirmByHand) {
+            Act::Check | Act::ConfirmCheck => {
+                if act == Act::ConfirmCheck {
                     self.view.dialog = None;
                 }
-                let call = match act {
-                    Act::ConfirmCheck => bed_screws::check(&self.state, view, true),
-                    Act::Again => bed_screws::check(&self.state, view, false),
-                    _ => bed_screws::by_hand(&self.state, view),
-                };
-                if let Some(call) = call {
+                if let Some(call) = bed_screws::check(&self.state, view) {
                     let id = view.command_id;
                     self.request(call.method, call.params, Req::BedScrews(id));
                 }
@@ -109,7 +105,7 @@ mod tests {
 
     fn ready(app: &mut App) {
         app.state.connected = true;
-        app.state.commands = vec![bed_screws::CHECK.into(), bed_screws::BY_HAND.into(), "Z_TILT_ADJUST".into()];
+        app.state.commands = vec![bed_screws::CHECK.into(), "Z_TILT_ADJUST".into()];
         app.state.printer.objects.extend(
             ["webhooks", "print_stats", "toolhead", "idle_timeout", "z_tilt", bed_screws::TILT, bed_screws::HELPER]
                 .map(String::from),
@@ -152,7 +148,22 @@ mod tests {
         app.bed_screws_answered(id, None);
         assert_eq!(
             app.view.settings.bed_screws.phase,
-            bed_screws::Phase::Running { stage: bed_screws::Stage::Homing, full: true }
+            bed_screws::Phase::Running { stage: bed_screws::Stage::Homing, first: bed_screws::Stage::Homing }
+        );
+    }
+
+    #[test]
+    fn a_homed_and_tilted_printer_checks_again_without_asking_or_homing() {
+        let mut app = app();
+        ready(&mut app);
+        app.notify("notify_status_update", json!([{"toolhead": {"homed_axes": "xyz"}, "z_tilt": {"applied": true}}]));
+        app.act(Action::BedScrews(Act::Open));
+        app.act(Action::BedScrews(Act::Check));
+        assert_eq!(app.view.dialog, None);
+        assert_eq!(sent(&app), 1);
+        assert_eq!(
+            app.view.settings.bed_screws.phase,
+            bed_screws::Phase::Running { stage: bed_screws::Stage::Probing, first: bed_screws::Stage::Probing }
         );
     }
 

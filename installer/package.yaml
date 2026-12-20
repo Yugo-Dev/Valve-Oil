@@ -295,6 +295,7 @@ install:
       - "box_mcu_temperature.cfg"
       - "background_save_config.cfg"
       - "box_heater_refresh.cfg"
+      - "heater_limits.cfg"
       - "klipper_health.cfg"
       - "save_variables_fast.cfg"
       - "box_feed_motion.cfg"
@@ -355,6 +356,9 @@ install:
     - id: box_heater_refresh
       source: "klipper/extras/box_heater_refresh.py"
       destination: "klippy/extras/vo_box_heater_refresh.py"
+    - id: heater_limits
+      source: "klipper/extras/heater_limits.py"
+      destination: "klippy/extras/vo_heater_limits.py"
     - id: klipper_health
       source: "klipper/extras/klipper_health.py"
       destination: "klippy/extras/vo_klipper_health.py"
@@ -1197,6 +1201,16 @@ patches:
       variants:
         - firmwares: ["q2-01.01.03.04", "q2c-01.01.03.04"]
           expected_normalized_sha256: "32b679f25aa6fd37f55be6b9f38b6ecd0145ed266d1ab1c0c49587b3c782cb13"
+
+    # QIDI's Q2 M204 failed with "'s' is undefined" on a bare M204, or P or T alone, which stops a print. Its
+    # ACCEL_TO_DECEL sets nothing on Valve Oil's Klipper, which then reports the limits. Klipper's own M204, as on the
+    # other printers, sets the same acceleration and reports an incomplete M204 without an error.
+    - id: gcode_macro_m204
+      file: "config/klipper-macros-qd/gcode_macro.cfg"
+      section: "gcode_macro M204"
+      variants:
+        - firmwares: ["q2-01.01.03.04", "q2c-01.01.03.04"]
+          expected_normalized_sha256: "41a0f87a3c3002cf186a9572e17dd5d774c80148d8eec4bee000959f9ba1888b"
 
     # QIDI's beeper is an on/off pin, so it beeps at the buzzer's one pitch. Without it, vo_beeper sets the same pin
     # up as [pwm_cycle_time beeper], which plays notes. The Max 4's 01.01.06.03 and 01.01.06.04 keep it, since their

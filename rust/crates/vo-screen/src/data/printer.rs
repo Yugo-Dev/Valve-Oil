@@ -218,8 +218,9 @@ const SUBSCRIBE_CALIBRATION: &[(&str, &[&str])] = &[
     ("vo_printer_warnings", &["warnings"]),
     ("vo_phase_correction", &["supported", "active", "phase", "motors"]),
     ("bed_mesh", &["profiles"]),
-    // Bed screws' results.
+    // Bed screws' results, and whether its check runs Z tilt.
     ("screws_tilt_adjust", &["results"]),
+    ("z_tilt", &["applied"]),
 ];
 
 /// Whether a heater object's history is kept: the heaters the screens list and chart.

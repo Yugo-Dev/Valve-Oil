@@ -461,7 +461,6 @@ pub fn build_in(mut ui: Ui<Action>, s: &State, look: &Look, view: &View) -> Fram
             let (question, detail, back, start) = (ui.tr(question), ui.tr(detail), ui.tr("Back"), ui.tr("Start"));
             let confirm = match ask {
                 bed_screws::Ask::Check => bed_screws::Act::ConfirmCheck,
-                bed_screws::Ask::ByHand => bed_screws::Act::ConfirmByHand,
             };
             widgets::confirm_body(
                 &mut ui,

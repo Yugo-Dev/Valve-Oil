@@ -1924,7 +1924,8 @@ class _Status:
 
 
 class _HeaterConfig:
-    """What the stand-in heater reads of a Box heater's config: QIDI's box.cfg limits for it (runtime, 2026-11)."""
+    """What the stand-in heater reads of a Box heater's config: QIDI's box.cfg limits for it (runtime, 2026-11), with
+    the target_max_temp Valve Oil's box_config caps at 65 °C (klipper/klippy/extras/box_config.py)."""
 
     def __init__(self, name):
         self.name = name
@@ -1933,7 +1934,7 @@ class _HeaterConfig:
         return self.name
 
     def getfloat(self, option, default=None):
-        return {"min_temp": -100., "max_temp": 100.}.get(option, default)
+        return {"min_temp": -100., "max_temp": 100., "target_max_temp": 65.}.get(option, default)
 
 
 class _AiFuncManager:

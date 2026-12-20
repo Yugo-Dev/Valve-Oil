@@ -171,6 +171,9 @@ allowed_patch_targets:
 - file: config/klipper-macros-qd/gcode_macro.cfg
   section: gcode_macro M604
   option: __section__
+- file: config/klipper-macros-qd/gcode_macro.cfg
+  section: gcode_macro M204
+  option: __section__
 - file: config/klipper-macros-qd/kinematics.cfg
   section: gcode_macro M84
   option: __section__

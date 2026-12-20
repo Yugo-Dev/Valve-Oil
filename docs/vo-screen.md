@@ -62,7 +62,7 @@ A step that's already done shows **Done**, with **Calibrate again** or **Mesh ag
 
 The screen stays awake while a step runs, even if you leave the tab. If Klipper restarts or the connection drops during a step, the screen won't repeat it. For the bed mesh, check the saved mesh in Valve Oil UI under **Tune → Bed**, then choose **I checked the saved mesh**.
 
-**Bed screws**, at the foot of the page, checks the bed screws and shows how far to turn each one, or levels them by hand with a sheet of paper. See [Bed screws](tools.md#bed-screws).
+**Bed screws**, at the foot of the page, checks the bed screws and shows how far to turn each one. See [Bed screws](tools.md#bed-screws).
 
 ## Time zone
 

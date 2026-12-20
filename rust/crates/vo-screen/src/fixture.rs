@@ -171,7 +171,6 @@ pub fn from_value(v: &Value, dir: &Path) -> (State, View) {
         Some("discard_print") => Some(Dialog::DiscardPrint),
         Some("dry_bed") => Some(Dialog::DryBed),
         Some("bed_screws_check") => Some(Dialog::BedScrews(crate::screens::bed_screws::Ask::Check)),
-        Some("bed_screws_by_hand") => Some(Dialog::BedScrews(crate::screens::bed_screws::Ask::ByHand)),
         _ => None,
     };
     let (files, setup) = files_fixture(&mut s, v, dir);

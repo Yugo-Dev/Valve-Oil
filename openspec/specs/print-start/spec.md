@@ -410,8 +410,8 @@ Between prints, Valve Oil configuration SHALL dry filament on the bed at a tempe
 - **THEN** only the bed heats, and the exhaust fan stays off
 
 #### Scenario: A dry hotter than the bed allows
-- **WHEN** a 90 °C dry starts on a Smart 5, whose bed heater's `max_temp` is 85 °C
-- **THEN** the bed heats to 82 °C, and the console says the bed holds at most 82 °C for a dry
+- **WHEN** a 90 °C dry starts on a Smart 5, whose bed QIDI advertises up to 80 °C
+- **THEN** the bed heats to 80 °C, and the console says the bed holds at most 80 °C for a dry
 
 ### Requirement: Where the bed waits during a bed dry
 During a bed dry the bed SHALL wait as low as it can without blocking the chamber heater's outlet. That's Z 302 on the Max 4, Z 142 on the Plus 5, Z 217 on the Q2, and 10 mm above the bottom of Z's travel on the Smart 5.
