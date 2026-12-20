@@ -1001,9 +1001,7 @@ def _collect_uninstall_patch_results(
             current = _section_text_or_deleted(text, entry.section)
             results.append(patches.classify_uninstall_patch(current, entry))
         else:
-            current = klipper_cfg.option_value(
-                text, entry.section, entry.option, absent_ok=patches.expects_absent(entry)
-            )
+            current = patches.live_option_value(text, entry)
             results.append(patches.classify_uninstall_patch(current, entry))
     return tuple(results)
 
@@ -1021,9 +1019,7 @@ def _build_uninstall_file_changes(
             if result.classification == patches.UNINSTALL_REVERTED:
                 file_plan.replace_text(path, klipper_cfg.append_section(text, result.expected))
         else:
-            current = klipper_cfg.option_value(
-                text, entry.section, entry.option, absent_ok=patches.expects_absent(entry)
-            )
+            current = patches.live_option_value(text, entry)
             result = patches.classify_uninstall_patch(current, entry)
             if result.classification == patches.UNINSTALL_REVERTED:
                 file_plan.replace_text(

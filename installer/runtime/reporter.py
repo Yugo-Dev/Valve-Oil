@@ -13,6 +13,7 @@ from .patches import (
     INSTALL_APPLIED,
     INSTALL_NOOP_DESIRED,
     OPTION_ABSENT,
+    SECTION_ABSENT,
     UNINSTALL_NOOP_EXPECTED,
     UNINSTALL_REVERTED,
     USER_MODIFIED,
@@ -848,8 +849,9 @@ def uninstall_dry_run_groups(plan: UninstallPlan) -> tuple[DetailGroup, ...]:
 
 
 def _patch_value(value: str) -> str:
-    """A set_options value as shown; an option the section doesn't have reads as such, not as its placeholder."""
-    return "(not set)" if value == OPTION_ABSENT else value
+    """A set_options value as shown; an option or section the file doesn't have reads as such, not as its
+    placeholder."""
+    return {OPTION_ABSENT: "(not set)", SECTION_ABSENT: "(section not in this file)"}.get(value, value)
 
 
 def install_patch_intent_rows(patch_results: tuple[PatchResult, ...]) -> tuple[str, ...]:
