@@ -317,6 +317,15 @@ class ReaderTest(unittest.TestCase):
             slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
         self.assertEqual(fake.reads, 3)  # both wrong-kind frames were skipped before the silence
 
+    def test_a_reader_that_never_stops_sending_other_frames_fails_the_exchange(self):
+        """A frame comes back at every read but none is the reply: the exchange gives up instead of spinning on the
+        thread, where it would also outlast Klipper's stop."""
+        fake = WrongKind()
+        fake.bulk_read = lambda endpoint, size, timeout_ms=1000: fake.reply
+        slot = usb_ccid.CcidSlot(fake, self.device.interfaces[0], 0)
+        with self.assertRaises(usb_ccid.UsbError):
+            slot.transact(usb_ccid.PC_TO_RDR_GET_SLOT_STATUS)
+
     def test_a_gone_reader_is_not_retried_inside_the_open(self):
         """A reader that answers nothing because it is gone fails the open at once, so the search sees the unplug
         instead of grinding through handshake retries."""

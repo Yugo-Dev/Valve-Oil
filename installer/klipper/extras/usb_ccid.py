@@ -288,7 +288,9 @@ class CcidSlot:
         self.seq = (self.seq + 1) & 0xFF
         self.handle.bulk_write(self.out_ep, struct.pack("<BIBB", kind, len(data), self.slot, self.seq)
                                + b"\0\0\0" + bytes(data), TIMEOUT_MS)
-        while True:
+        # Bounded, so a reader that sends frames without end, none of them the reply, can't hold the thread
+        # past Klipper's stop or keep it spinning.
+        for _ in range(64):
             reply = self.handle.bulk_read(self.in_ep, self.read_size, TIMEOUT_MS)
             if len(reply) < 10:
                 raise UsbError("short CCID reply")
@@ -297,6 +299,7 @@ class CcidSlot:
             if reply[7] >> 6 == 2:
                 continue  # time extension requested; the reply follows
             return reply[0], reply[7], reply[8], reply[10:10 + struct.unpack_from("<I", reply, 1)[0]]
+        raise UsbError("no CCID reply")
 
     def icc_status(self):
         return self.transact(PC_TO_RDR_GET_SLOT_STATUS)[1] & 0x03
