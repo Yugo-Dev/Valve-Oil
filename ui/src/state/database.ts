@@ -10,6 +10,9 @@ import { createStore, useStore } from '../lib/store'
 export const FLUIDD = 'fluidd'
 export const VALVE_OIL_UI = 'valve_oil_ui'
 
+/** What Moonraker answers over JSON-RPC for a key that isn't there. It turns its HTTP 404 into this code. */
+const KEY_NOT_FOUND = -32601
+
 export async function getItem<T>(namespace: string, key?: string): Promise<T | undefined> {
   try {
     const r = await client.call<{ value: T }>('server.database.get_item', key ? { namespace, key } : { namespace })
@@ -107,7 +110,7 @@ function flush() {
       .call<{ value: unknown }>('server.database.get_item', { namespace, key })
       .then(
         (r) => ({ ok: true as const, value: r.value }),
-        (e) => ({ ok: false as const, missing: e instanceof RpcError && e.code === 404 }),
+        (e) => ({ ok: false as const, missing: e instanceof RpcError && e.code === KEY_NOT_FOUND }),
       )
       .then((r) => {
         const now = Date.now()
