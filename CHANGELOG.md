@@ -2,6 +2,8 @@
 
 ## 26.12.19.1
 - Chopper tuning on the Plus 5, Q2, and Q2C finds the X and Y motor driver settings that make each motor vibrate least at the speed it shakes most, and saves them only when they beat the current ones in every round. Run it from **Tune → Motion** in Valve Oil UI, or as part of **Full calibration** in Valve Oil UI and on the VO screen, where it comes before phase correction. Run phase correction again after a motor's settings change. Sensorless homing still uses the stock settings, and **Restore** in Tune → Motion puts back the previous or stock settings. This comes from [chopper-autotune](https://github.com/anton-vinogradov/chopper-autotune). See [Chopper tuning](docs/tools.md#chopper-tuning).
+- On the QIDI Q2 and Q2C, Valve Oil UI now shows the mainboard's temperature, as on the Max 4 and Plus 5. Their mainboards use the same GD32F425 chip, and Klipper's own mainboard sensor stops Klipper on it, so Valve Oil reads it with the chip's datasheet curve.
+- Valve Oil UI's **Settings → Touchscreen** now lets you change the VO screen's brightness, sleep, and screensaver on a printer where none of them had been changed before. They stayed greyed out until one was changed on the VO screen itself. A printer's accent color and icon now load on such a printer too.
 
 ## 26.12.18.1
 - Valve Oil UI and the VO screen are now in Simplified Chinese too. Pick **简体中文** in Valve Oil UI's **Settings → General → Language** or the VO screen's **Settings → Screen → Language**.

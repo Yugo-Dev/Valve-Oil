@@ -23,7 +23,8 @@ async function page(store: Record<string, Record<string, unknown>>) {
     }
     let v: unknown = ns
     for (const part of path) {
-      if (v === null || typeof v !== 'object' || !(part in v)) throw new RpcError(404, 'not found')
+      if (v === null || typeof v !== 'object' || !(part in v))
+        throw new RpcError(-32601, `Key '${params.key}' in namespace '${params.namespace}' not found`)
       v = (v as Record<string, unknown>)[part]
     }
     return { value: v }
@@ -80,6 +81,17 @@ it('reads keys under one top-level key together, and a lone key as itself', asyn
   expect(p.db.peekDbItem('fluidd', 'uiSettings.spoolman.warnOnFilamentTypeMismatch')).toBeUndefined()
   expect(p.db.peekDbItem('valve_oil_ui', 'vo_screen.brightness')).toBe(80)
   expect(p.db.peekDbItem('valve_oil_ui', 'identity.color')).toBe('#123456')
+})
+
+it('counts a key Moonraker has never stored as loaded, so it is not read again until it is stale', async () => {
+  const p = await page({ valve_oil_ui: {} })
+  p.db.watchDbItem('valve_oil_ui', 'vo_screen.brightness')
+  p.db.watchDbItem('valve_oil_ui', 'vo_screen.sleep_minutes')
+  await vi.advanceTimersByTimeAsync(0)
+  expect(p.reads()).toEqual(['valve_oil_ui:vo_screen'])
+  p.show()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(p.reads()).toEqual(['valve_oil_ui:vo_screen'])
 })
 
 it('reads a value another client changed when it is shown again after a minute, and not sooner', async () => {
