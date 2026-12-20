@@ -11,8 +11,11 @@
 # every SEARCH_INTERVAL; an open reader's slot is polled every POLL_INTERVAL.
 # An unplugged reader fails its next poll and is let go, and one plugged in
 # is found at the next search, as often as that happens. A reader that fails
-# again and again, or that another program holds, is tried again after a
-# wait that doubles up to MAX_BACKOFF, and logged once until it works.
+# again and again, or that another program holds, is tried again after a wait
+# that doubles up to MAX_BACKOFF, logged when that starts and again at every
+# tenth failure until it works. Nothing ends the thread: whatever the search
+# throws is logged and it goes on, because klippy:ready comes once per run
+# and a thread that ended would stay gone until Klipper restarted.
 #
 # Each finished read goes to Klipper's main loop. There, between prints, a
 # recognized tag sets the external spool's filament and colors with
@@ -40,8 +43,11 @@ except ImportError:  # imported outside Klipper's extras package
 SLOT = 16
 SEARCH_INTERVAL = 2.0
 POLL_INTERVAL = 0.3
-MAX_BACKOFF = 30.0
-STOP_WAIT = 3.0
+MAX_BACKOFF = 10.0
+# Out-waits the USB transfer in flight. A thread still inside a stuck exchange lets go of the reader once that ends,
+# and the next search finds it again.
+STOP_WAIT = usb_ccid.TIMEOUT_MS / 1000.0 + 0.5
+LOG_EVERY = 10  # an open failure is logged when it starts and again at every tenth
 PRINTING = ("printing", "paused")
 
 
@@ -122,17 +128,25 @@ class UsbTagReader:
         reader = None
         try:
             while not self.stop.is_set():
-                if reader is None:
-                    reader = self._find()
-                    self.stop.wait(POLL_INTERVAL if reader is not None else SEARCH_INTERVAL)
-                    continue
                 try:
-                    self._poll(reader)
+                    if reader is None:
+                        reader = self._find()
+                        self.stop.wait(POLL_INTERVAL if reader is not None else SEARCH_INTERVAL)
+                        continue
+                    try:
+                        self._poll(reader)
+                    except Exception as exc:
+                        self._lost(reader, exc)
+                        reader = None
+                        continue
+                    self.stop.wait(POLL_INTERVAL)
                 except Exception as exc:
-                    self._lost(reader, exc)
+                    # Nothing may end the thread here: a thread that dies silently stays dead, because
+                    # klippy:ready comes once per run. The reader in hand was already let go, and a search that
+                    # raised had none, so it is dropped either way.
                     reader = None
-                    continue
-                self.stop.wait(POLL_INTERVAL)
+                    logging.exception("vo_usb_tag_reader: the reader search failed; trying again")
+                    self.stop.wait(SEARCH_INTERVAL)
         finally:
             if reader is not None:
                 reader.close()
@@ -165,7 +179,7 @@ class UsbTagReader:
         failure = self.failures.setdefault(device.key, [0, 0.])
         failure[0] += 1
         failure[1] = self.reactor.monotonic() + min(SEARCH_INTERVAL * 2 ** failure[0], MAX_BACKOFF)
-        if failure[0] == 1:
+        if failure[0] == 1 or failure[0] % LOG_EVERY == 0:
             logging.info("vo_usb_tag_reader: can't use %s: %s; trying again", device.describe(), exc)
 
     def _lost(self, reader, exc):
