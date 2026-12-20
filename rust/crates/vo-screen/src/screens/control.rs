@@ -109,6 +109,7 @@ pub enum Act {
     PolarCooler,
     CaselightToggle,
     CaselightSleep(bool),
+    RgbSleep(bool),
     RgbPower,
     RgbPicker(bool),
     RgbEffect(Effect),
@@ -406,6 +407,7 @@ fn acts_on_printer(a: &Act, heater_keypad: bool) -> bool {
         | Act::Step(_)
         | Act::Dismiss
         | Act::CaselightSleep(_)
+        | Act::RgbSleep(_)
         | Act::RgbPicker(_)
         | Act::ELength(_)
         | Act::SpeedKeypad => false,
@@ -513,7 +515,7 @@ pub fn act(view: &mut ControlView, s: &State, a: Act, now: Instant) -> Vec<Call>
         }
         Act::Key(key) => return keypad_key(view, p, s.language(), key, now),
         // A slider changes only by dragging; a tap does nothing, as on VO UI's sliders.
-        Act::Fan(_) | Act::RgbBrightness | Act::CaselightSleep(_) => {}
+        Act::Fan(_) | Act::RgbBrightness | Act::CaselightSleep(_) | Act::RgbSleep(_) => {}
         Act::FansOff => return control::fans_off(p).into_iter().map(Call::gcode).collect(),
         Act::PolarCooler => {
             if let Some(on) = control::polar_cooler(p) {
@@ -1447,7 +1449,7 @@ fn light_row(ui: &mut Ui<Action>, r: Rect, title: &str, first: bool) -> Rect {
 
 fn rgb_card_y(has_caselight: bool) -> f32 {
     if has_caselight {
-        CONTENT.y + 112.0 + 12.0
+        CONTENT.y + 56.0 + 12.0
     } else {
         CONTENT.y
     }
@@ -1528,6 +1530,44 @@ fn effect_row_button(ui: &mut Ui<Action>, s: &State, st: LightState, right: f32,
 }
 
 fn draw_lights(ui: &mut Ui<Action>, s: &State, view: &ControlView) {
+    let bottom = draw_lights_cards(ui, s, view);
+    let p = &s.printer;
+    let (has_case, has_rgb) = (lights::has_caselight(p), lights::has_rgb(p));
+    if !has_case && !has_rgb {
+        return;
+    }
+    // Which lights standby turns off, one button each, right to left: RGB, then the case light.
+    let card = Rect::new(CONTENT.x, bottom + 12.0, CONTENT.w, 56.0);
+    widgets::card(ui, card);
+    let r = light_row(ui, card, "Turn off when screen sleeps", true);
+    let prefs = &s.system.prefs;
+    let mut right = r.right();
+    for (has, on, label, icon, act) in [
+        (has_rgb, prefs.rgb_sleep, "RGB", None, Act::RgbSleep(!prefs.rgb_sleep)),
+        (
+            has_case,
+            prefs.caselight_sleep,
+            "Case light",
+            Some(Icon::Lightbulb),
+            Act::CaselightSleep(!prefs.caselight_sleep),
+        ),
+    ] {
+        if !has {
+            continue;
+        }
+        let mut label = Label::new(ui.tr(label), 15.0);
+        if let Some(icon) = icon {
+            label = label.icon(icon, 17.0);
+        }
+        let w = label.width(ui);
+        let b = Rect::new(right - w, r.center_y() - 20.0, w, 40.0);
+        widgets::button(ui, b, if on { ButtonKind::On } else { ButtonKind::Plain }, label, ui_act(act), true);
+        right = b.x - 8.0;
+    }
+}
+
+/// The case light's card and the RGB light's, or the note that there are no lights; returns where they end.
+fn draw_lights_cards(ui: &mut Ui<Action>, s: &State, view: &ControlView) -> f32 {
     let p = &s.printer;
     let t = ui.theme;
     let (ink, ink_2, ink_3) = (t.ink, t.ink_2, t.ink_3);
@@ -1548,11 +1588,11 @@ fn draw_lights(ui: &mut Ui<Action>, s: &State, view: &ControlView) {
             style,
             ink_3,
         );
-        return;
+        return CONTENT.bottom();
     }
 
     if has_case {
-        let card = Rect::new(CONTENT.x, CONTENT.y, CONTENT.w, 112.0);
+        let card = Rect::new(CONTENT.x, CONTENT.y, CONTENT.w, 56.0);
         widgets::card(ui, card);
         let on = lights::caselight_on(p);
         let r = light_row(ui, Rect::new(card.x, card.y, card.w, 56.0), "Case light", true);
@@ -1565,20 +1605,9 @@ fn draw_lights(ui: &mut Ui<Action>, s: &State, view: &ControlView) {
             ui_act(Act::CaselightToggle),
             p.ready(),
         );
-
-        let sleep_off = s.system.prefs.caselight_sleep;
-        let r = light_row(ui, Rect::new(card.x, card.y + 56.0, card.w, 56.0), "Turn off when screen sleeps", false);
-        let b = Rect::new(r.right() - 96.0, r.center_y() - 20.0, 96.0, 40.0);
-        widgets::button(
-            ui,
-            b,
-            if sleep_off { ButtonKind::On } else { ButtonKind::Plain },
-            Label::new(ui.tr(if sleep_off { "On" } else { "Off" }), 15.0),
-            ui_act(Act::CaselightSleep(!sleep_off)),
-            true,
-        );
     }
 
+    let mut bottom = CONTENT.y + 56.0;
     if has_rgb {
         let st = LightState::read(p);
         let y = rgb_card_y(has_case);
@@ -1592,6 +1621,7 @@ fn draw_lights(ui: &mut Ui<Action>, s: &State, view: &ControlView) {
             56.0 * 3.0
         };
         let card = Rect::new(CONTENT.x, y, CONTENT.w, rows_h);
+        bottom = card.bottom();
         widgets::card(ui, card);
 
         // Row 1: RGB power toggle + effect picker button.
@@ -1630,7 +1660,7 @@ fn draw_lights(ui: &mut Ui<Action>, s: &State, view: &ControlView) {
                     ink_2,
                 );
             }
-            return;
+            return bottom;
         }
 
         // Row 2: Color swatches.
@@ -1709,6 +1739,7 @@ fn draw_lights(ui: &mut Ui<Action>, s: &State, view: &ControlView) {
             segments::segments(ui, right - sw, r.center_y() - 22.0, 38.0, 16.0, choices);
         }
     }
+    bottom
 }
 
 fn draw_light_picker(ui: &mut Ui<Action>, s: &State) {

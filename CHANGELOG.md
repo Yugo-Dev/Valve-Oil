@@ -1,6 +1,7 @@
 # Changelog
 
 ## 26.12.19.1
+- The VO screen can now turn the RGB light off while it sleeps, as it does the case light, on the Max 4, Plus 5, and Smart 5. Turn on **Turn off RGB light on sleep** in Valve Oil UI's **Settings → Touchscreen**, or the **RGB** button of **Turn off when screen sleeps** on the VO screen's **Control → Lights**. Waking turns it back on in the effect it had. It's off unless you turn it on.
 - On the QIDI Q2 and Q2C, Valve Oil UI now shows the mainboard's temperature, as on the Max 4 and Plus 5. Their mainboards use the same GD32F425 chip, and Klipper's own mainboard sensor stops Klipper on it, so Valve Oil reads it with the chip's datasheet curve.
 - Valve Oil UI's **Settings → Touchscreen** now lets you change the VO screen's brightness, sleep, and screensaver on a printer where none of them had been changed before. They stayed greyed out until one was changed on the VO screen itself. A printer's accent color and icon now load on such a printer too.
 

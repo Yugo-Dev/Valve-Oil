@@ -487,6 +487,7 @@
     "screensaver_sub": "A VO-kijelző tartalma alvó módban. A Ki lekapcsolja a háttérvilágítást.",
     "caselight_sleep": "Alváskor kamrafény ki",
     "caselight_sleep_sub": "Timelapse nyomtatás közben nem használható.",
+    "rgb_sleep": "Alváskor RGB-fény ki",
     "screensaver_name": {
       "off": "Ki",
       "clock": "Óra",

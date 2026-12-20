@@ -487,6 +487,7 @@
     "screensaver_sub": "VO screen 休眠后显示的内容。关闭会关闭其背光。",
     "caselight_sleep": "休眠时关闭箱体照明",
     "caselight_sleep_sub": "打印中且开启延时摄影时不适用。",
+    "rgb_sleep": "休眠时关闭 RGB 灯",
     "screensaver_name": {
       "off": "关闭",
       "clock": "时钟",

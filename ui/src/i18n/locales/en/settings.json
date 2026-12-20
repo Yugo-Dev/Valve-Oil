@@ -487,6 +487,7 @@
     "screensaver_sub": "What the VO screen shows once it sleeps. Off turns its backlight off.",
     "caselight_sleep": "Turn off case light on sleep",
     "caselight_sleep_sub": "Not during a print with timelapse on.",
+    "rgb_sleep": "Turn off RGB light on sleep",
     "screensaver_name": {
       "off": "Off",
       "clock": "Clock",

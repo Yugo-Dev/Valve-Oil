@@ -5,11 +5,13 @@ import {
   BRIGHTNESS_DEFAULT,
   BRIGHTNESS_MIN,
   CASELIGHT_SLEEP_DEFAULT,
+  RGB_SLEEP_DEFAULT,
   SCREENSAVER_DEFAULT,
   SLEEP_DEFAULT,
   SLEEP_DURING_PRINT_DEFAULT,
   brightness,
   caselightSleep,
+  rgbSleep,
   screensaver,
   sleepDuringPrint,
   sleepMinutes,
@@ -52,5 +54,12 @@ describe('the VO screen settings read from the database', () => {
     expect(caselightSleep(true)).toBe(true)
     expect(caselightSleep('true')).toBe(CASELIGHT_SLEEP_DEFAULT)
     expect(caselightSleep(undefined)).toBe(CASELIGHT_SLEEP_DEFAULT)
+  })
+
+  it('reads rgb_sleep as boolean with default false', () => {
+    expect(rgbSleep(true)).toBe(true)
+    expect(rgbSleep(false)).toBe(false)
+    expect(rgbSleep('true')).toBe(RGB_SLEEP_DEFAULT)
+    expect(rgbSleep(undefined)).toBe(false)
   })
 })
