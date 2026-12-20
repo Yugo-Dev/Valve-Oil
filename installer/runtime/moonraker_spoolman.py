@@ -470,7 +470,6 @@ def patch_spoolman(text: str) -> str:
             '        scan = {"uid": uid, "reader_id": reader, "name": f"QIDI Box {slot // 4 + 1} {pair}"}\n',
             1,
         )
-        .replace(', "tigertag", "opentag3d", "openspool")', ', "tigertag", "opentag3d")', 1)
     )
     earlier_scans = (
         (scans, remote),

@@ -58,7 +58,7 @@
         pair = "AB" if slot % 4 < 2 else "CD"
         scan = {"uid": uid, "reader_id": reader, "name": f"QIDI Box {slot // 4 + 1} {pair}"}
         layout = profile.get("format") if isinstance(profile, dict) else None
-        if layout in ("qidi", "anycubic", "elegoo", "bambu", "creality", "tigertag", "opentag3d"):
+        if layout in ("qidi", "anycubic", "elegoo", "bambu", "creality", "tigertag", "opentag3d", "openspool"):
             scan["format"] = layout
 
         async def api(path, body=None):
