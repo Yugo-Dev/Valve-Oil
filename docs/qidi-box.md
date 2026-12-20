@@ -68,11 +68,11 @@ Box heater targets go up to 65 °C, the Box's advertised maximum. A higher targe
 
 ### Drying
 
-Drying is Box heat that turns off after a time. In Valve Oil UI or on the VO screen, set the Box's temperature and pick how long under **Turn off after**. While it heats you can change the temperature, change the time, or clear it so the heat stays on. Every screen shows the time left, Fluidd's Box card included.
+Drying is Box heat that turns off after a time. Open the Box heater from the Box card in Valve Oil UI or the VO screen's Box tab, set the temperature, and pick how long under **Turn off after**. While it heats you can change the temperature, change the time, or clear it so the heat stays on. Every screen shows the time left, Fluidd's Box card included.
 
 - Setting the Box heater to 0 from anywhere stops the time too.
 - After a Klipper restart or a power cut, no Box heats until you start it again.
-- **Dry** on QIDI's touchscreen app, or `BOX_START_DRYING BOX=1 TEMP=50 TIME=8` in the console (`ENABLE_BOX_DRY BOX=1 TEMP=50 END_TIME=8` on the Max 4's 01.01.06 firmware), starts the same timed heat. QIDI's app shows the heater's temperature but not the time left. `BOX_STOP_DRYING BOX=1` stops it.
+- `BOX_START_DRYING BOX=1 TEMP=50 TIME=8` in the console (`ENABLE_BOX_DRY BOX=1 TEMP=50 END_TIME=8` on the Max 4's 01.01.06 firmware) starts the same timed heat. `BOX_STOP_DRYING BOX=1` stops it.
 
 The empty slots of a drying Box [turn their spools](#turning-spools-while-the-box-heats) as for any Box heat.
 
