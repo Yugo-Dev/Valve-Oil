@@ -15,7 +15,22 @@ UNINSTALL_NOOP_EXPECTED = "noop_expected"
 USER_MODIFIED = "user_modified"
 SECTION_DELETED = "__VO_SECTION_DELETED__"
 OPTION_ABSENT = klipper_cfg.OPTION_ABSENT
+# A set_options target whose section isn't in its file, as when the operator moved it to an include of their own.
+SECTION_ABSENT = "__VO_SECTION_ABSENT__"
 _SECTION_HASH = re.compile(r"[0-9a-f]{64}")
+
+
+def live_option_value(text: str, entry) -> str:
+    """The value a set_options patch, or its ledger entry, finds in its file. An option the section doesn't have reads
+    as OPTION_ABSENT and a section the file doesn't have as SECTION_ABSENT, so a target the operator removed or moved
+    matches neither the expected nor the desired value and is kept as user-modified (issue #827). A section or
+    option found twice still raises TargetResolutionError."""
+    try:
+        return klipper_cfg.option_value(text, entry.section, entry.option, absent_ok=True)
+    except klipper_cfg.TargetResolutionError as exc:
+        if exc.reason == "missing":
+            return SECTION_ABSENT
+        raise
 
 
 def is_section_hash(value: str) -> bool:

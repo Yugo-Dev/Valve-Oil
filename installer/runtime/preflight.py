@@ -397,7 +397,7 @@ def _patch_target_issues(
                             )
                         )
             else:
-                klipper_cfg.option_value(text, entry.section, entry.option, absent_ok=patches.expects_absent(entry))
+                patches.live_option_value(text, entry)
         except klipper_cfg.TargetResolutionError as exc:
             if (
                 entry.option == "__section__"

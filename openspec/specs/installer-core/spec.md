@@ -154,6 +154,11 @@ Install, reinstall, restore, and uninstall SHALL execute as serialized, idle-pri
 - **THEN** install and update set it to the patch's desired value and record the live value as the value uninstall restores
 - **AND** a value at or below the maximum that matches neither the stock nor a prior-managed value is preserved as user-modified
 
+#### Scenario: A guarded option the operator removed or moved is kept
+- **WHEN** a guarded option patch's option, or its whole section, isn't in the patch's file, such as a hotend fan section moved to an include or left without its tachometer lines
+- **THEN** install and update go on and preserve the target as user-modified, and uninstall leaves it as it is
+- **AND** a section or option found twice in the file still refuses the install
+
 #### Scenario: A value an earlier release set is replaced
 - **WHEN** a guarded option holds the desired value an earlier release recorded in the ownership ledger, such as the print error macro `OPTIMIZED_CANCEL_PRINT_ON_ERROR` that became `VO_CANCEL_PRINT_ON_ERROR` in 26.11.18.2
 - **THEN** install and update set the current desired value, and uninstall restores the stock value
