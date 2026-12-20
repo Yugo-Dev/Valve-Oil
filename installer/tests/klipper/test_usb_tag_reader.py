@@ -105,7 +105,6 @@ class Reactor:
 
     def __init__(self):
         self.now = 100.
-        self.timers = []
 
     def monotonic(self):
         return self.now
@@ -114,9 +113,7 @@ class Reactor:
         callback(self.now)
 
     def register_timer(self, callback, waketime=None):
-        timer = types.SimpleNamespace(callback=callback, waketime=waketime)
-        self.timers.append(timer)
-        return timer
+        return types.SimpleNamespace(callback=callback, waketime=waketime)
 
     def update_timer(self, timer, waketime):
         timer.waketime = waketime
