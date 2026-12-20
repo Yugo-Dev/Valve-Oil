@@ -23,5 +23,9 @@ vo-http.workspace = true
 vo-moonraker.workspace = true
 vo-screen.workspace = true
 
+[dev-dependencies]
+# The chopper tuning tests compare with upstream's floats exactly, which needs correctly rounded parsing.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+
 [lints]
 workspace = true

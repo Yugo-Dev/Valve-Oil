@@ -58,7 +58,7 @@ impl Motion {
                     }
                 }
             }
-            Step::Phase | Step::ZOffset => {}
+            Step::Chopper | Step::Phase | Step::ZOffset => {}
         }
     }
 

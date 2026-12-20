@@ -4,8 +4,9 @@ import { Card, Choices, confirm, Spinner, Notice } from '../ui'
 import { Slider } from '../control/common'
 import { toast } from '../toast'
 import { errorText } from '../../lib/browser'
-import { BRIGHTNESS_MIN, SCREENSAVERS, SLEEP_CHOICES, useVoScreenBrightness, useVoScreenCaselightSleep, useVoScreenSaver, useVoScreenSleep, useVoScreenSleepDuringPrint } from '../../state/vo-screen-settings'
+import { BRIGHTNESS_MIN, SCREENSAVERS, SLEEP_CHOICES, useVoScreenBrightness, useVoScreenCaselightSleep, useVoScreenRgbSleep, useVoScreenSaver, useVoScreenSleep, useVoScreenSleepDuringPrint } from '../../state/vo-screen-settings'
 import { useBoxPresent } from '../../state/box'
+import { usePrinter } from '../../state/printer'
 import { useScreensaverImage } from '../../state/screensaver-image'
 import { useScreensaverImagePicker } from './ScreensaverImage'
 import { clearScreenError, retryScreen, screenRetryDisabled, screenRetrying, useValveOil, watchValveOil } from '../../state/valve-oil'
@@ -58,6 +59,8 @@ function DisplaySettings() {
   const [sleepDuringPrint, setSleepDuringPrint, sleepDuringPrintLoaded] = useVoScreenSleepDuringPrint()
   const [saver, setSaver, saverLoaded] = useVoScreenSaver()
   const [caselightSleep, setCaselightSleep, caselightSleepLoaded] = useVoScreenCaselightSleep()
+  const [rgbSleep, setRgbSleep, rgbSleepLoaded] = useVoScreenRgbSleep()
+  const rgb = usePrinter((s) => s.objects.includes('neopixel RGB'))
   // Spools shows the Box's spools, so it's offered only with a Box, as the VO screen offers it.
   const boxes = useBoxPresent()
   // Custom image is offered here even before there's a picture, since this is where the picture is chosen. Choosing it
@@ -124,6 +127,14 @@ function DisplaySettings() {
         disabled={!caselightSleepLoaded}
         onChange={(v) => void saveDisplay(setCaselightSleep, v)}
       />
+      {rgb && (
+        <ToggleRow
+          title={t('settings.touchscreen.rgb_sleep')}
+          checked={rgbSleep}
+          disabled={!rgbSleepLoaded}
+          onChange={(v) => void saveDisplay(setRgbSleep, v)}
+        />
+      )}
     </div>
   )
 }

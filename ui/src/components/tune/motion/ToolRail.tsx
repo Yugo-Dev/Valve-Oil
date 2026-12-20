@@ -1,10 +1,12 @@
 // Motion's tools with their last values: a column beside the scope on wide screens, a row of chips above it on narrower ones.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Activity, AudioWaveform, Axis3d, Infinity as BeltIcon, Vibrate, Waves } from 'lucide-react'
+import { Activity, AudioWaveform, Axis3d, Infinity as BeltIcon, SlidersHorizontal, Vibrate, Waves } from 'lucide-react'
 import { useObject, usePrinter } from '../../../state/printer'
 import type { ShakeTuneResult } from '../shaketune'
 import { phaseStatus } from '../phase-correction'
-import { MOTION_TOOLS, type MotionPick, type MotionTool } from './motion-tools'
+import { chopperStatus } from '../chopper-tuning'
+import { MOTION_TOOLS, motorTools, type MotionPick, type MotionTool } from './motion-tools'
+import { chopperRailText } from './chopper-text'
 import { needsResult, summary } from './rail-summary'
 import { readResult, useResults } from './results'
 import { t, type MessageKey } from '../../../i18n'
@@ -19,7 +21,7 @@ export const TOOL_ICONS: Record<MotionTool, ReactNode> = {
 
 export const toolName = (tool: MotionTool) => (tool === 'live' ? t('motion.tool.live') : t(`tune.shaketune.tool.${tool}` as MessageKey))
 
-export function ToolRail({ tool, onSelect, live, running, phase }: { tool: MotionPick; onSelect: (t: MotionPick) => void; live: string; running: { tool: MotionTool; text: string } | null; phase: boolean }) {
+export function ToolRail({ tool, onSelect, live, running, phase, chopper = false }: { tool: MotionPick; onSelect: (t: MotionPick) => void; live: string; running: { tool: MotionTool; text: string } | null; phase: boolean; chopper?: boolean }) {
   return (
     <nav className="motion-rail" aria-label={t('motion.tools')}>
       <div className="section-label motion-rail-label">{t('motion.title')}</div>
@@ -32,15 +34,15 @@ export function ToolRail({ tool, onSelect, live, running, phase }: { tool: Motio
           {running?.tool === id ? <span className="vl run">{running.text}</span> : id === 'live' ? <span className="vl">{live}</span> : <ToolValue tool={id} />}
         </button>
       ))}
-      {phase && (
-        <button type="button" className={`motion-tool ${tool === 'phase' ? 'on' : ''}`} aria-pressed={tool === 'phase'} onClick={() => onSelect('phase')}>
+      {motorTools({ chopper, phase }).map((id) => (
+        <button key={id} type="button" className={`motion-tool ${tool === id ? 'on' : ''}`} aria-pressed={tool === id} onClick={() => onSelect(id)}>
           <span className="nm">
-            <Waves size={15} />
-            {t('tune.phase.title')}
+            {id === 'chopper' ? <SlidersHorizontal size={15} /> : <Waves size={15} />}
+            {id === 'chopper' ? t('tune.chopper.title') : t('tune.phase.title')}
           </span>
-          <PhaseValue />
+          {id === 'chopper' ? <ChopperValue /> : <PhaseValue />}
         </button>
-      )}
+      ))}
     </nav>
   )
 }
@@ -88,4 +90,10 @@ function PhaseValue() {
     return <span className="vl run">{s.progress ? `${step} · ${s.progress.done}/${s.progress.total}` : step}</span>
   }
   return <span className="vl">{!s.available ? '—' : s.enabled ? t('tune.phase.on') : t('tune.phase.off')}</span>
+}
+
+/** Chopper tuning's state: what a session is doing, or whether the motors are tuned. */
+function ChopperValue() {
+  const text = chopperRailText(chopperStatus(useObject('vo_chopper_tuning')))
+  return <span className={`vl ${text.running ? 'run' : ''}`}>{text.text}</span>
 }

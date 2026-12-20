@@ -487,6 +487,7 @@
     "sleep_during_print": "Reposo durante la impresión",
     "caselight_sleep": "Apagar luz interior al dormir",
     "caselight_sleep_sub": "Salvo durante una impresión con timelapse.",
+    "rgb_sleep": "Apagar luz RGB al dormir",
     "screensaver_name": {
       "off": "Apagado",
       "clock": "Reloj",

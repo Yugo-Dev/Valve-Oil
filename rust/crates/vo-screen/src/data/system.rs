@@ -16,6 +16,7 @@ pub const SLEEP_CHOICES: [u32; 4] = [0, 5, 10, 30];
 pub const SLEEP_DEFAULT: u32 = 10;
 pub const SLEEP_DURING_PRINT_DEFAULT: bool = false;
 pub const CASELIGHT_SLEEP_DEFAULT: bool = true;
+pub const RGB_SLEEP_DEFAULT: bool = false;
 
 /// What the VO screen shows once it has slept (VO UI's `SCREENSAVERS`): the backlight off, the clock, one of the fun
 /// ones, or the operator's own picture. Every one but Off and Image keeps moving, so nothing stays in one place on the
@@ -86,6 +87,8 @@ pub struct ScreenPrefs {
     pub screensaver: Saver,
     /// Whether sleeping turns `output_pin caselight` off (and restores it on wake).
     pub caselight_sleep: bool,
+    /// Whether sleeping turns the RGB light off (and restores it on wake).
+    pub rgb_sleep: bool,
 }
 
 impl Default for ScreenPrefs {
@@ -97,13 +100,14 @@ impl Default for ScreenPrefs {
             sleep_during_print: SLEEP_DURING_PRINT_DEFAULT,
             screensaver: Saver::Clock,
             caselight_sleep: CASELIGHT_SLEEP_DEFAULT,
+            rgb_sleep: RGB_SLEEP_DEFAULT,
         }
     }
 }
 
 impl ScreenPrefs {
-    /// Reads `{brightness, sleep_minutes, sleep_during_print, screensaver, caselight_sleep}`; a value missing or out of
-    /// range reads as VO UI reads it.
+    /// Reads `{brightness, sleep_minutes, sleep_during_print, screensaver, caselight_sleep, rgb_sleep}`; a value
+    /// missing or out of range reads as VO UI reads it.
     pub fn from_value(v: &Value) -> ScreenPrefs {
         ScreenPrefs {
             language: Language::from_value(&v["language"]),
@@ -112,6 +116,7 @@ impl ScreenPrefs {
             sleep_during_print: sleep_during_print(&v["sleep_during_print"]),
             screensaver: Saver::from_value(&v["screensaver"]),
             caselight_sleep: caselight_sleep(&v["caselight_sleep"]),
+            rgb_sleep: rgb_sleep(&v["rgb_sleep"]),
         }
     }
 }
@@ -132,6 +137,10 @@ pub fn sleep_during_print(v: &Value) -> bool {
 
 pub fn caselight_sleep(v: &Value) -> bool {
     v.as_bool().unwrap_or(CASELIGHT_SLEEP_DEFAULT)
+}
+
+pub fn rgb_sleep(v: &Value) -> bool {
+    v.as_bool().unwrap_or(RGB_SLEEP_DEFAULT)
 }
 
 /// Valve Oil's status and what's been asked of it.
@@ -391,7 +400,8 @@ mod tests {
                 sleep_minutes: 10,
                 sleep_during_print: false,
                 screensaver: Saver::Clock,
-                caselight_sleep: true
+                caselight_sleep: true,
+                rgb_sleep: false
             }
         );
         let p = ScreenPrefs::from_value(&json!({"brightness": 72.4, "sleep_minutes": 0, "screensaver": "rain"}));
@@ -403,10 +413,12 @@ mod tests {
                 sleep_minutes: 0,
                 sleep_during_print: false,
                 screensaver: Saver::Rain,
-                caselight_sleep: true
+                caselight_sleep: true,
+                rgb_sleep: false
             }
         );
-        let p = ScreenPrefs::from_value(&json!({"sleep_during_print": true, "caselight_sleep": false}));
+        let p =
+            ScreenPrefs::from_value(&json!({"sleep_during_print": true, "caselight_sleep": false, "rgb_sleep": true}));
         assert_eq!(
             p,
             ScreenPrefs {
@@ -415,7 +427,8 @@ mod tests {
                 sleep_minutes: 10,
                 sleep_during_print: true,
                 screensaver: Saver::Clock,
-                caselight_sleep: false
+                caselight_sleep: false,
+                rgb_sleep: true
             }
         );
         assert_eq!(ScreenPrefs::from_value(&Value::Null), ScreenPrefs::default());

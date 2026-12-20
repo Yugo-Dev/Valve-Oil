@@ -175,7 +175,7 @@ const BOX_EXTRAS_FIELDS: &[&str] = &["box_button_state", "b_endstop_state", "is_
 const HEATER_FIELDS: &[&str] = &["temperature", "target"];
 /// Objects subscribed while the screen sleeps, whatever it shows: what wakes it (a pause, the probe Z offset notice,
 /// Klipper's by-hand bed screws helper),
-/// what standby acts on (the case light, the print's file), and what the Clock and the charts read.
+/// what standby acts on (the lights, the print's file), and what the Clock and the charts read.
 const ASLEEP: &[(&str, Option<&[&str]>)] = &[
     ("webhooks", None),
     ("print_stats", None),
@@ -184,6 +184,7 @@ const ASLEEP: &[(&str, Option<&[&str]>)] = &[
     ("vo_pause_timeout", None),
     (crate::screens::probe_notice::OBJECT, None),
     (super::lights::CASELIGHT_PIN, None),
+    (super::lights::LIGHT_MACRO, Some(&["effect"])),
     ("virtual_sdcard", Some(&["is_active", "progress"])),
     ("display_status", Some(&["progress"])),
     ("vo_load_alert", Some(&["pause"])),
@@ -217,6 +218,8 @@ const SUBSCRIBE_CALIBRATION: &[(&str, &[&str])] = &[
     ("vo_macro_status", &["input_shaper"]),
     ("vo_printer_warnings", &["warnings"]),
     ("vo_phase_correction", &["supported", "active", "phase", "motors"]),
+    // Chopper tuning's step: whether it applies, each motor's state, and a session's motor, stage and progress.
+    ("vo_chopper_tuning", &["supported", "phase", "stage", "motor", "progress", "motors"]),
     ("bed_mesh", &["profiles"]),
     // Bed screws' results, and whether its check runs Z tilt.
     ("screws_tilt_adjust", &["results"]),

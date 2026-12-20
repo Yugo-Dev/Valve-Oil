@@ -1180,6 +1180,41 @@ class PhaseCorrectionTest(unittest.TestCase):
         plain.home()
         self.assertNotIn(("flush",), plain.events)
 
+    def test_another_tools_hold_mutes_the_filters_and_keeps_the_setup_check(self) -> None:
+        # Chopper tuning writes candidate chopper registers, which are in the fingerprint, while it measures. Phase
+        # correction mustn't correct on them or report the motors' setup changed until the tool ends.
+        printer = Printer(profile_for=calibrated, saved={"vo_phase_correction": 1})
+        printer.home()
+        filters = (printer.x.filter, printer.y.filter)
+        printer.module.suspend("vo_chopper_tuning")
+        self.assertEqual((printer.x.filter.mute, printer.y.filter.mute), (1, 1))
+        self.assertEqual((printer.x.max_error, printer.y.max_error), (None, None))
+        for toff in (5, 3, 4):
+            printer.drivers["stepper_x"].fields.values["toff"] = toff
+            printer.tick()
+            printer.home()
+            self.assertEqual(printer.why(), {"stepper_x": None, "stepper_y": None})
+            self.assertEqual((printer.x.filter.mute, printer.y.filter.mute), (1, 1))
+        self.assertFalse(any("setup changed" in line for line in printer.console))
+        # The tool ends with stepper_x's registers changed, as after a save: the check runs at once.
+        printer.module.resume("vo_chopper_tuning")
+        self.assertEqual(printer.why(), {"stepper_x": "setup changed", "stepper_y": None})
+        self.assertIsNone(printer.x.filter)
+        self.assertIs(printer.y.filter, filters[1])
+        self.assertEqual((printer.y.filter.mute, printer.y.max_error), (0, .000002))
+        self.assertTrue(any("stepper_x because its driver setup changed since calibration (toff 3->4)" in line
+                            for line in printer.console))
+        # A tool that put the registers back leaves the correction as it was.
+        printer.drivers["stepper_x"].fields.values["toff"] = 3
+        printer.tick()
+        printer.module.suspend("vo_chopper_tuning")
+        printer.drivers["stepper_x"].fields.values["toff"] = 6
+        printer.tick()
+        printer.drivers["stepper_x"].fields.values["toff"] = 3
+        printer.module.resume("vo_chopper_tuning")
+        self.assertEqual(printer.why(), {"stepper_x": None, "stepper_y": None})
+        self.assertEqual((printer.x.filter.mute, printer.x.max_error), (0, .000002))
+
     def test_on_off_persists_and_restore_swaps_profiles(self) -> None:
         printer = Printer(profile_for=calibrated, saved={"vo_phase_correction": 0})
         printer.home()

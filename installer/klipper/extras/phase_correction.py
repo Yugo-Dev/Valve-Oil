@@ -680,6 +680,10 @@ class PhaseCorrection:
         # the printer is next idle, the setup check keeps its answer from
         # before the home, rather than switching the correction off and on.
         self.setup_held = False
+        # The tools whose measurement holds phase correction (suspend). While
+        # any does, the filters stay muted and the setup check keeps its
+        # answer from before, since the tool changes the drivers' setup.
+        self.suspended = set()
         # The motors whose setup one _settle has checked. Nothing else runs
         # from _apply's last pause to the end of its status, so one check
         # each does.
@@ -1059,7 +1063,8 @@ class PhaseCorrection:
         entry = self.profile_tables.get(motor.name)
         if entry is None:
             return None
-        if self.setup_held and motor.setup_diffs is not None:
+        if (self.setup_held or self.suspended) \
+                and motor.setup_diffs is not None:
             return motor.setup_diffs
         checked = self.settle_checked
         if checked is not None and motor.name in checked:
@@ -1155,7 +1160,7 @@ class PhaseCorrection:
                     flush()
                 self.lib.phase_shift_set_params(motor.filter, *params)
                 motor.pushed_params = params
-            mute = 1 if self.homing_moves else 0
+            mute = 1 if self.homing_moves or self.suspended else 0
             if motor.pushed_mute != mute:
                 if motor.installed:
                     flush()
@@ -1380,7 +1385,8 @@ class PhaseCorrection:
                 self._settle_quietly()
 
     def _idle_tick(self, eventtime):
-        if self.session is not None or self._busy(eventtime):
+        if self.session is not None or self.suspended \
+                or self._busy(eventtime):
             return eventtime + IDLE_READ_SECONDS
         enable = self.printer.lookup_object('stepper_enable', None)
         read = False
@@ -1475,11 +1481,48 @@ class PhaseCorrection:
 
     def _unmute(self):
         muted = [m for m in self.motors if m.installed and m.pushed_mute]
-        if not muted:
+        if not muted or self.suspended:
             return
         self.toolhead.flush_step_generation()
         for motor in muted:
             self._set_mute(motor, 0)
+
+    # ------------------------------------------------ another tool's hold
+    def suspend(self, owner):
+        """Hold phase correction for another tool's measurement, such as
+        vo_chopper_tuning's, which changes the drivers' setup while it runs.
+        The filters are muted and the setup check keeps its answer from
+        before until resume. Call at a standstill."""
+        first = not self.suspended
+        self.suspended.add(owner)
+        if not first or not self.available:
+            return
+        for motor in self.motors:
+            # The answer to keep, taken while the setup is still the
+            # operator's.
+            self._diffs(motor)
+        unmuted = [m for m in self.motors if m.installed and not m.pushed_mute]
+        if unmuted:
+            self.toolhead.flush_step_generation()
+            for motor in unmuted:
+                self._set_mute(motor, 1)
+        self._update_status()
+
+    def resume(self, owner):
+        """End owner's hold. The setup is checked afresh, and the filters go
+        back on where it still matches, now if the toolhead stands still,
+        else at the next idle check."""
+        if owner not in self.suspended:
+            return
+        self.suspended.discard(owner)
+        if self.suspended or not self.available:
+            return
+        self._check_setup()
+        if self.settle_checked is not None:
+            self.settle_checked.clear()
+        if self._busy(self.reactor.monotonic()):
+            return
+        self._settle_quietly()
 
     # ------------------------------------------------------------ commands
     def _require_available(self, gcmd):
@@ -1616,6 +1659,31 @@ class PhaseCorrection:
         self._measure(gcmd, "verify")
 
     # ------------------------------------------------------------ sessions
+    def calibration_place(self, status):
+        """(box, centre, height) of the printer's calibration area for the
+        toolhead's status: the box every move stays in, the X/Y centre the
+        strokes run through, and the Z they run at. vo_chopper_tuning's
+        strokes use it too, so each printer states its area once. Raises
+        SessionError."""
+        box = self._box(status)
+        center = self.center
+        point = self._probe_point()
+        if center is None:
+            center = point[:2] if point is not None else [
+                (status['axis_minimum'][i] + status['axis_maximum'][i]) / 2.
+                for i in (0, 1)]
+        if not self._inside(box, center):
+            raise SessionError(
+                "The calibration centre X%.1f Y%.1f is outside the"
+                " calibration area X%.1f-%.1f Y%.1f-%.1f." % (
+                    center[0], center[1], box[0][0], box[1][0], box[0][1],
+                    box[1][1]))
+        z = point[2] if point is not None else Z_HEIGHT
+        if not status['axis_minimum'][2] <= z <= status['axis_maximum'][2]:
+            raise SessionError("The calibration height Z%.1f is outside Z's"
+                               " limits." % (z,))
+        return box, [float(center[0]), float(center[1])], z
+
     def _box(self, status):
         lo = [status['axis_minimum'][i] + self.margin for i in (0, 1)]
         hi = [status['axis_maximum'][i] - self.margin for i in (0, 1)]
@@ -1653,9 +1721,10 @@ class PhaseCorrection:
         raise gcmd.error("STEPPER must be one of %s."
                          % ", ".join(m.name for m in self.motors))
 
-    def _motor_vector(self, motor, center, z):
+    def motor_vector(self, name, center, z):
         """Upstream's motor_vector: the toolhead's (x, y, z) displacement per
-        mm of this motor with the kinematics' other motors still."""
+        mm of the stepper name with the kinematics' other motors still.
+        vo_chopper_tuning's strokes use it too. Raises SessionError."""
         steppers = self.toolhead.get_kinematics().get_steppers()
         at = [center[0], center[1], z]
         rows, targets = [], []
@@ -1669,7 +1738,7 @@ class PhaseCorrection:
             if max(abs(r) for r in row) < 1e-12:
                 continue
             rows.append(row)
-            targets.append(1. if s.get_name() == motor.name else 0.)
+            targets.append(1. if s.get_name() == name else 0.)
         # Least squares over the columns any motor moves, by the normal
         # equations; the check below refuses an inexact solution.
         cols = [i for i in range(3) if any(abs(r[i]) > 1e-12 for r in rows)]
@@ -1679,7 +1748,7 @@ class PhaseCorrection:
         for c in range(n):
             pivot = max(range(c, n), key=lambda r: abs(a[r][c]))
             if abs(a[pivot][c]) < 1e-12:
-                raise SessionError("%s can't move on its own." % (motor.name,))
+                raise SessionError("%s can't move on its own." % (name,))
             a[c], a[pivot] = a[pivot], a[c]
             for r in range(n):
                 if r != c:
@@ -1691,9 +1760,9 @@ class PhaseCorrection:
         for row, t in zip(rows, targets):
             if abs(sum(r * x for r, x in zip(row, u)) - t) > 1e-6:
                 raise SessionError("%s can't move on its own with this"
-                                   " kinematics." % (motor.name,))
+                                   " kinematics." % (name,))
         if abs(u[2]) > 1e-6:
-            raise SessionError("%s moves Z." % (motor.name,))
+            raise SessionError("%s moves Z." % (name,))
         return [u[0], u[1], 0.]
 
     def _probe_point(self):
@@ -1758,25 +1827,9 @@ class PhaseCorrection:
                         "%s's driver setup changed since calibration (%s)."
                         " Recalibrate first." % (motor.name,
                                                  ", ".join(diffs)))
-        box = self._box(status)
-        center = self.center
-        point = self._probe_point()
-        if center is None:
-            center = point[:2] if point is not None else [
-                (status['axis_minimum'][i] + status['axis_maximum'][i]) / 2.
-                for i in (0, 1)]
-        if not self._inside(box, center):
-            raise gcmd.error(
-                "The calibration centre X%.1f Y%.1f is outside the"
-                " calibration area X%.1f-%.1f Y%.1f-%.1f." % (
-                    center[0], center[1], box[0][0], box[1][0], box[0][1],
-                    box[1][1]))
-        z = point[2] if point is not None else Z_HEIGHT
-        if not status['axis_minimum'][2] <= z <= status['axis_maximum'][2]:
-            raise gcmd.error("The calibration height Z%.1f is outside Z's"
-                             " limits." % (z,))
         try:
-            vectors = {m.name: self._motor_vector(m, center, z)
+            box, center, z = self.calibration_place(status)
+            vectors = {m.name: self.motor_vector(m.name, center, z)
                        for m in motors}
         except SessionError as e:
             raise gcmd.error(str(e))

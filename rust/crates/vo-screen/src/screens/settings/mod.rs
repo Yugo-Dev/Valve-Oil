@@ -246,6 +246,7 @@ pub enum Act {
     Sleep(u32),
     SleepDuringPrint(bool),
     CaselightSleep(bool),
+    RgbSleep(bool),
     /// Motors off when idle, in minutes; 0 for never.
     MotorsOff(u32),
     /// The auxiliary fan's speed in % while print start waits for the chamber; 0 for off.

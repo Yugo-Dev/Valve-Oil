@@ -134,6 +134,7 @@
     "belts": "No belt comparison yet. Run it to compare how the two belts respond.",
     "vibrations": "No vibrations profile yet. Run it after input shaper to find the smoothest print speeds.",
     "axes_map": "No axes map yet. Run it after changing the toolhead board or accelerometer.",
-    "phase": "Calibrate to measure each motor's ripple and switch the correction on. Its report shows here."
+    "phase": "Calibrate to measure each motor's ripple and switch the correction on. Its report shows here.",
+    "chopper": "Tune to find each motor's quietest chopper settings at its resonance speed. Its report shows here."
   }
 }

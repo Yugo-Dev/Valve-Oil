@@ -27,7 +27,7 @@ pub(super) fn draw(
             bed(ui, grid, motion.frame);
             format!("{} / {}", grid.measured.count_ones(), grid.cols * grid.rows)
         }
-        Calibration::Phase | Calibration::ZOffset => return false,
+        Calibration::Chopper | Calibration::Phase | Calibration::ZOffset => return false,
     };
     widgets::text_right(ui, r.right(), r.y, 36.0, counter, TextStyle::new(19.0, BOLD), ui.theme.accent_ink);
     let bottom = Rect::new(r.x, r.bottom() - 36.0, r.w, 30.0);
